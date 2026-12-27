@@ -67,6 +67,9 @@ test('menjawab 404 untuk catatan dan halaman yang tidak ada', async ({ page }) =
   expect((await page.goto('/catatan/tidak-ada'))!.status()).toBe(404);
   await expect(page.getByRole('link', { name: 'Buka log' })).toBeVisible();
   expect((await page.goto('/ngawur'))!.status()).toBe(404);
+  // Bukitnya cuma satu, dan langitnya menyambung sampai footer.
+  await expect(page.locator('.fill-hill')).toHaveCount(1);
+  expect(await page.evaluate(() => document.querySelector('footer')!.getBoundingClientRect().top - document.querySelector('.state-page')!.getBoundingClientRect().bottom)).toBeCloseTo(0, 0);
 });
 
 test('halaman yang gagal dimuat menampilkan 500, dan bisa dicoba lagi', async ({ page }) => {

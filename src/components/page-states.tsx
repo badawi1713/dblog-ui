@@ -17,11 +17,16 @@ function TreeRings({ className = '' }: { className?: string }) {
   );
 }
 
+// Di kanan, supaya awannya tidak lewat di belakang angka.
+const besideText = [[1000, 60, 0.9, 46], [1400, 110, 1.1, 54]];
+
+/** Di website, langitnya diteruskan sampai bukit di footer (lihat .state-page di styles.css). Admin tidak punya footer, jadi bukitnya digambar di sini. */
 function StatePage({ code, title, text, children, alert = false }: { code: string; title: string; text: string; children: ReactNode; alert?: boolean }) {
+  const inAdmin = useLocation({ select: ({ pathname }) => pathname.startsWith('/admin') });
   return (
-    <section role={alert ? 'alert' : undefined} className="relative overflow-hidden bg-sky">
-      <Clouds />
-      <div className="shell relative z-1 pt-10 pb-8 sm:pt-14">
+    <section role={alert ? 'alert' : undefined} className="state-page relative overflow-hidden bg-sky">
+      <Clouds at={besideText} />
+      <div className="shell relative z-1 pt-10 pb-16 sm:pt-14">
         <p aria-hidden className="figure-number flex items-center gap-[0.04em] text-state text-primary">
           {code ? [...code].map((digit, i) => (digit === '0' ? <TreeRings key={i} className="size-[0.72em]" /> : <span key={i}>{digit}</span>)) : <TreeRings className="size-[0.72em]" />}
         </p>
@@ -29,7 +34,7 @@ function StatePage({ code, title, text, children, alert = false }: { code: strin
         <p className="mt-3 max-w-[48ch] text-lead">{text}</p>
         <div className="mt-7 flex flex-wrap gap-3">{children}</div>
       </div>
-      <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
+      {inAdmin && <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />}
     </section>
   );
 }

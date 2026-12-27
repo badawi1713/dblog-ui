@@ -190,6 +190,9 @@
 @keyframes sign { 0% { rotate: -7deg; } 40% { rotate: 1deg; } 70% { rotate: -3.2deg; } }
 @keyframes bone { from { opacity: 0.75; } to { opacity: 0.35; } }
 
+/* Halaman error: isi dan footer menjadi satu pemandangan, dengan bukit milik footer saja. Footer berada di atas, karena di layar lebar bukitnya naik melewati batasnya. */
+main:has(> .state-page):has(+ footer) { display: flex; flex-direction: column; > .state-page { flex: 1; } + footer { position: relative; margin-top: 0; background: var(--color-sky); } }
+
 /* Layar pembuka, lihat components/splash.tsx. Tiap bagian mulai pada --at. --pace memperlambat semuanya bersama-sama. */
 @property --iris { syntax: '<percentage>'; inherits: false; initial-value: -1%; }
 .splash {

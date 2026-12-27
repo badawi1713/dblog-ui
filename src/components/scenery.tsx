@@ -24,9 +24,12 @@ export function Scenery({ className = '' }: { className?: string }) {
   );
 }
 
+/** Tiap awan: x, y, ukuran, dan lama geraknya dalam detik. */
+const acrossSky = [[130, 70, 1, 38], [690, 40, 0.7, 54], [1420, 80, 1.1, 46]];
+
 /** Satu lapisan per awan, supaya geraknya dikerjakan GPU tanpa menggambar ulang. */
-export function Clouds() {
-  return [[130, 70, 1, 38], [690, 40, 0.7, 54], [1420, 80, 1.1, 46]].map(([x, y, size, seconds]) => (
+export function Clouds({ at = acrossSky }: { at?: number[][] }) {
+  return at.map(([x, y, size, seconds]) => (
     <svg key={x} aria-hidden viewBox="0 0 1600 300" preserveAspectRatio="xMidYMin slice" style={{ animationDuration: `${seconds}s`, animationDelay: `${-seconds! / 2}s` }}
       className="ambient pointer-events-none absolute inset-x-0 top-0 h-72 w-full animate-drift overflow-visible">
       <g transform={`translate(${x} ${y}) scale(${size})`} className="fill-cloud">
