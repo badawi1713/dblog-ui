@@ -7,8 +7,8 @@ const month = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric',
 
 /** Tanggal catatan tidak punya jam, jadi selalu dibaca sebagai UTC supaya tidak bergeser sehari. */
 export const formatDay = (date: string) => day.format(new Date(`${date}T00:00:00Z`));
-/** Jam ditulis dengan titik, sesuai kebiasaan Indonesia: 15.28. */
-export const formatMoment = (date: string, time: string | null) => (time ? `${formatDay(date)}, ${time.replace(':', '.')}` : formatDay(date));
+/** Lengkap dengan harinya. Jam ditulis dengan titik, sesuai kebiasaan Indonesia: Selasa, 1 Desember 2026, 15.28. */
+export const formatMoment = (date: string, time: string | null) => [formatWeekday(date), formatDay(date), time?.replace(':', '.')].filter(Boolean).join(', ');
 export const formatMonth = (value: string) => month.format(new Date(`${value.slice(0, 7)}-01T00:00:00Z`));
 export const formatNumber = (n: number | null) => (n === null ? 'Tanpa nomor' : `No. ${padNumber(n)}`);
 

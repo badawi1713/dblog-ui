@@ -5,6 +5,7 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.3.1', date: '2026-12-27', title: 'Nama Hari', changes: ['Tanggal di tiap catatan sekarang lengkap dengan harinya.'] },
   { version: '1.3.0', date: '2026-12-27', title: 'Detail Catatan Mading', changes: ['Catatan di Mading lebih ringkas. Tekan tanggalnya buat melihat detail dan gambar utuhnya.'] },
   { version: '1.2.0', date: '2026-12-27', title: 'Riwayat Versi', changes: ['Perubahan website sekarang bisa dibaca di halaman ini.'] },
   { version: '1.1.0', date: '2026-12-27', title: 'Balasan Mading', changes: ['Balasanku di Mading bisa pakai tulisan, nggak cuma emoji.', 'Pemeriksaan gambar yang diupload lebih ketat.'] },
