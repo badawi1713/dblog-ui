@@ -55,7 +55,7 @@ function About() {
       {projects.length > 0 && (
         <section aria-labelledby="judul-proyek" className="shell mt-(--section-gap-s)">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-            <h2 id="judul-proyek" className="text-section">Proyek pilihan</h2>
+            <h2 id="judul-proyek" className="text-section">Proyek Pilihan</h2>
             {projects.length > 3 && <Link to="/proyek" className="button button-quiet">Lihat semua {projects.length} proyek</Link>}
           </div>
           <ProjectList projects={projects.slice(0, 3)} />
