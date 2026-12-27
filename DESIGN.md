@@ -1,17 +1,18 @@
 # DESIGN.md: Jurnal Pribadi
 
-**Design read:** portofolio pribadi dengan jurnal harian, untuk calon rekan kerja dan sesama developer. ENERGY 3 / RHYTHM 3 / MOTION 1.
+**Design read:** jurnal harian di beranda dan portofolio di halaman Tentang, untuk calon rekan kerja dan sesama developer. ENERGY 3 / RHYTHM 3 / MOTION 1.
 
 Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana seperti Animal Crossing New Horizons dan Story of Seasons, menggantikan tema Garden. Hijau `#1F6B45` tetap menjadi warna utama. Token ada di `src/styles.css`.
 
 - **Karakter:** ramah, ceria, rapi.
 - **Dunia:** pulau siang hari: langit, bukit, kertas krem, papan nama, atap kios. Mode gelap adalah malamnya.
-- **Momen:** layar pertama dengan bukit, dan kalender bulan berisi ubin kategori.
+- **Momen:** kalender bulan berisi ubin kategori di depan bukit.
 - **Ciri khas:** papan nama kuning yang miring di atas balon dialog.
 
 | Keputusan | Alasan |
 |---|---|
-| Balon dialog dan kartu paspor di layar pertama | Memperkenalkan pemilik seperti bertemu warga desa. Nama menjadi judul halaman |
+| Balon dialog dan kalender di layar pertama beranda | Pengunjung tahu ini website siapa, dan langsung melihat jurnalnya masih diisi |
+| Portofolio di halaman Tentang, dengan kartu paspor | Permintaan owner 27 Desember 2026. Beranda berubah tiap hari, portofolio jarang berubah |
 | Proyek pertama selebar halaman, sisanya berpasangan | Owner menentukan mana yang utama lewat urutan di admin |
 | Pita bergelombang dan garis miring | Atap kios Story of Seasons. Hanya untuk pengalaman, jurnal, dan saringan |
 | Satu warna dan ikon per kategori | Isi kalender terbaca tanpa membuka catatan. Tulisan kategori selalu ikut, jadi arti tidak bergantung pada warna |

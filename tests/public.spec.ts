@@ -4,7 +4,7 @@ test('membuka catatan dari beranda, tag, dan arsip', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('region', { name: 'Jurnal harian' }).getByRole('link', { name: 'Contoh: latihan garis lengkung' }).first().click();
+  await page.getByRole('region', { name: 'Catatan terbaru' }).getByRole('link', { name: 'Contoh: latihan garis lengkung' }).first().click();
   await expect(page).toHaveURL('/catatan/contoh-latihan-garis-lengkung');
   await expect(page).toHaveTitle(/^Contoh: latihan garis lengkung/);
   await page.getByRole('link', { name: 'tinta' }).click();
@@ -72,9 +72,12 @@ test('kalender di beranda membuka catatan hari itu', async ({ page }) => {
   await expect(page.locator('article header')).toContainText(number!);
 });
 
-test('beranda menampilkan portofolio dan membuka proyek', async ({ page }) => {
+test('beranda berisi jurnal, dan Tentang berisi portofolio', async ({ page }) => {
   await page.goto('/');
-  for (const name of ['Proyek pilihan', 'Pengalaman kerja', 'Galeri gambar', 'Jurnal harian']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  for (const name of ['Catatan terbaru', 'Galeri gambar']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  await page.getByRole('link', { name: 'Proyek dan pengalaman' }).click();
+  await expect(page).toHaveURL('/tentang');
+  for (const name of ['Proyek pilihan', 'Pengalaman kerja']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   const project = page.getByRole('region', { name: 'Proyek pilihan' }).getByRole('link').first();
   const title = await project.textContent();
   await project.click();

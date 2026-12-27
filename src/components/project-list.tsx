@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { Scenery } from './scenery';
 import { mediaUrl, type ProjectSummary } from '~/lib/api';
 
 export const TagRow = ({ names, label }: { names: string[]; label: string }) => (
@@ -18,7 +19,11 @@ export function ProjectList({ projects, heading: Heading = 'h3' }: { projects: P
             {project.cover ? (
               <img src={mediaUrl(project.cover.id)} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} loading={index === 0 ? undefined : 'lazy'} className={`aspect-16/10 w-full object-cover ${wide ? 'h-full' : ''}`} />
             ) : (
-              <span aria-hidden className={`stripes grid aspect-16/10 w-full place-items-center bg-hill font-display text-display font-bold text-ink ${wide ? 'h-full' : ''}`}>{project.title.slice(0, 1).toUpperCase()}</span>
+              // Tanpa gambar, proyek memakai papan huruf di atas bukit, bukan tangkapan layar karangan.
+              <span aria-hidden className={`relative block aspect-16/10 w-full overflow-hidden bg-sky ${wide ? 'h-full' : ''}`}>
+                <Scenery className="absolute inset-x-0 bottom-0 h-1/2" />
+                <span className="absolute top-[18%] left-1/2 grid size-24 -translate-x-1/2 -rotate-3 place-items-center rounded-panel border-4 border-paper bg-sign pt-2 font-display text-section font-bold text-tile-ink sm:size-32">{project.title.slice(0, 1).toUpperCase()}</span>
+              </span>
             )}
             <div className={`min-w-0 p-6 sm:p-8 ${wide ? 'self-center lg:p-12' : ''}`}>
               <Heading className={wide ? 'text-section' : 'text-title'}>
