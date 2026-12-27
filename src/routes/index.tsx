@@ -114,8 +114,8 @@ function Greeting({ profile }: { profile: Profile | null }) {
         {profile?.headline && <p className="font-display text-title font-bold">{profile.headline}</p>}
         <p className="mt-2 max-w-[48ch] text-lead">{profile?.intro || (profile ? site.description : site.lead)}</p>
         <p className="mt-7 flex flex-wrap gap-3">
-          <Link to="/arsip" className="button button-primary">Baca log</Link>
-          <Link to="/profil" className="button button-quiet">Proyek dan pengalaman</Link>
+          <Link to="/arsip" className="button button-primary">Baca Log</Link>
+          <Link to="/profil" className="button button-quiet">Proyek dan Pengalaman</Link>
         </p>
       </div>
     </div>
