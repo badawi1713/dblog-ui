@@ -186,7 +186,7 @@ test('bukit tidak menutupi isi di layar yang sangat lebar', async ({ page }) => 
 test('semua pohon menancap di tanah', async ({ page }) => {
   await page.goto('/');
   // Pangkal batang harus berada di dalam bukit atau rumput, bukan di atas langit.
-  const floating = await page.locator('footer svg').evaluate((svg: SVGSVGElement) => {
+  const floating = await page.locator('footer svg:has(g[transform])').evaluate((svg: SVGSVGElement) => {
     const grounds = [...svg.querySelectorAll('path')];
     return [...svg.querySelectorAll<SVGGElement>('g[transform]')].filter((tree) => {
       const { e: x, f: y, d: size } = tree.transform.baseVal.consolidate()!.matrix;
@@ -217,4 +217,15 @@ test('isi polaroid kecil tidak miring sendiri saat disorot', async ({ page }) =>
   const tilts = () => row.locator('.polaroid-mini *').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node)).filter((s) => !['none', '0deg'].includes(s.rotate) || s.transform !== 'none').length);
   await page.waitForTimeout(400);
   expect(await tilts()).toBe(0);
+});
+
+test('footer memuat tautan dari profil dan RSS di setiap halaman', async ({ page, request }) => {
+  const { data } = await (await request.get('/api/v1/profile')).json();
+  expect(data.links.length).toBeGreaterThan(0);
+  for (const path of ['/', '/arsip']) {
+    await page.goto(path);
+    const list = page.getByRole('contentinfo').getByRole('list', { name: 'Tautan' });
+    for (const { label, url } of data.links) await expect(list.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', url);
+    await expect(list.getByRole('link', { name: 'RSS' })).toHaveAttribute('href', '/rss.xml');
+  }
 });

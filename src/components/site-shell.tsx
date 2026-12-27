@@ -1,6 +1,10 @@
-import { FolderOpenIcon, HouseIcon, NotebookIcon, UserIcon } from '@phosphor-icons/react';
+import {
+  EnvelopeSimpleIcon, FolderOpenIcon, GithubLogoIcon, HouseIcon, InstagramLogoIcon, LinkedinLogoIcon, LinkSimpleIcon, NotebookIcon,
+  PersonSimpleRunIcon, RssIcon, UserIcon,
+} from '@phosphor-icons/react';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import type { ProfileLink } from '~/lib/api';
 import { site } from '~/lib/site';
 import { BackToTop } from './back-to-top';
 import { MotionToggle } from './motion-toggle';
@@ -14,7 +18,31 @@ const links = [
   { to: '/tentang', label: 'Tentang', Icon: UserIcon },
 ] as const;
 
-export function SiteShell({ children }: { children: ReactNode }) {
+// Phosphor tidak punya logo Strava, jadi dipakai ikon lari. Alamat lain memakai ikon tautan biasa.
+const linkIcons = [
+  [/^mailto:/, EnvelopeSimpleIcon], [/github\.com/, GithubLogoIcon], [/linkedin\.com/, LinkedinLogoIcon],
+  [/instagram\.com/, InstagramLogoIcon], [/strava\.com/, PersonSimpleRunIcon], [/^\/rss\.xml$/, RssIcon],
+] as const;
+
+/** Tautannya sama dengan yang diisi pemilik di Admin > Profil, jadi cukup diubah di satu tempat. */
+function FooterLinks({ links: profileLinks }: { links: ProfileLink[] }) {
+  return (
+    <ul aria-label="Tautan" className="grid grid-cols-2 gap-x-10 sm:grid-cols-3">
+      {[...profileLinks, { label: 'RSS', url: '/rss.xml' }].map(({ label, url }) => {
+        const Icon = linkIcons.find(([pattern]) => pattern.test(url))?.[1] ?? LinkSimpleIcon;
+        return (
+          <li key={url}>
+            <a href={url} rel={url.startsWith('/') ? undefined : 'me noopener'} className="flex min-h-11 w-fit items-center gap-2.5 font-bold underline-offset-4 hover:underline focus-visible:outline-on-band">
+              <Icon aria-hidden size={22} weight="fill" className="shrink-0" /><span className="wrap-anywhere">{label}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function SiteShell({ children, profileLinks }: { children: ReactNode; profileLinks: ProfileLink[] }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#isi" className="button button-primary fixed top-2 left-2 z-20 -translate-y-20 focus:translate-y-0">Langsung ke isi</a>
@@ -42,7 +70,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <p className="font-display text-section leading-none font-bold">{site.name}</p>
               <p className="mt-3 max-w-[45ch]">{site.description}</p>
             </div>
-            <a href="/rss.xml" className="flex min-h-11 items-center font-bold underline underline-offset-4 focus-visible:outline-on-band">Ikuti lewat RSS</a>
+            <FooterLinks links={profileLinks} />
           </div>
         </div>
       </footer>

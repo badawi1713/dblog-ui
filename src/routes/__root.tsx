@@ -4,12 +4,20 @@ import '@fontsource-variable/nunito/wght-italic.css';
 import { createRootRoute, HeadContent, Outlet, Scripts, useLocation } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { SiteShell } from '~/components/site-shell';
+import { apiFetch, type Profile } from '~/lib/api';
 import { getConfig } from '~/lib/config';
 import { site } from '~/lib/site';
 import '~/styles.css';
 
 export const Route = createRootRoute({
-  loader: () => getConfig(),
+  loader: async () => {
+    // Tautan di footer hanya pelengkap, jadi halaman tetap terbuka kalau profilnya gagal dimuat.
+    const [config, links] = await Promise.all([
+      getConfig(),
+      apiFetch<{ data: Profile | null }>('/profile').then(({ data }) => data?.links ?? [], () => []),
+    ]);
+    return { ...config, links };
+  },
   staleTime: Infinity,
   head: () => ({
     meta: [
@@ -31,10 +39,10 @@ export const Route = createRootRoute({
 
 function Root() {
   const isAdmin = useLocation({ select: (l) => l.pathname.startsWith('/admin') });
-  const { umami } = Route.useLoaderData();
+  const { umami, links } = Route.useLoaderData();
   if (isAdmin) return <Outlet />;
   return (
-    <SiteShell>
+    <SiteShell profileLinks={links}>
       <Outlet />
       {umami && <script defer src="/pelacak.js" data-website-id={umami.id} data-host-url={umami.host} data-do-not-track="true" />}
     </SiteShell>
