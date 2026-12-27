@@ -79,7 +79,7 @@ export function SaveBar({ record, publicUrl, deleting }: { record: RecordForm; p
     <>
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-2 gap-y-3 border-t-2 border-line bg-paper pt-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:gap-x-3 lg:col-span-2">
         <button disabled={pending} className="button button-primary">{pending ? 'Menyimpan…' : 'Simpan'}</button>
-        {publicUrl && <a href={publicUrl} target="_blank" rel="noopener" className="button button-quiet px-4">Buka di website</a>}
+        {publicUrl && <a href={publicUrl} target="_blank" rel="noopener" className="button button-quiet px-4">Buka di Website</a>}
         {deleting && Boolean(saved) && <button type="button" onClick={() => setAsking(true)} className="button px-3 text-danger hover:bg-raised">Hapus</button>}
         <p role="status" className="text-muted">{notice}</p>
         {error && <p role="alert" className="basis-full text-danger"><SaveError error={error} /></p>}

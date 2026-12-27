@@ -46,7 +46,7 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
 
   await page.getByRole('radio', { name: /Publik/ }).check();
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page.getByRole('link', { name: 'Buka di website' })).toHaveAttribute('href', `/catatan/${slug}`);
+  await expect(page.getByRole('link', { name: 'Buka di Website' })).toHaveAttribute('href', `/catatan/${slug}`);
   expect((await visitor.goto(`/catatan/${slug}`))!.status()).toBe(200);
   await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(title);
   // Catatan baru otomatis memakai jam sekarang.
@@ -56,7 +56,7 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
 
   await page.getByRole('radio', { name: /Privat/ }).check();
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page.getByRole('link', { name: 'Buka di website' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Buka di Website' })).toBeHidden();
   expect((await visitor.goto(`/catatan/${slug}`))!.status()).toBe(404);
   expect(await (await visitor.request.get('/sitemap.xml')).text()).not.toContain(slug);
 
@@ -189,7 +189,7 @@ test('mengelola proyek dan pengalaman sampai tampil di website', async ({ page, 
   await page.getByLabel('Link website').fill('https://example.com');
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page).toHaveURL(/\/admin\/proyek\/[0-9a-f-]{36}/);
-  const url = await page.getByRole('link', { name: 'Buka di website' }).getAttribute('href');
+  const url = await page.getByRole('link', { name: 'Buka di Website' }).getAttribute('href');
   expect((await visitor.goto(url!))!.status()).toBe(200);
   await expect(visitor.getByRole('link', { name: 'Buka website' })).toHaveAttribute('href', 'https://example.com');
   await page.getByRole('button', { name: 'Hapus', exact: true }).click();

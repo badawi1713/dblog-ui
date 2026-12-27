@@ -44,8 +44,8 @@ export function NotFoundPage() {
   const inAdmin = useLocation({ select: ({ pathname }) => pathname.startsWith('/admin') });
   return (
     <StatePage code="404" title="Halamannya nggak ketemu" text="Mungkin alamatnya salah ketik, atau isinya sudah nggak ditampilkan.">
-      <Link to={inAdmin ? '/admin' : '/arsip'} className="button button-primary">{inAdmin ? 'Buka daftar catatan' : 'Buka log'}</Link>
-      <Link to="/" className="button button-quiet">Ke beranda</Link>
+      <Link to={inAdmin ? '/admin' : '/arsip'} className="button button-primary">{inAdmin ? 'Buka Daftar Catatan' : 'Buka Log'}</Link>
+      <Link to="/" className="button button-quiet">Ke Beranda</Link>
     </StatePage>
   );
 }
@@ -59,8 +59,8 @@ export function ErrorPage({ error }: { error: unknown }) {
     <StatePage {...state} alert>
       {action === 'login' && <Link to="/admin/masuk" search={here ? { ke: here } : {}} className="button button-primary">Login</Link>}
       {action === 'ulang' && <button type="button" disabled={loading} className="button button-primary" onClick={() => router.invalidate()}>{loading ? 'Sebentar...' : 'Coba lagi'}</button>}
-      {action === 'muat-ulang' && <button type="button" className="button button-primary" onClick={() => window.location.reload()}>Muat ulang</button>}
-      <Link to="/" className="button button-quiet">Ke beranda</Link>
+      {action === 'muat-ulang' && <button type="button" className="button button-primary" onClick={() => window.location.reload()}>Muat Ulang</button>}
+      <Link to="/" className="button button-quiet">Ke Beranda</Link>
     </StatePage>
   );
 }
