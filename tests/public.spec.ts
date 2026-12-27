@@ -203,6 +203,7 @@ test('beranda berisi log, dan Profil berisi portofolio', async ({ page }) => {
   await page.getByRole('link', { name: 'Proyek dan pengalaman' }).click();
   await expect(page).toHaveURL('/profil');
   for (const name of ['Proyek pilihan', 'Pengalaman kerja']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  expect(await page.getByRole('region', { name: 'Proyek pilihan' }).getByRole('heading', { level: 3 }).count()).toBeLessThanOrEqual(3);
   const project = page.getByRole('region', { name: 'Proyek pilihan' }).getByRole('link').first();
   const title = await project.textContent();
   await project.click();
