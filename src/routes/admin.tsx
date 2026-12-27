@@ -11,6 +11,8 @@ export const Route = createFileRoute('/admin')({
   ssr: false,
   // Galat 401 menampilkan halaman "Login dulu", lihat components/page-states.tsx.
   beforeLoad: async () => { await apiFetch('/auth/me'); },
+  // Jumlah catatan yang menunggu review tampil di menu, supaya tidak ada yang terlewat.
+  loader: async () => ({ waiting: await apiFetch<{ counts: { menunggu: number } }>('/admin/board/notes').then(({ counts }) => counts.menunggu).catch(() => 0) }),
   head: () => ({ meta: [{ title: `Admin | ${site.name}` }, { name: 'robots', content: 'noindex, nofollow' }] }),
   pendingComponent: AdminSkeleton,
   // Kerangka admin belum ada saat ini, jadi rumputnya diteruskan sampai bawah layar.
@@ -23,11 +25,13 @@ const menu = [
   { to: '/admin/kategori', label: 'Kategori', exact: false },
   { to: '/admin/proyek', label: 'Proyek', exact: false },
   { to: '/admin/pengalaman', label: 'Pengalaman', exact: false },
+  { to: '/admin/mading', label: 'Mading', exact: false },
   { to: '/admin/profil', label: 'Profil', exact: false },
 ] as const;
 
 function AdminLayout() {
   const router = useRouter();
+  const { waiting } = Route.useLoaderData();
   const [failed, setFailed] = useState(false);
   async function logout() {
     try {
@@ -43,7 +47,7 @@ function AdminLayout() {
         <nav aria-label="Admin" className="order-last -mx-2.5 w-full lg:order-0 lg:mx-0 lg:w-auto">
           <ul className="flex flex-wrap">
             {menu.map(({ to, label, exact }) => (
-              <li key={to}><Link to={to} activeOptions={{ exact, includeSearch: false }} className="flex min-h-11 items-center px-2.5 font-bold sm:px-3 sm:text-lg hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">{label}</Link></li>
+              <li key={to}><Link to={to} activeOptions={{ exact, includeSearch: false }} className="flex min-h-11 items-center px-2.5 font-bold sm:px-3 sm:text-lg hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"><span>{label}{to === '/admin/mading' && waiting > 0 && <span className="ml-1.5 inline-block rounded-pill bg-primary px-2 text-sm leading-6 text-on-primary">{waiting}<span className="sr-only"> menunggu review</span></span>}</span></Link></li>
             ))}
           </ul>
         </nav>

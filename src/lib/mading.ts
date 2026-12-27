@@ -1,0 +1,50 @@
+import type { BoardNote, CalendarEvent } from './api';
+
+/** Warna pastelnya sama di kedua tema, jadi tulisannya selalu tinta gelap. Daftarnya sama dengan NOTE_COLORS di backend. */
+export const noteColors: Record<string, { className: string; label: string }> = {
+  kuning: { className: 'bg-note-yellow', label: 'Kuning' },
+  'merah-muda': { className: 'bg-note-pink', label: 'Merah muda' },
+  biru: { className: 'bg-note-blue', label: 'Biru' },
+  hijau: { className: 'bg-note-green', label: 'Hijau' },
+  ungu: { className: 'bg-note-lilac', label: 'Ungu' },
+  persik: { className: 'bg-note-peach', label: 'Persik' },
+};
+
+export const eventKinds = {
+  libur: { label: 'Libur nasional', className: 'bg-tile-coral' },
+  cuti: { label: 'Cuti bersama', className: 'bg-tile-yellow' },
+  acara: { label: 'Acara', className: 'bg-tile-teal' },
+} as const;
+const kindOrder = Object.keys(eventKinds);
+
+const DAY_MS = 86_400_000;
+export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+
+export function countdown(event: Pick<CalendarEvent, 'starts_on' | 'ends_on'>, today: string): string {
+  const days = daysBetween(today, event.starts_on);
+  if (days > 1) return `${days} hari lagi`;
+  if (days === 1) return 'Besok';
+  if (days === 0) return 'Hari ini';
+  return 'Lagi berlangsung';
+}
+
+/** Acara di satu tanggal. Libur nasional didahulukan, karena warnanya yang dipakai di kalender. */
+export const eventsOn = (events: CalendarEvent[], date: string) =>
+  events.filter((event) => event.starts_on <= date && event.ends_on >= date).toSorted((a, b) => kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind));
+
+export function shiftMonth(month: string, by: number): string {
+  const [year, index] = month.split('-').map(Number) as [number, number];
+  return new Date(Date.UTC(year, index - 1 + by, 1)).toISOString().slice(0, 7);
+}
+
+export function monthRange(month: string): { from: string; to: string } {
+  const next = Date.parse(`${shiftMonth(month, 1)}-01`);
+  return { from: `${month}-01`, to: new Date(next - DAY_MS).toISOString().slice(0, 10) };
+}
+
+/** Di halaman pertama, catatan milik pengunjung ditaruh paling depan supaya mudah diedit. */
+export function arrangeNotes(shown: BoardNote[], own: BoardNote[], page: number): BoardNote[] {
+  const mine = new Set(own.map(({ id }) => id));
+  const others = shown.filter(({ id }) => !mine.has(id));
+  return page === 1 ? [...own, ...others] : others;
+}

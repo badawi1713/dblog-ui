@@ -1,10 +1,11 @@
 import {
-  EnvelopeSimpleIcon, GithubLogoIcon, HouseIcon, InstagramLogoIcon, LinkedinLogoIcon, LinkSimpleIcon, NotebookIcon,
+  EnvelopeSimpleIcon, GithubLogoIcon, HouseIcon, InstagramLogoIcon, LinkedinLogoIcon, LinkSimpleIcon, NotebookIcon, PushPinIcon,
   PersonSimpleRunIcon, RssIcon, UserIcon,
 } from '@phosphor-icons/react';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import type { ProfileLink } from '~/lib/api';
+import { todayInJakarta } from '~/lib/format';
 import { site } from '~/lib/site';
 import { BackToTop } from './back-to-top';
 import { MotionToggle } from './motion-toggle';
@@ -14,6 +15,7 @@ import { ThemeToggle } from './theme-toggle';
 const links = [
   { to: '/', label: 'Beranda', Icon: HouseIcon },
   { to: '/arsip', label: 'Log', Icon: NotebookIcon },
+  { to: '/mading', label: 'Mading', Icon: PushPinIcon },
   { to: '/profil', label: 'Profil', Icon: UserIcon },
 ] as const;
 
@@ -70,6 +72,7 @@ export function SiteShell({ children, profileLinks }: { children: ReactNode; pro
               <p className="mt-3 max-w-[45ch]">{site.description}</p>
               {/* Lisensi CC BY 4.0 mewajibkan sumber data cuaca disebut. */}
               <p className="mt-3 text-sm">Data cuaca: <a href="https://open-meteo.com/" rel="noopener" className="underline underline-offset-4 hover:decoration-2 focus-visible:outline-on-band">Open-Meteo</a></p>
+              <p className="mt-1 text-sm">&copy; {todayInJakarta().slice(0, 4)} {site.name}</p>
             </div>
             <FooterLinks links={profileLinks} />
           </div>
@@ -77,7 +80,7 @@ export function SiteShell({ children, profileLinks }: { children: ReactNode; pro
       </footer>
       <BackToTop targetId="atas" />
       <nav aria-label="Utama" className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-line bg-paper pb-[env(safe-area-inset-bottom)] sm:hidden">
-        <ul className="grid grid-cols-3">
+        <ul className="grid grid-cols-4">
           {links.map(({ to, label, Icon }) => (
             <li key={to}>
               <Link to={to} activeOptions={{ includeSearch: false }} className="flex h-16 flex-col items-center justify-center gap-1 text-sm text-muted active:bg-raised aria-[current=page]:font-bold aria-[current=page]:text-primary">

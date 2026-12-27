@@ -154,7 +154,7 @@ test.describe('layar pembuka', () => {
 });
 
 test('setiap halaman punya awan yang bisa dijeda', async ({ page }) => {
-  for (const path of ['/', '/arsip', '/profil', '/proyek', '/ngawur']) {
+  for (const path of ['/', '/arsip', '/mading', '/profil', '/proyek', '/ngawur']) {
     await page.goto(path);
     await expect(page.locator('.sky-cloud:visible, .header-clouds:visible').first(), path).toBeVisible();
   }
@@ -190,10 +190,10 @@ test('kalender di beranda membuka catatan hari itu', async ({ page }) => {
   await expect(page.locator('article header')).toContainText(number!);
 });
 
-test('menu berisi Beranda, Log, dan Profil, dan alamat lama Tentang dialihkan', async ({ page }) => {
+test('menu berisi Beranda, Log, Mading, dan Profil, dan alamat lama Tentang dialihkan', async ({ page }) => {
   await page.goto('/tentang');
   await expect(page).toHaveURL('/profil');
-  await expect(page.getByRole('navigation', { name: 'Utama' }).getByRole('link')).toHaveText(['Beranda', 'Log', 'Profil']);
+  await expect(page.getByRole('navigation', { name: 'Utama' }).getByRole('link')).toHaveText(['Beranda', 'Log', 'Mading', 'Profil']);
 });
 
 test('beranda berisi log, dan Profil berisi portofolio', async ({ page }) => {
@@ -219,7 +219,7 @@ test('header keamanan menolak skrip sisipan dan iframe', async ({ page, request 
   test.skip(!process.env.PRODUCTION_BUILD, 'butuh hasil build');
   const violations: string[] = [];
   page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) violations.push(m.text()); });
-  for (const path of ['/', '/proyek', '/arsip', '/catatan/contoh-latihan-garis-lengkung', '/profil', '/admin/masuk']) {
+  for (const path of ['/', '/proyek', '/arsip', '/mading', '/catatan/contoh-latihan-garis-lengkung', '/profil', '/admin/masuk']) {
     const policy = (await request.get(path)).headers()['content-security-policy']!;
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).toMatch(/script-src [^;]*'nonce-/);
@@ -339,6 +339,7 @@ test('footer memuat tautan dari profil dan RSS di setiap halaman', async ({ page
     await page.goto(path);
     const list = page.getByRole('contentinfo').getByRole('list', { name: 'Tautan' });
     for (const { label, url } of data.links) await expect(list.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', url);
+    await expect(page.getByRole('contentinfo')).toContainText(/© 20\d{2} db-log/);
     await expect(list.getByRole('link', { name: 'RSS' })).toHaveAttribute('href', '/rss.xml');
   }
 });

@@ -92,6 +92,18 @@ export function ProjectsSkeleton() {
   );
 }
 
+export function MadingSkeleton() {
+  return (
+    <Loading className="shell pt-8 pb-24 sm:pt-16">
+      <Bone className="h-16 w-56 rounded-control" />
+      <div className="mt-12 grid items-start gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
+        <Bone className="h-128 rounded-panel" />
+        <div className="space-y-8"><Bone className="h-44 rounded-panel" /><Bone className="h-96 rounded-panel" /></div>
+      </div>
+    </Loading>
+  );
+}
+
 export function AdminSkeleton() {
   return (
     <Loading className="shell py-6">

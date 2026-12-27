@@ -15,6 +15,12 @@ export const formatNumber = (n: number | null) => (n === null ? 'Tanpa nomor' : 
 export const statusLabel: Record<Status, string> = { draft: 'Draft', privat: 'Privat', publik: 'Publik' };
 export const statuses = Object.keys(statusLabel) as Status[];
 
+const stamp = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
+/** Waktu kejadian dalam WIB: 27 Des 2026, 17.30. */
+export const formatStamp = (iso: string) => stamp.format(new Date(iso));
+const weekday = new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'UTC' });
+export const formatWeekday = (date: string) => weekday.format(new Date(`${date}T00:00:00Z`));
+
 /** Tanggal hari ini menurut jam perangkat, bukan UTC. */
 export function today(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0');

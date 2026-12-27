@@ -49,6 +49,29 @@ export interface Weather {
 }
 /** Menit di tiap jam, 24 angka dari jam 00. Null berarti belum tercatat. */
 export interface DailyHours { date: string; coding: number[] | null; screen: number[] | null }
+export interface CalendarEvent {
+  id: string; title: string; kind: 'libur' | 'cuti' | 'acara'; starts_on: string; ends_on: string;
+  /** Jam WIB, JJ:MM. */
+  start_time: string | null; note: string;
+}
+export interface AdminEvent extends CalendarEvent { updated_at: string }
+export type NoteStatus = 'menunggu' | 'tampil' | 'ditolak';
+export interface BoardNote {
+  id: string; name: string; body: string; color: string;
+  /** Balasan admin: satu sampai tiga emoji, atau kosong. */
+  reply: string; by_admin: boolean;
+  created_at: string;
+  /** Hanya berubah saat isinya diedit. */
+  updated_at: string;
+  reviewed_at: string | null;
+  /** Hanya ada di catatan milik sendiri dan di admin. */
+  status?: NoteStatus;
+}
+export interface AdminNote extends BoardNote { status: NoteStatus; ip: string | null; deleted_at: string | null }
+export interface NoteLog {
+  id: string; action: 'created' | 'updated' | 'reviewed' | 'deleted'; by_admin: boolean; ip: string | null; created_at: string;
+  old_values: { body?: string; status?: NoteStatus; reply?: string } | null; new_values: { body?: string; status?: NoteStatus; reply?: string } | null;
+}
 export interface Page<T> {
   data: T[];
   meta: { current_page: number; per_page: number; total: number; last_page: number };

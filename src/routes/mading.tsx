@@ -1,0 +1,136 @@
+import { CaretLeftIcon, CaretRightIcon, PushPinIcon } from '@phosphor-icons/react';
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
+import { useState } from 'react';
+import { EventCalendar, UpcomingEvents } from '~/components/event-calendar';
+import { Dialog } from '~/components/form';
+import { type NoteDraft, NoteForm } from '~/components/note-form';
+import { MadingSkeleton } from '~/components/skeletons';
+import { StickyNote } from '~/components/sticky-note';
+import { WoodBoard } from '~/components/wood-board';
+import { ApiError, apiFetch, type BoardNote, type CalendarEvent, type Page, query } from '~/lib/api';
+import { todayInJakarta } from '~/lib/format';
+import { arrangeNotes, monthRange } from '~/lib/mading';
+import { pageHead, siteUrlOf } from '~/lib/seo';
+
+interface Search { bulan?: string | undefined; halaman?: number | undefined }
+
+export const Route = createFileRoute('/mading')({
+  validateSearch: (raw: Record<string, unknown>): Search => {
+    const page = Number(raw.halaman);
+    const search: Search = {};
+    if (typeof raw.bulan === 'string' && /^20\d{2}-(0[1-9]|1[0-2])$/.test(raw.bulan)) search.bulan = raw.bulan;
+    if (Number.isInteger(page) && page > 1 && page <= 10_000) search.halaman = page;
+    return search;
+  },
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps }) => {
+    const today = todayInJakarta();
+    const month = deps.bulan ?? today.slice(0, 7);
+    const [notes, own, events, upcoming] = await Promise.all([
+      apiFetch<Page<BoardNote>>(`/board/notes${query({ page: deps.halaman })}`),
+      apiFetch<{ data: BoardNote[] }>('/board/notes/mine'),
+      apiFetch<{ data: CalendarEvent[] }>(`/events${query(monthRange(month))}`),
+      apiFetch<{ data: CalendarEvent[] }>('/events/upcoming'),
+    ]);
+    return { today, month, notes, own: own.data, events: events.data, upcoming: upcoming.data };
+  },
+  head: ({ matches, match }) => {
+    const head = pageHead(siteUrlOf(matches), { title: 'Mading', description: 'Papan catatan dari pengunjung, plus kalender libur nasional Indonesia dan acara terdekat.', path: '/mading' });
+    return Object.keys(match.search).length ? { ...head, meta: [...head.meta, { name: 'robots', content: 'noindex, follow' }] } : head;
+  },
+  pendingComponent: MadingSkeleton,
+  component: Mading,
+});
+
+const jump = 'flex min-h-11 items-center rounded-pill px-5 font-bold hover:bg-moss';
+const HINT = 'Catatanmu aku cek dulu sebelum tampil. Maksimal satu catatan per hari dari jaringan internet yang sama. Alamat IP-mu disimpan 90 hari untuk mencegah spam, dan cuma aku yang bisa lihat.';
+
+function Mading() {
+  const { today, month, notes, own, events, upcoming } = Route.useLoaderData();
+  const router = useRouter();
+  const [editing, setEditing] = useState<BoardNote | 'baru' | null>(null);
+  const [removing, setRemoving] = useState<BoardNote | null>(null);
+  const [notice, setNotice] = useState('');
+  const [failed, setFailed] = useState('');
+  const { current_page: page, last_page: last } = notes.meta;
+  const mine = new Set(own.map(({ id }) => id));
+  const shown = arrangeNotes(notes.data, own, page);
+  const note = editing === 'baru' || editing === null ? undefined : editing;
+
+  async function save(draft: NoteDraft) {
+    await apiFetch(note ? `/board/notes/${note.id}` : '/board/notes', { method: note ? 'PUT' : 'POST', body: JSON.stringify(draft) });
+    setEditing(null);
+    setNotice(note ? 'Tersimpan. Kalau isinya berubah, catatanmu aku cek lagi sebelum tampil.' : 'Terkirim, makasih! Catatanmu tampil di papan setelah aku cek.');
+    await router.invalidate();
+  }
+  async function remove(target: BoardNote) {
+    setFailed('');
+    try {
+      await apiFetch(`/board/notes/${target.id}`, { method: 'DELETE' });
+    } catch (error) {
+      return setFailed(error instanceof ApiError ? error.message : 'Belum terhapus. Coba lagi, ya.');
+    }
+    setRemoving(null);
+    setNotice('Catatanmu sudah dihapus.');
+    await router.invalidate();
+  }
+
+  return (
+    <div className="shell pt-8 pb-24 sm:pt-16">
+      <h1 className="text-display">Mading</h1>
+      <p className="mt-3 max-w-[48ch] text-lead">Tempel catatan di papan, atau intip tanggal merah berikutnya.</p>
+      <nav aria-label="Bagian Mading" className="-mx-2 mt-5 flex gap-1 lg:hidden"><a href="#papan" className={jump}>Papan Kayu</a><a href="#kalender" className={jump}>Kalender</a></nav>
+      <div className="mt-6 grid items-start gap-x-12 gap-y-14 lg:mt-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
+        <section id="papan" aria-labelledby="judul-papan" className="min-w-0 scroll-mt-4">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+            <h2 id="judul-papan" className="text-section">Papan Kayu</h2>
+            <button type="button" className="button button-primary" onClick={() => { setNotice(''); setEditing('baru'); }}><PushPinIcon aria-hidden size={20} weight="fill" />Tempel Catatan</button>
+          </div>
+          <p role="status" className={notice ? 'mb-4 rounded-control bg-moss px-4 py-3 font-bold' : 'sr-only'}>{notice}</p>
+          <WoodBoard>
+            {shown.length === 0 ? (
+              <div className="grid min-h-80 place-items-center p-6"><p className="max-w-[30ch] -rotate-1 rounded-md bg-note-yellow p-6 text-center text-lg font-bold text-tile-ink">Papannya masih kosong. Jadi yang pertama nempel, yuk!</p></div>
+            ) : (
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] items-start gap-x-5 gap-y-11 px-4 pt-7 pb-9 sm:px-6 sm:pt-9 sm:pb-11">
+                {shown.map((item, index) => (
+                  <li key={item.id}>
+                    <StickyNote note={item} index={index}>
+                      {mine.has(item.id) && (
+                        <div className={`-mx-2 mt-2 flex gap-1 ${item.reply ? '' : '-mb-2'}`}>
+                          <button type="button" className="min-h-11 px-2 font-bold underline underline-offset-4 focus-visible:outline-tile-ink" onClick={() => { setNotice(''); setEditing(item); }}>Edit</button>
+                          <button type="button" className="min-h-11 px-2 font-bold underline underline-offset-4 focus-visible:outline-tile-ink" onClick={() => { setFailed(''); setNotice(''); setRemoving(item); }}>Hapus</button>
+                        </div>
+                      )}
+                    </StickyNote>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </WoodBoard>
+          {last > 1 && (
+            <nav aria-label="Halaman papan" className="mt-5 flex items-center justify-center gap-4">
+              {page > 1 && <Link to="/mading" hash="papan" search={(old: Search) => ({ ...old, halaman: page > 2 ? page - 1 : undefined })} className="button button-quiet"><CaretLeftIcon aria-hidden size={18} weight="bold" />Lebih Baru</Link>}
+              <span className="tabular-nums">{page} dari {last}</span>
+              {page < last && <Link to="/mading" hash="papan" search={(old: Search) => ({ ...old, halaman: page + 1 })} className="button button-quiet">Lebih Lama<CaretRightIcon aria-hidden size={18} weight="bold" /></Link>}
+            </nav>
+          )}
+        </section>
+        <div className="min-w-0 space-y-6">
+          <UpcomingEvents events={upcoming} today={today} />
+          <EventCalendar month={month} events={events} today={today} />
+        </div>
+      </div>
+      <Dialog open={editing !== null} onClose={() => setEditing(null)} title={note ? 'Edit Catatan' : 'Tempel Catatan'}>
+        <NoteForm note={note} hint={note ? 'Kalau isinya berubah, catatannya turun dulu dari papan sampai aku cek lagi.' : HINT} submitLabel={note ? 'Simpan' : 'Kirim'} onSave={save} onCancel={() => setEditing(null)} />
+      </Dialog>
+      <Dialog open={removing !== null} onClose={() => setRemoving(null)} title="Hapus catatan ini?">
+        <p className="mt-3 text-muted">Catatannya hilang dari papan. Jatah satu catatan hari ini tetap terhitung.</p>
+        {failed && <p role="alert" className="mt-3 text-danger">{failed}</p>}
+        <div className="mt-6 flex justify-end gap-3">
+          <button type="button" className="button button-quiet" onClick={() => setRemoving(null)}>Batal</button>
+          <button type="button" className="button border-2 border-danger text-danger hover:bg-raised" onClick={() => remove(removing!)}>Hapus Catatan</button>
+        </div>
+      </Dialog>
+    </div>
+  );
+}

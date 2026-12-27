@@ -25,6 +25,10 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Nunito untuk antarmuka dan bacaan | Ujung hurufnya bulat, tetap jelas di ukuran kecil |
 | Radius 14, 20, dan 32 | Tombol dan isian, gambar, lalu panel |
 | Bagian tanpa isi disembunyikan | Portofolio tidak menampilkan kotak kosong atau data karangan |
+| Papan kayu Mading digambar sendiri: papan, serat, dan mata kayu | Permintaan owner. Warnanya dari batang di logo, dan menggelap di tema gelap |
+| Enam warna pastel kertas tempel, sama di kedua tema | Permintaan owner. Penulis memilih sendiri, dan tulisannya selalu tinta gelap supaya terbaca |
+| Emoji hanya di balasan dan isi yang diketik orang | Balasan emoji adalah permintaan owner. Ikon antarmuka tetap Phosphor |
+| Warna kalender Mading selalu ditemani daftar acaranya | Jenis hari terbaca tanpa mengandalkan warna |
 | Navigasi bawah di HP | Terjangkau jempol |
 | Tombol kembali ke atas berwarna papan nama | Beranda panjang. Muncul setelah satu layar, dan bingkai kremnya membuatnya terlihat di atas pita mana pun |
 | Foto catatan berbingkai polaroid dengan selotip | Permintaan owner. Foto tampil utuh dengan tanggalnya, seperti foto yang ditempel di buku harian |
