@@ -27,7 +27,7 @@ export const Route = createFileRoute('/')({
     const profile = loaderData?.profile;
     const siteUrl = siteUrlOf(matches);
     const head = pageHead(siteUrl, {
-      title: `${site.name}, jurnal ${(profile?.name ?? site.owner).split(' ')[0]}`,
+      title: `${site.name}, log harian ${(profile?.name ?? site.owner).split(' ')[0]}`,
       description: profile?.intro || site.description,
       path: '/',
       ...(profile?.photo ? { image: mediaUrl(profile.photo.id) } : {}),
@@ -103,7 +103,7 @@ function Greeting({ profile }: { profile: Profile | null }) {
         {profile?.headline && <p className="font-display text-title font-bold">{profile.headline}</p>}
         <p className="mt-2 max-w-[48ch] text-lead">{profile?.intro || (profile ? site.description : site.lead)}</p>
         <p className="mt-7 flex flex-wrap gap-3">
-          <Link to="/arsip" className="button button-primary">Baca jurnal</Link>
+          <Link to="/arsip" className="button button-primary">Baca log</Link>
           <Link to="/tentang" className="button button-quiet">Proyek dan pengalaman</Link>
         </p>
       </div>

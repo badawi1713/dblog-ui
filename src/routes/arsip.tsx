@@ -33,7 +33,7 @@ export const Route = createFileRoute('/arsip')({
     return { entries, categories: categories.data, tags: tags.data, months: months.data };
   },
   head: ({ matches, match }) => {
-    const head = pageHead(siteUrlOf(matches), { title: 'Jurnal', description: 'Semua catatanku. Bisa dicari, atau difilter per kategori, tag, dan bulan.', path: '/arsip' });
+    const head = pageHead(siteUrlOf(matches), { title: 'Log', description: 'Semua catatanku. Bisa dicari, atau difilter per kategori, tag, dan bulan.', path: '/arsip' });
     // Hasil filter tidak perlu masuk Google, karena isinya sama dengan arsip utama.
     return Object.keys(match.search).length ? { ...head, meta: [...head.meta, { name: 'robots', content: 'noindex, follow' }] } : head;
   },
@@ -61,7 +61,7 @@ function Archive() {
   return (
     <div className="pb-24">
       <div className="shell grid items-end gap-x-16 gap-y-10 pt-8 pb-12 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <h1 className="text-display">Jurnal</h1>
+        <h1 className="text-display">Log</h1>
         <form action="/arsip" role="search">
           <label htmlFor="cari" className="mb-2 block font-bold">Cari catatan</label>
           <div className="flex gap-3">

@@ -14,7 +14,7 @@ import { ThemeToggle } from './theme-toggle';
 const links = [
   { to: '/', label: 'Beranda', Icon: HouseIcon },
   { to: '/proyek', label: 'Proyek', Icon: FolderOpenIcon },
-  { to: '/arsip', label: 'Jurnal', Icon: NotebookIcon },
+  { to: '/arsip', label: 'Log', Icon: NotebookIcon },
   { to: '/tentang', label: 'Tentang', Icon: UserIcon },
 ] as const;
 

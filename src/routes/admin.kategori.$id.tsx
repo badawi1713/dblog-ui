@@ -43,7 +43,7 @@ function CategoryForm({ category, justCreated }: { category: AdminCategory | nul
   return (
     <form onSubmit={record.submit} noValidate className="max-w-2xl space-y-8">
       <h1 className="flex items-center gap-4 text-4xl"><CategoryTile category={form} className="size-16 rounded-image" size={36} />{saved ? 'Edit kategori' : 'Kategori baru'}</h1>
-      <Field label="Nama" hint="Muncul di beranda dan halaman Jurnal." errors={details.name}>{(props) => <input {...props} value={form.name} maxLength={24} onChange={(e) => set('name', e.target.value)} className="field text-xl font-bold" />}</Field>
+      <Field label="Nama" hint="Muncul di beranda dan halaman Log." errors={details.name}>{(props) => <input {...props} value={form.name} maxLength={24} onChange={(e) => set('name', e.target.value)} className="field text-xl font-bold" />}</Field>
       <fieldset>
         <legend className="mb-2 font-bold">Ikon</legend>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-1.5">

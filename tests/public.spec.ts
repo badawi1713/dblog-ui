@@ -65,7 +65,7 @@ test('bisa dipakai dengan keyboard', async ({ page }) => {
 
 test('menjawab 404 untuk catatan dan halaman yang tidak ada', async ({ page }) => {
   expect((await page.goto('/catatan/tidak-ada'))!.status()).toBe(404);
-  await expect(page.getByRole('link', { name: 'Buka jurnal' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Buka log' })).toBeVisible();
   expect((await page.goto('/ngawur'))!.status()).toBe(404);
 });
 
@@ -87,9 +87,9 @@ test('kalender di beranda membuka catatan hari itu', async ({ page }) => {
   await expect(page.locator('article header')).toContainText(number!);
 });
 
-test('beranda berisi jurnal, dan Tentang berisi portofolio', async ({ page }) => {
+test('beranda berisi log, dan Tentang berisi portofolio', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/^db-log, jurnal \S+$/);
+  await expect(page).toHaveTitle(/^db-log, log harian \S+$/);
   for (const name of ['Catatan terbaru', 'Galeri gambar']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   await page.getByRole('link', { name: 'Proyek dan pengalaman' }).click();
   await expect(page).toHaveURL('/tentang');
@@ -197,7 +197,7 @@ test('semua pohon menancap di tanah', async ({ page }) => {
   expect(floating).toBe(0);
 });
 
-test('tombol semua catatan ada juga di bawah daftar dan membuka jurnal dari atas', async ({ page }) => {
+test('tombol semua catatan ada juga di bawah daftar dan membuka log dari atas', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   const region = page.getByRole('region', { name: 'Catatan terbaru' });
   const buttons = region.getByRole('link', { name: /^Buka semua \d+ catatan$/ });

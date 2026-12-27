@@ -7,7 +7,7 @@ export function NotFoundPage() {
       <p aria-hidden className="figure-number text-figure text-primary">404</p>
       <h1 className="mt-8 text-section">Halamannya nggak ketemu</h1>
       <p className="mt-4 text-lead text-muted">Mungkin alamatnya salah ketik, atau isinya sudah nggak ditampilkan.</p>
-      <p className="mt-8"><Link to="/arsip" className="button button-primary">Buka jurnal</Link></p>
+      <p className="mt-8"><Link to="/arsip" className="button button-primary">Buka log</Link></p>
     </div>
   );
 }
