@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { site } from '~/lib/site';
 import { BackToTop } from './back-to-top';
+import { MotionToggle } from './motion-toggle';
 import { Scenery } from './scenery';
 import { ThemeToggle } from './theme-toggle';
 
@@ -29,12 +30,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
               ))}
             </ul>
           </nav>
-          <ThemeToggle />
+          <div className="flex"><MotionToggle /><ThemeToggle /></div>
         </div>
       </div></header>
       <main id="isi" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       <footer className="mt-(--section-gap)">
-        <Scenery className="h-36 sm:h-52" />
+        <Scenery className="h-36 sm:h-[max(13rem,11.5vw)]" />
         <div className="bg-band text-on-band">
           <div className="shell flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pt-12 pb-40 sm:pb-28">
             <div>

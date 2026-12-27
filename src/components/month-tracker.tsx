@@ -38,7 +38,7 @@ function Day({ cell }: { cell: TrackedDay }) {
   const kinds = [...new Set(cell.entries.map((entry) => entry.category.name))].join(', ');
   return (
     <Link to="/catatan/$slug" params={{ slug: latest.slug }} aria-label={`${formatShortDay(cell.date)}, ${formatNumber(latest.number)}, ${kinds}`}
-      className={`${day} ${categoryColor(latest.category)} text-tile-ink outline-ink hover:outline-2 active:translate-y-px`}>
+      className={`${day} ${categoryColor(latest.category)} text-tile-ink outline-ink transition-[translate] duration-150 ease-out hover:-translate-y-0.5 hover:outline-2 active:translate-y-px`}>
       {figure}
       <span className="self-end"><CategoryIcon category={latest.category} size={18} /></span>
     </Link>

@@ -13,6 +13,11 @@ export function getRouter() {
     routeTree,
     ...(nonce ? { ssr: { nonce } } : {}),
     scrollRestoration: true,
+    // Pindah halaman memudar halus. Filter, pencarian, dan admin tetap berganti seketika.
+    defaultViewTransition: {
+      types: ({ fromLocation, toLocation, pathChanged }) =>
+        fromLocation && pathChanged && ![fromLocation, toLocation].some(({ pathname }) => pathname.startsWith('/admin')) ? ['halaman'] : false,
+    },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: ErrorPage,

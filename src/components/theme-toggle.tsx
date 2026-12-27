@@ -11,7 +11,9 @@ function currentTheme(): Theme {
 export function ThemeToggle() {
   function toggle() {
     const next: Theme = currentTheme() === 'gelap' ? 'terang' : 'gelap';
-    document.documentElement.dataset.theme = next;
+    const apply = () => { document.documentElement.dataset.theme = next; };
+    if (document.startViewTransition) document.startViewTransition(apply);
+    else apply();
     document.cookie = `${THEME_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
   }
   return (

@@ -26,8 +26,8 @@ export function EntryList({ entries, heading: Heading = 'h2' }: { entries: Entry
   return (
     <ol className="divide-y-2 divide-line border-y-2 border-line">
       {entries.map((entry) => (
-        <li key={entry.id} className="group relative grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 py-6 hover:bg-moss sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-8 sm:py-7">
-          <EntryNumber number={entry.number} className="pt-1 text-4xl sm:text-6xl" />
+        <li key={entry.id} className="group relative grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 py-6 transition-[background-color] duration-150 hover:bg-moss sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-8 sm:py-7">
+          <EntryNumber number={entry.number} className="pt-1 text-4xl transition-[translate] duration-200 ease-out group-hover:translate-x-1 sm:text-6xl" />
           <div className="min-w-0">
             <Heading className="text-title leading-tight">
               {/* Lapisan ::after membuat seluruh baris bisa ditekan, dengan satu tautan saja untuk pembaca layar. */}

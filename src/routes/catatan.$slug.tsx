@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { EntryMeta, EntryNumber } from '~/components/entry-list';
 import { ApiError, apiFetch, type EntryDetail, mediaUrl } from '~/lib/api';
+import { formatDay } from '~/lib/format';
 import { renderMarkdown } from '~/lib/markdown';
 import { entryHead, siteUrlOf } from '~/lib/seo';
 
@@ -31,8 +32,11 @@ function Entry() {
       </header>
       {/* Gambar ditampilkan utuh, karena memotong gambar atau foto latihan bisa menghilangkan bagian pentingnya. */}
       {entry.cover && (
-        <div className="mt-12 rounded-image bg-moss sm:mt-16">
-          <img src={mediaUrl(entry.cover.id)} alt={entry.cover.alt} width={entry.cover.width} height={entry.cover.height} fetchPriority="high" className="mx-auto h-auto max-h-[85dvh] w-auto max-w-full rounded-image" />
+        <div className="stripes mt-12 overflow-hidden rounded-panel bg-moss px-5 py-12 sm:mt-16 sm:py-16">
+          <figure className="polaroid animate-hang" style={{ viewTransitionName: `foto-${entry.id}`, viewTransitionClass: 'foto' }}>
+            <img src={mediaUrl(entry.cover.id)} alt={entry.cover.alt} width={entry.cover.width} height={entry.cover.height} fetchPriority="high" className="h-auto max-h-[75dvh] w-auto max-w-full" />
+            <figcaption className="pt-2 text-center font-display text-lg font-bold sm:pt-3 sm:text-2xl">{formatDay(entry.entry_date)}</figcaption>
+          </figure>
         </div>
       )}
       <div className="mt-12 grid gap-x-16 sm:mt-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">

@@ -37,9 +37,9 @@ function About() {
     <>
       <section aria-labelledby="judul-tentang" className="relative overflow-hidden bg-sky">
         <Clouds />
-        <div className="shell relative grid items-start gap-x-20 gap-y-12 pt-8 pb-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-6">
+        <div className="shell relative z-1 grid items-start gap-x-20 gap-y-12 pt-8 pb-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-6">
           <div className="min-w-0">
-            <h1 id="judul-tentang" className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 rounded-panel bg-sign px-6 pt-3 pb-1.5 text-display text-tile-ink sm:ml-8 sm:px-8">Tentang</h1>
+            <h1 id="judul-tentang" className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 animate-sign rounded-panel bg-sign px-6 pt-3 pb-1.5 text-display text-tile-ink sm:ml-8 sm:px-8">Tentang</h1>
             <div className="-mt-5 rounded-[40px] bg-paper px-7 pt-14 pb-10 sm:px-12 sm:pt-16 sm:pb-12">
               {/* renderMarkdown mematikan HTML mentah, lihat lib/markdown.ts dan tesnya. */}
               {story ? <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(story) }} /> : <p className="text-lead text-muted">Belum kuisi. Nanti mampir lagi, ya.</p>}
@@ -47,7 +47,7 @@ function About() {
           </div>
           <Passport profile={profile} projects={projects.length} entries={entryCount} />
         </div>
-        <Scenery className="relative h-28 sm:h-44" />
+        <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
       </section>
 
       {projects.length > 0 && (

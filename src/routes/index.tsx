@@ -44,7 +44,7 @@ function Home() {
     <>
       <section className="relative overflow-hidden bg-sky">
         <Clouds />
-        <div className="shell relative grid items-center gap-x-16 gap-y-10 pt-8 pb-10 lg:grid-cols-2 lg:pt-4">
+        <div className="shell relative z-1 grid items-center gap-x-16 gap-y-10 pt-8 pb-10 lg:grid-cols-2 lg:pt-4">
           <Greeting profile={profile} />
           <div className="panel min-w-0 p-5 sm:p-7">
             <MonthTracker month={month} entries={tracked} />
@@ -60,7 +60,7 @@ function Home() {
                 </ul>
           </div>
         </div>
-        <Scenery className="relative h-28 sm:h-44" />
+        <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
       </section>
 
       <section aria-labelledby="judul-jurnal" className="shell mt-(--section-gap-s)">
@@ -93,7 +93,7 @@ function Home() {
 function Greeting({ profile }: { profile: Profile | null }) {
   return (
     <div className="min-w-0">
-      <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 rounded-panel bg-sign px-6 pt-3 pb-1.5 text-name leading-tight text-tile-ink sm:ml-8 sm:px-8">{profile?.name ?? site.owner}</h1>
+      <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 animate-sign rounded-panel bg-sign px-6 pt-3 pb-1.5 text-name leading-tight text-tile-ink sm:ml-8 sm:px-8">{profile?.name ?? site.owner}</h1>
       <div className="-mt-5 rounded-[40px] bg-paper px-7 pt-12 pb-8 sm:px-12 sm:pt-14 sm:pb-10">
         {profile?.headline && <p className="font-display text-title font-bold">{profile.headline}</p>}
         <p className="mt-2 max-w-[48ch] text-lead">{profile?.intro || (profile ? site.description : site.lead)}</p>

@@ -31,11 +31,26 @@ test('mengingat pilihan tema setelah dimuat ulang', async ({ page }) => {
   const paper = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   const light = await paper();
   await page.getByRole('button', { name: 'Ganti tema terang atau gelap' }).click();
+  await expect.poll(paper).not.toBe(light);
   const dark = await paper();
-  expect(dark).not.toBe(light);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'gelap');
   expect(await paper()).toBe(dark);
+});
+
+test('animasi latar bisa dijeda, diingat, dan mati saat gerak dikurangi', async ({ page }) => {
+  const states = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.ambient')].map((el) => { const { animationName, animationPlayState } = getComputedStyle(el); return animationName === 'none' ? 'mati' : animationPlayState; }))]);
+  await page.goto('/', { waitUntil: 'networkidle' });
+  expect(await states()).toEqual(['running']);
+  await page.getByRole('button', { name: 'Jeda animasi' }).click();
+  expect(await states()).toEqual(['paused']);
+  await page.reload({ waitUntil: 'networkidle' });
+  expect(await states()).toEqual(['paused']);
+  await page.getByRole('button', { name: 'Jalankan animasi' }).click();
+  expect(await states()).toEqual(['running']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await states()).toEqual(['mati']);
+  await expect(page.getByRole('button', { name: 'Jeda animasi' })).toBeHidden();
 });
 
 test('bisa dipakai dengan keyboard', async ({ page }) => {
@@ -153,12 +168,27 @@ test('galeri tersusun rapat tanpa gambar yang bertumpuk', async ({ page }) => {
   }
 });
 
+test('bukit tidak menutupi isi di layar yang sangat lebar', async ({ page }) => {
+  for (const width of [390, 1512, 2560, 3840]) {
+    await page.setViewportSize({ width, height: 1400 });
+    for (const path of ['/', '/tentang']) {
+      await page.goto(path);
+      const covered = await page.locator('main > section:first-child').evaluate((section) => {
+        const hill = section.querySelector(':scope > svg:last-child')!;
+        const top = hill.querySelector('path')!.getBoundingClientRect().top;
+        return Math.max(...[...section.querySelectorAll(':scope > .shell > *')].map((box) => box.getBoundingClientRect().bottom)) - top;
+      });
+      expect(covered, `${path} ${width}`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
 test('semua pohon menancap di tanah', async ({ page }) => {
   await page.goto('/');
   // Pangkal batang harus berada di dalam bukit atau rumput, bukan di atas langit.
   const floating = await page.locator('footer svg').evaluate((svg: SVGSVGElement) => {
     const grounds = [...svg.querySelectorAll('path')];
-    return [...svg.querySelectorAll('g')].filter((tree) => {
+    return [...svg.querySelectorAll<SVGGElement>('g[transform]')].filter((tree) => {
       const { e: x, f: y, d: size } = tree.transform.baseVal.consolidate()!.matrix;
       const base = new DOMPoint(x, y + 2 * size);
       return !grounds.some((ground) => (ground.compareDocumentPosition(tree) & Node.DOCUMENT_POSITION_FOLLOWING) && ground.isPointInFill(base));

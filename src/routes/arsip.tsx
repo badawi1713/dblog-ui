@@ -85,7 +85,7 @@ function Archive() {
             <details className="group mt-2" open={Boolean(search.tag || search.bulan)}>
               <summary className="flex min-h-11 w-fit list-none items-center gap-2 font-bold hover:text-primary [&::-webkit-details-marker]:hidden">
                 Filter bulan atau tag
-                <CaretDownIcon aria-hidden size={16} className="group-open:rotate-180" />
+                <CaretDownIcon aria-hidden size={16} className="transition-[rotate] duration-200 ease-out group-open:rotate-180" />
               </summary>
               <ul aria-label="Bulan" className="mt-3 flex flex-wrap gap-2">
                 {months.map(({ month, count }) => <li key={month}><Link to="/arsip" search={{ bulan: month }} className={chip}>{formatMonth(month)} ({count})</Link></li>)}

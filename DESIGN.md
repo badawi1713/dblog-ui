@@ -1,6 +1,6 @@
 # DESIGN.md: Jurnal Pribadi
 
-**Design read:** jurnal harian di beranda dan portofolio di halaman Tentang, untuk calon rekan kerja dan sesama developer. ENERGY 3 / RHYTHM 3 / MOTION 1.
+**Design read:** jurnal harian di beranda dan portofolio di halaman Tentang, untuk calon rekan kerja dan sesama developer. ENERGY 3 / RHYTHM 3 / MOTION 2.
 
 Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana seperti Animal Crossing New Horizons dan Story of Seasons, menggantikan tema Garden. Hijau `#1F6B45` tetap menjadi warna utama. Token ada di `src/styles.css`.
 
@@ -25,7 +25,20 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Bagian tanpa isi disembunyikan | Portofolio tidak menampilkan kotak kosong atau data karangan |
 | Navigasi bawah di HP | Terjangkau jempol |
 | Tombol kembali ke atas berwarna papan nama | Beranda panjang. Muncul setelah satu layar, dan bingkai kremnya membuatnya terlihat di atas pita mana pun |
+| Foto catatan berbingkai polaroid dengan selotip | Permintaan owner. Foto tampil utuh dengan tanggalnya, seperti foto yang ditempel di buku harian |
 | Scrollbar tipis berwarna tema | Permintaan owner |
+
+**Gerak** (permintaan owner 27 Desember 2026: halus, sebagai suasana)
+
+| Gerakan | Alasan |
+|---|---|
+| Awan bergeser 38 sampai 54 detik, daun pohon bergoyang tiap 6 detik | Desa terasa hidup tanpa menarik mata dari tulisan. Berhenti lewat tombol jeda di kepala situs, dan pilihannya diingat |
+| Papan nama berayun sekali saat halaman dibuka | Ciri khas website mendapat satu momen |
+| Polaroid berayun sekali, dan gambar galeri membesar menjadi foto di catatannya | Menunjukkan bahwa keduanya gambar yang sama |
+| Halaman dan tema berganti dengan memudar 220 ms | Pergantian tidak menyentak. Filter, pencarian, dan admin tetap seketika karena sering dipakai |
+| Ubin miring, kartu terangkat, tombol mengecil saat ditekan | Tanda bahwa bagian itu bisa dipakai |
+
+Semua gerakan mati kalau perangkat meminta gerak dikurangi.
 
 **Batas:** pemandangan di `src/components/scenery.tsx` digambar sendiri. Jangan memasang gambar, huruf, logo, atau musik dari Nintendo, Marvelous, atau Pokémon. Kit Figma yang dijadikan referensi memuat aset game, jadi hanya suasananya yang diambil.
 
