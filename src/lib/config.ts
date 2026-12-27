@@ -7,10 +7,11 @@ export const THEME_COOKIE = 'tema';
 /** Dibaca saat server berjalan, bukan saat build, jadi satu image bisa dipakai di domain mana pun. */
 export const getConfig = createServerFn({ method: 'GET' }).handler(() => {
   const theme = getCookie(THEME_COOKIE);
-  const { UMAMI_SCRIPT_URL: src, UMAMI_WEBSITE_ID: id, SITE_URL } = process.env;
+  const siteUrl = process.env.SITE_URL ?? 'http://localhost:5173';
+  const id = process.env.UMAMI_WEBSITE_ID;
   return {
-    siteUrl: SITE_URL ?? 'http://localhost:5173',
-    umami: src && id ? { src, id } : null,
+    siteUrl,
+    umami: id ? { id, host: new URL('/umami', siteUrl).href } : null,
     theme: theme === 'terang' || theme === 'gelap' ? (theme as Theme) : null,
   };
 });

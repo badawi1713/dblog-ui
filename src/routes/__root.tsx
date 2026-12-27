@@ -35,7 +35,7 @@ function Root() {
   return (
     <SiteShell>
       <Outlet />
-      {umami && <script defer src={umami.src} data-website-id={umami.id} data-do-not-track="true" />}
+      {umami && <script defer src="/pelacak.js" data-website-id={umami.id} data-host-url={umami.host} data-do-not-track="true" />}
     </SiteShell>
   );
 }
