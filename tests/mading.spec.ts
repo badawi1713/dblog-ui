@@ -55,7 +55,14 @@ test('catatan pengunjung direview, dibalas, diedit, lalu dihapus', async ({ brow
   await expect(tip).toHaveCSS('opacity', '0');
   await reply.click();
   await expect(tip).toHaveCSS('opacity', '1');
-  await expect(noteOf(other, text)).toContainText('Direview');
+  await expect(noteOf(other, text)).not.toContainText('Direview');
+  await noteOf(other, text).getByRole('button', { name: /^Lihat detail catatan/ }).click();
+  const detail = other.getByRole('dialog', { name: 'Detail Catatan' });
+  await expect(detail).toContainText('Ditulis');
+  await expect(detail).toContainText('Direview');
+  await expect(detail).toContainText(text);
+  await other.keyboard.press('Escape');
+  await expect(detail).toBeHidden();
   await expect(noteOf(other, text).getByRole('button', { name: 'Edit' })).toHaveCount(0);
   await expect(other.locator('main iframe')).toHaveCount(0);
   expect(await other.content()).not.toContain(ip);
@@ -65,7 +72,9 @@ test('catatan pengunjung direview, dibalas, diedit, lalu dihapus', async ({ brow
   await visitor.getByRole('dialog', { name: 'Edit Catatan' }).getByLabel('Catatan', { exact: true }).fill(`${text} baru`);
   await visitor.getByRole('dialog').getByRole('button', { name: 'Simpan' }).click();
   await expect(noteOf(visitor, `${text} baru`)).toContainText('Menunggu review');
-  await expect(noteOf(visitor, `${text} baru`)).toContainText('Diedit');
+  await noteOf(visitor, `${text} baru`).getByRole('button', { name: /^Lihat detail catatan/ }).click();
+  await expect(visitor.getByRole('dialog', { name: 'Detail Catatan' })).toContainText('Diedit');
+  await visitor.keyboard.press('Escape');
   await other.reload();
   await expect(noteOf(other, text)).toHaveCount(0);
 

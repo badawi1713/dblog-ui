@@ -2,9 +2,10 @@ export interface Release { version: string; date: string; title: string; changes
 
 /**
  * Riwayat versi untuk pengunjung, terbaru di atas. Rincian teknisnya ada di dev-docs/CHANGELOG.md, di luar repo.
- * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, nama klien, atau data pribadi di sini.
+ * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.3.0', date: '2026-12-27', title: 'Detail Catatan Mading', changes: ['Catatan di Mading lebih ringkas. Tekan tanggalnya buat melihat detail dan gambar utuhnya.'] },
   { version: '1.2.0', date: '2026-12-27', title: 'Riwayat Versi', changes: ['Perubahan website sekarang bisa dibaca di halaman ini.'] },
   { version: '1.1.0', date: '2026-12-27', title: 'Balasan Mading', changes: ['Balasanku di Mading bisa pakai tulisan, nggak cuma emoji.', 'Pemeriksaan gambar yang diupload lebih ketat.'] },
   { version: '1.0.1', date: '2026-12-27', title: 'Upload Foto', changes: ['Foto di Mading maksimal 2 MB. Foto dari HP tetap dikecilkan otomatis.', 'Upload gambar lebih stabil.'] },

@@ -1,15 +1,16 @@
-import { LeafIcon } from '@phosphor-icons/react';
+import { ClockIcon, LeafIcon } from '@phosphor-icons/react';
 import { type ReactNode, useState } from 'react';
 import { type BoardNote, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { formatStamp } from '~/lib/format';
 import { noteColors } from '~/lib/mading';
 import { hasWords } from '~/lib/reply';
+import { Dialog } from './form';
 
 const tilts = ['-rotate-1', 'rotate-1', 'rotate-[0.5deg]', '-rotate-[1.5deg]'];
 const moves = { tempel: 'animate-stick', cabut: 'animate-crumple' };
 const statusText = { menunggu: 'Menunggu review', ditolak: 'Nggak ditampilkan', tampil: '' };
 
-const Stamp = ({ label, at }: { label: string; at: string }) => <div className="flex gap-1.5 whitespace-nowrap"><dt>{label}</dt><dd><time dateTime={at}>{formatStamp(at)}</time></dd></div>;
+const Stamp = ({ label, at }: { label: string; at: string }) => <div className="flex justify-between gap-4 py-2"><dt className="text-muted">{label}</dt><dd className="font-bold"><time dateTime={at}>{formatStamp(at)}</time></dd></div>;
 
 /** Isinya selalu ditulis sebagai teks, jadi HTML dari pengunjung tidak pernah dijalankan. */
 export function StickyNote({ note, index = 0, motion, children }: { note: BoardNote; index?: number; motion?: 'tempel' | 'cabut' | undefined; children?: ReactNode }) {
@@ -22,15 +23,37 @@ export function StickyNote({ note, index = 0, motion, children }: { note: BoardN
       <p className="text-lg leading-snug wrap-anywhere whitespace-pre-wrap">{note.body}</p>
       <div className="mt-auto pt-4">
         <p className="flex items-center gap-1.5 font-bold wrap-anywhere">{note.by_admin && <LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />}{note.name || 'Anonim'}{note.by_admin && <span className="sr-only"> (pemilik website)</span>}</p>
-        <dl className="mt-1 text-sm leading-snug">
-          <Stamp label="Ditulis" at={note.created_at} />
-          {note.updated_at !== note.created_at && <Stamp label="Diedit" at={note.updated_at} />}
-          {note.reviewed_at && !note.by_admin && <Stamp label="Direview" at={note.reviewed_at} />}
-        </dl>
+        <Detail note={note} />
         {children}
       </div>
       {note.reply && <Reply text={note.reply} />}
     </article>
+  );
+}
+
+/** Di kertasnya cukup tanggal tulis. Waktu lain dan gambar utuhnya ada di pop-up. */
+function Detail({ note }: { note: BoardNote }) {
+  const [open, setOpen] = useState(false);
+  const name = note.name || 'Anonim';
+  return (
+    <>
+      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className="-mx-2 flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm whitespace-nowrap underline-offset-4 hover:underline focus-visible:outline-tile-ink active:translate-y-px">
+        <ClockIcon aria-hidden size={18} weight="bold" className="shrink-0" />
+        <span className="sr-only">Lihat detail catatan {name}, ditulis </span><time dateTime={note.created_at}>{formatStamp(note.created_at)}</time>
+      </button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Detail Catatan">
+        {note.image && <img src={mediaUrl(note.image.id)} alt={note.image.alt} width={note.image.width} height={note.image.height} className="mt-4 h-auto max-h-[50dvh] w-full rounded-image object-contain" />}
+        <p className="mt-4 text-lg leading-snug wrap-anywhere whitespace-pre-wrap">{note.body}</p>
+        <dl className="mt-4 divide-y-2 divide-line border-y-2 border-line">
+          <div className="flex justify-between gap-4 py-2"><dt className="text-muted">Penulis</dt><dd className="text-right font-bold wrap-anywhere">{name}</dd></div>
+          <Stamp label="Ditulis" at={note.created_at} />
+          {note.updated_at !== note.created_at && <Stamp label="Diedit" at={note.updated_at} />}
+          {note.reviewed_at && !note.by_admin && <Stamp label="Direview" at={note.reviewed_at} />}
+          {note.reply && <div className="flex justify-between gap-4 py-2"><dt className="text-muted">Balasan admin</dt><dd className="font-bold">{note.reply}</dd></div>}
+        </dl>
+        <button type="button" onClick={() => setOpen(false)} className="button button-quiet mt-5 w-full">Tutup</button>
+      </Dialog>
+    </>
   );
 }
 
