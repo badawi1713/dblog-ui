@@ -8,6 +8,9 @@ export const TagRow = ({ names, label }: { names: string[]; label: string }) => 
   </ul>
 );
 
+/** Di layar lebar, teksnya bisa lebih tinggi dari gambarnya. Gambarnya diberi bingkai supaya tetap utuh, bukan dipotong mengikuti tinggi kartu. */
+const framed = 'w-full lg:m-6 lg:w-[calc(100%-3rem)] lg:self-center lg:rounded-image';
+
 /** Proyek pertama mengambil lebar penuh, sisanya berpasangan. Urutannya diatur pemilik di admin. */
 export function ProjectList({ projects, heading: Heading = 'h3' }: { projects: ProjectSummary[]; heading?: 'h2' | 'h3' }) {
   return (
@@ -17,15 +20,15 @@ export function ProjectList({ projects, heading: Heading = 'h3' }: { projects: P
         return (
           <li key={project.id} className={`panel group relative overflow-hidden hover:border-primary ${wide ? 'grid md:col-span-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : ''}`}>
             {project.cover ? (
-              <img src={mediaUrl(project.cover.id)} srcSet={mediaSrcSet(project.cover)} sizes={wide ? '(min-width: 64rem) 720px, 100vw' : '(min-width: 48rem) 50vw, 100vw'} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} loading={index === 0 ? undefined : 'lazy'} className={`aspect-16/10 w-full object-cover ${wide ? 'h-full' : ''}`} />
+              <img src={mediaUrl(project.cover.id)} srcSet={mediaSrcSet(project.cover)} sizes={wide ? '(min-width: 64rem) 680px, 100vw' : '(min-width: 48rem) 50vw, 100vw'} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} loading={index === 0 ? undefined : 'lazy'} className={`aspect-16/10 object-cover ${wide ? framed : 'w-full'}`} />
             ) : (
               // Tanpa gambar, proyek memakai papan huruf di atas bukit, bukan tangkapan layar karangan.
-              <span aria-hidden className={`relative block aspect-16/10 w-full overflow-hidden bg-sky ${wide ? 'h-full' : ''}`}>
+              <span aria-hidden className={`relative block aspect-16/10 overflow-hidden bg-sky ${wide ? framed : 'w-full'}`}>
                 <Scenery className="absolute inset-x-0 bottom-0 h-1/2" />
                 <span className="absolute top-[18%] left-1/2 grid size-24 -translate-x-1/2 -rotate-3 place-items-center rounded-panel border-4 border-paper bg-sign pt-2 font-display text-section font-bold text-tile-ink sm:size-32">{project.title.slice(0, 1).toUpperCase()}</span>
               </span>
             )}
-            <div className={`min-w-0 p-6 sm:p-8 ${wide ? 'self-center lg:p-12' : ''}`}>
+            <div className={`min-w-0 p-6 sm:p-8 ${wide ? 'self-center lg:py-12 lg:pr-12' : ''}`}>
               <Heading className={wide ? 'text-section' : 'text-title'}>
                 <Link to="/proyek/$slug" params={{ slug: project.slug }} className="decoration-2 underline-offset-8 after:absolute after:inset-0 group-hover:underline">{project.title}</Link>
               </Heading>
