@@ -1,4 +1,4 @@
-import { createMiddleware, createStart } from '@tanstack/react-start';
+import { createCsrfMiddleware, createMiddleware, createStart } from '@tanstack/react-start';
 import { setResponseHeaders } from '@tanstack/react-start/server';
 import { contentSecurityPolicy } from './lib/csp';
 
@@ -13,4 +13,7 @@ const security = createMiddleware().server(({ next }) => {
   return next({ context: { nonce } });
 });
 
-export const startInstance = createStart(() => ({ requestMiddleware: [security] }));
+/** Server function hanya boleh dipanggil dari website ini sendiri. Permintaan dari situs lain dijawab 403. */
+const csrf = createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === 'serverFn' });
+
+export const startInstance = createStart(() => ({ requestMiddleware: [security, csrf] }));
