@@ -8,7 +8,7 @@ import type { ProfileLink } from '~/lib/api';
 import { site } from '~/lib/site';
 import { BackToTop } from './back-to-top';
 import { MotionToggle } from './motion-toggle';
-import { Scenery } from './scenery';
+import { HeaderClouds, Scenery, Stars } from './scenery';
 import { ThemeToggle } from './theme-toggle';
 
 const links = [
@@ -45,7 +45,7 @@ export function SiteShell({ children, profileLinks }: { children: ReactNode; pro
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#isi" className="button button-primary fixed top-2 left-2 z-20 -translate-y-20 focus:translate-y-0">Langsung ke isi</a>
-      <header id="atas" tabIndex={-1} className="bg-sky outline-none"><div className="shell flex h-16 items-center justify-between gap-4 sm:h-24">
+      <header id="atas" tabIndex={-1} className="relative bg-sky outline-none"><Stars className="inset-x-0 inset-y-2" /><HeaderClouds /><div className="shell relative flex h-16 items-center justify-between gap-4 sm:h-24">
         <Link to="/" className="flex min-h-11 items-center gap-2.5 font-display text-2xl font-bold hover:text-primary"><img src={site.icon} alt="" width={36} height={36} />{site.name}</Link>
         <div className="flex items-center gap-4">
           <nav aria-label="Utama" className="hidden sm:block">

@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { HomeSkeleton } from '~/components/skeletons';
+import { order } from '~/lib/motion';
 import { CategoryTile } from '~/components/category';
 import { Gallery } from '~/components/gallery';
 import { EntryList } from '~/components/entry-list';
 import { MonthTracker } from '~/components/month-tracker';
-import { Clouds, Scenery } from '~/components/scenery';
+import { Clouds, Scenery, Stars } from '~/components/scenery';
 import { WeatherStrip } from '~/components/weather-strip';
 import { apiFetch, type Category, type DailyHours, type EntrySummary, mediaUrl, type Page, type Profile, type Weather } from '~/lib/api';
 import { formatMonth, todayInJakarta } from '~/lib/format';
@@ -53,15 +54,15 @@ function Home() {
   return (
     <>
       <section className="relative overflow-hidden bg-sky">
-        <Clouds />
+        <Stars className="inset-x-0 top-0 h-3/5" /><Clouds />
         <div className="shell relative z-1 grid items-center gap-x-16 gap-y-10 pt-8 pb-10 lg:grid-cols-2 lg:pt-4">
           <Greeting profile={profile} />
-          <div className="panel min-w-0 p-5 sm:p-7">
+          <div className="panel min-w-0 animate-rise-in p-5 sm:p-7">
             {weather && <WeatherStrip weather={weather} />}
             <MonthTracker month={month} entries={tracked} hours={hours} today={now} />
                 <ul aria-label={`Catatan ${formatMonth(month)} per kategori`} className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-2 gap-y-5 border-t-2 border-line pt-5">
-                  {categoryTotals(categories, tracked).map(({ category, count }) => (
-                    <li key={category.slug}>
+                  {categoryTotals(categories, tracked).map(({ category, count }, i) => (
+                    <li key={category.slug} className="animate-pop-in" style={order(8 + i)}>
                       <Link to="/arsip" search={{ kategori: category.slug }} className="group/tile flex flex-col items-center gap-1.5 rounded-control text-center active:translate-y-px">
                         <CategoryTile category={category} className="size-13 rounded-image outline-ink group-hover/tile:outline-2" size={30} />
                         <span className="text-sm leading-tight font-bold sm:text-base">{category.name}<span className="block font-semibold text-muted">{count}</span></span>

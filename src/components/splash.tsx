@@ -1,7 +1,17 @@
 import { useEffect } from 'react';
 import { SPLASH_COOKIE } from '~/lib/config';
 import { site } from '~/lib/site';
-import { Scenery } from './scenery';
+import { Scenery, Stars } from './scenery';
+
+/** Sama dengan jeda splash-open di styles.css. */
+const OPENING = 2700;
+
+/** Memajukan semua gerakan ke saat layarnya mulai terbuka, jadi papan nama dan kalender tetap muncul setelahnya. */
+function skip() {
+  for (const animation of document.getAnimations()) {
+    if (animation.effect?.getComputedTiming().endTime !== Infinity && Number(animation.currentTime) < OPENING) animation.currentTime = OPENING;
+  }
+}
 
 /**
  * Layar pembuka: batang kayunya tergambar, tunasnya tumbuh, lalu layarnya terbuka dari tengah.
@@ -11,11 +21,12 @@ import { Scenery } from './scenery';
 export function Splash({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     document.cookie = `${SPLASH_COOKIE}=1; path=/; samesite=lax`;
-    window.addEventListener('keydown', onDone, { once: true });
-    return () => window.removeEventListener('keydown', onDone);
-  }, [onDone]);
+    window.addEventListener('keydown', skip, { once: true });
+    return () => window.removeEventListener('keydown', skip);
+  }, []);
   return (
-    <div aria-hidden className="splash" onPointerDown={onDone} onAnimationEnd={(event) => { if (event.target === event.currentTarget) onDone(); }}>
+    <div aria-hidden className="splash" onPointerDown={skip} onAnimationEnd={(event) => { if (event.animationName === 'splash-leave') onDone(); }}>
+      <Stars className="inset-x-0 top-0 h-3/5" />
       <Scenery className="absolute inset-x-0 bottom-0 h-36 sm:h-[max(13rem,11.5vw)]" />
       <div className="relative grid justify-items-center gap-2 pb-24">
         <svg viewBox="0 0 32 32" className="size-40 overflow-visible sm:size-52">

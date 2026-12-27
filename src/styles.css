@@ -65,9 +65,13 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --animate-drift: drift 46s ease-in-out infinite alternate;
   --animate-sway: sway 6s linear infinite alternate;
-  --animate-sign: sign 800ms var(--ease-out);
+  /* --enter menahan gerakan masuk sampai layar pembuka terbuka. Tanpa layar pembuka, nilainya 0. */
+  --animate-sign: sign 800ms var(--ease-out) var(--enter, 0ms) backwards;
   --animate-bone: bone 900ms ease-in-out infinite alternate;
-  --animate-hang: hang 900ms var(--ease-out);
+  --animate-hang: hang 900ms var(--ease-out) var(--enter, 0ms) backwards;
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
+  --animate-rise-in: rise-in 420ms var(--ease-out) var(--enter, 0ms) backwards;
+  --animate-pop-in: pop-in 380ms cubic-bezier(0.34, 1.45, 0.64, 1) calc(var(--enter, 0ms) + 120ms + var(--i, 0) * 35ms) backwards;
   --radius-control: 14px;
   --radius-image: 20px;
   --radius-panel: 32px;
@@ -179,6 +183,11 @@
 [data-theme='gelap'] .sun { display: block; }
 [data-theme='gelap'] .moon { display: none; }
 
+/* Bintang hanya ada di langit malam. */
+.stars { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .stars { display: block; } }
+[data-theme='gelap'] .stars { display: block; }
+
 /* Gerak. Hanya translate, rotate, scale, dan opacity. Alasan tiap gerakan ada di DESIGN.md. */
 @keyframes drift { from { translate: -1.8% 0; } to { translate: 1.8% 0; } }
 /* Bagian dalam SVG digambar ulang oleh CPU, jadi semua pohon bergerak dalam langkah 0,2 detik yang sama. Tiap langkah kurang dari 0,3px, jadi tidak terlihat patah. */
@@ -188,7 +197,13 @@
 }
 @keyframes hang { 0% { rotate: -5deg; } 40% { rotate: 1deg; } 70% { rotate: -2.4deg; } }
 @keyframes sign { 0% { rotate: -7deg; } 40% { rotate: 1deg; } 70% { rotate: -3.2deg; } }
+@keyframes twinkle { 50% { opacity: 0.12; scale: 0.6; } }
+@keyframes rise-in { from { opacity: 0; translate: 0 20px; } }
+@keyframes pop-in { from { opacity: 0; scale: 0.6; } }
 @keyframes bone { from { opacity: 0.75; } to { opacity: 0.35; } }
+
+/* Awan di kepala situs hanya untuk halaman yang tidak punya langit sendiri. */
+#atas:has(+ main .sky-cloud) .header-clouds { display: none; }
 
 /* Halaman error: isi dan footer menjadi satu pemandangan, dengan bukit milik footer saja. Footer berada di atas, karena di layar lebar bukitnya naik melewati batasnya. */
 main:has(> .state-page):has(+ footer) { display: flex; flex-direction: column; > .state-page { flex: 1; } + footer { position: relative; margin-top: 0; background: var(--color-sky); } }
@@ -200,11 +215,12 @@ main:has(> .state-page):has(+ footer) { display: flex; flex-direction: column; >
   /* 100vw, supaya logonya tidak bergeser saat scrollbar kembali. */
   position: fixed; inset: 0 auto 0 0; width: 100vw; z-index: 50; display: grid; place-items: center; overflow: clip; background: var(--color-sky);
   mask-image: radial-gradient(circle, transparent var(--iris), black calc(var(--iris) + 0.4%));
-  animation: splash-open 900ms cubic-bezier(0.77, 0, 0.175, 1) 2700ms both;
+  /* splash-leave menandai saat elemennya boleh dibuang, setelah semua gerakan masuk selesai. */
+  animation: splash-open 900ms cubic-bezier(0.77, 0, 0.175, 1) 2700ms both, splash-leave 1ms 4600ms;
   @media (prefers-reduced-motion: reduce) { display: none; }
 }
 /* Scrollbar disembunyikan lewat animasi, jadi pasti kembali walau JavaScript gagal dimuat. */
-@media (prefers-reduced-motion: no-preference) { html:has(.splash) { animation: splash-lock 2700ms; } }
+@media (prefers-reduced-motion: no-preference) { html:has(.splash) { --enter: 3100ms; animation: splash-lock 2700ms; } }
 @keyframes splash-lock { from, to { overflow-y: hidden; } }
 .splash-line { stroke-width: 0.7; stroke-linejoin: round; stroke-dasharray: 1; animation: splash-draw calc(520ms * var(--pace)) cubic-bezier(0.77, 0, 0.175, 1) calc(var(--at) * var(--pace)) both, splash-fill calc(300ms * var(--pace)) var(--ease-out) calc((var(--at) + 380ms) * var(--pace)) both; }
 .splash-draw { fill: none; stroke-dasharray: 1; animation: splash-draw calc(360ms * var(--pace)) var(--ease-out) calc(var(--at) * var(--pace)) both, splash-fade 1ms linear calc(var(--at) * var(--pace)) both; }
@@ -212,6 +228,7 @@ main:has(> .state-page):has(+ footer) { display: flex; flex-direction: column; >
 .splash-leaf { animation: splash-leaf calc(420ms * var(--pace)) cubic-bezier(0.34, 1.45, 0.64, 1) calc(var(--at) * var(--pace)) both; }
 .splash-rise { animation: splash-rise calc(320ms * var(--pace)) var(--ease-out) calc(var(--at) * var(--pace)) both; }
 @keyframes splash-open { from { --iris: -1%; } to { --iris: 101%; visibility: hidden; } }
+@keyframes splash-leave { from { outline-color: transparent; } }
 @keyframes splash-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes splash-fill { from { fill-opacity: 0; } }
 @keyframes splash-fade { from { opacity: 0; } }

@@ -34,11 +34,13 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Gerakan | Alasan |
 |---|---|
 | Awan bergeser 38 sampai 54 detik, daun pohon bergoyang tiap 6 detik | Desa terasa hidup tanpa menarik mata dari tulisan. Berhenti lewat tombol jeda di kepala situs, dan pilihannya diingat |
+| Bintang berkedip bergantian tiap 3 sampai 6 detik | Permintaan owner. Hanya di tema gelap, dan ikut berhenti lewat tombol jeda |
 | Papan nama berayun sekali saat halaman dibuka | Ciri khas website mendapat satu momen |
 | Polaroid berayun sekali, dan gambar galeri membesar menjadi foto di catatannya | Menunjukkan bahwa keduanya gambar yang sama |
 | Halaman dan tema berganti dengan memudar 220 ms | Pergantian tidak menyentak. Filter, pencarian, dan admin tetap seketika karena sering dipakai |
 | Ubin miring, kartu terangkat, tombol mengecil saat ditekan | Tanda bahwa bagian itu bisa dipakai |
-| Layar pembuka: batang kayu tergambar, tunas tumbuh, layar terbuka dari tengah (sekitar 3,6 detik) | Mengenalkan logo. Sekali sampai browser ditutup, tidak ada di admin, dan bisa dilewati dengan klik atau tombol apa pun. |
+| Layar pembuka: batang kayu tergambar, tunas tumbuh, layar terbuka dari tengah (sekitar 3,6 detik, bisa dilewati) | Mengenalkan logo. Sekali sampai browser ditutup, tidak ada di admin, dan bisa dilewati dengan klik atau tombol apa pun. |
+| Kalender naik pelan, lalu tanggal dan kategorinya muncul menyerong (sekitar 1 detik) | Kalender adalah isi utama beranda. Bersama papan nama dan polaroid, geraknya menunggu layar pembuka terbuka. |
 | Kerangka halaman memudar pelan | Tanda halaman sedang dimuat. Baru muncul setelah 300 ms. |
 
 Semua gerakan mati kalau perangkat meminta gerak dikurangi.

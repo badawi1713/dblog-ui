@@ -6,6 +6,7 @@ import { DayPopover } from './day-popover';
 import { formatMonth, formatNumber, formatShortDay } from '~/lib/format';
 import { hasHours, hoursSummary } from '~/lib/hours';
 import { countDays, monthWeeks, type TrackedDay } from '~/lib/tracker';
+import { order } from '~/lib/motion';
 
 const weekdays = [['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']] as const;
 
@@ -26,7 +27,7 @@ export function MonthTracker({ month, entries, hours, today }: { month: string; 
       <tbody>
         {monthWeeks(month, entries).map((week, index) => (
           <tr key={index}>
-            {week.map((cell, column) => <td key={column} aria-current={cell?.date === today ? 'date' : undefined} className="h-12 p-0 sm:h-16">{cell && <Day cell={cell} hours={byDate.get(cell.date)} isToday={cell.date === today} />}</td>)}
+            {week.map((cell, column) => <td key={column} aria-current={cell?.date === today ? 'date' : undefined} className="h-12 animate-pop-in p-0 sm:h-16" style={order(index + column)}>{cell && <Day cell={cell} hours={byDate.get(cell.date)} isToday={cell.date === today} />}</td>)}
           </tr>
         ))}
       </tbody>

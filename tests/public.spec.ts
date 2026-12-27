@@ -121,6 +121,20 @@ test.describe('layar pembuka', () => {
     await expect(page.locator(splash)).toHaveCount(0);
   });
 
+  test('papan nama dan kalender baru muncul setelah layarnya terbuka, juga saat dilewati', async ({ page }) => {
+    const starts = () => page.evaluate(() => document.getAnimations().filter((a) => ['sign', 'pop-in', 'rise-in'].includes((a as CSSAnimation).animationName)).map((a) => Number(a.effect!.getTiming().delay)));
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const delays = await starts();
+    expect(delays.length).toBeGreaterThan(28);
+    expect(Math.min(...delays)).toBeGreaterThan(2700);
+    await page.keyboard.press('Escape');
+    // Dilewati berarti layarnya langsung terbuka, dan papan namanya masih akan berayun.
+    expect(await page.locator(splash).evaluate((node) => Number(node.getAnimations()[0]!.currentTime))).toBeGreaterThanOrEqual(2700);
+    expect((await starts()).length).toBeGreaterThan(0);
+    await expect(page.locator(splash)).toHaveCount(0, { timeout: 10_000 });
+    expect(await starts()).toEqual([]);
+  });
+
   test('tetap terbuka tanpa JavaScript', async ({ browser }) => {
     const page = await (await browser.newContext({ javaScriptEnabled: false, storageState: { cookies: [], origins: [] } })).newPage();
     await page.goto('/');
@@ -137,6 +151,25 @@ test.describe('layar pembuka', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await page.locator(splash).evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).display === 'none'))).toBe(true);
   });
+});
+
+test('setiap halaman punya awan yang bisa dijeda', async ({ page }) => {
+  for (const path of ['/', '/arsip', '/profil', '/proyek', '/ngawur']) {
+    await page.goto(path);
+    await expect(page.locator('.sky-cloud:visible, .header-clouds:visible').first(), path).toBeVisible();
+  }
+});
+
+test('bintang hanya ada di tema gelap, dan berhenti saat animasi dijeda', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('.stars').first()).toBeHidden();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('.stars').first()).toBeVisible();
+  const states = () => page.evaluate(() => [...new Set(document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'twinkle').map((a) => a.playState))]);
+  expect(await states()).toEqual(['running']);
+  await page.getByRole('button', { name: 'Jeda animasi' }).click();
+  await expect.poll(states).toEqual(['paused']);
 });
 
 test('tidak menaruh isi admin di HTML dari server', async ({ request }) => {

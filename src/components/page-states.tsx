@@ -1,7 +1,7 @@
 import { Link, useLocation, useRouter, useRouterState } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { adminPath, errorState } from '~/lib/error-state';
-import { Clouds, Scenery } from './scenery';
+import { Clouds, Scenery, Stars } from './scenery';
 
 /** Penampang batang kayu dari logo, dilihat dari atas. Menggantikan angka nol di kode error. */
 function TreeRings({ className = '' }: { className?: string }) {
@@ -25,6 +25,7 @@ function StatePage({ code, title, text, children, alert = false }: { code: strin
   const inAdmin = useLocation({ select: ({ pathname }) => pathname.startsWith('/admin') });
   return (
     <section role={alert ? 'alert' : undefined} className="state-page relative overflow-hidden bg-sky">
+      <Stars className="top-0 right-0 bottom-1/2 left-3/4 sm:bottom-2/5 sm:left-1/2" />
       <Clouds at={besideText} />
       <div className="shell relative z-1 pt-10 pb-16 sm:pt-14">
         <p aria-hidden className="figure-number flex items-center gap-[0.04em] text-state text-primary">

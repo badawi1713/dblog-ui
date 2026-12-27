@@ -2,7 +2,7 @@ import { LeafIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ProfileSkeleton } from '~/components/skeletons';
 import { ProjectList, TagRow } from '~/components/project-list';
-import { Clouds, Scenery } from '~/components/scenery';
+import { Clouds, Scenery, Stars } from '~/components/scenery';
 import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
 import { formatPeriod } from '~/lib/format';
 import { plainText, renderMarkdown } from '~/lib/markdown';
@@ -38,7 +38,7 @@ function About() {
   return (
     <>
       <section aria-labelledby="judul-profil" className="relative overflow-hidden bg-sky">
-        <Clouds />
+        <Stars className="inset-x-0 top-0 h-3/5" /><Clouds />
         <div className="shell relative z-1 grid items-start gap-x-20 gap-y-12 pt-8 pb-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-6">
           <div className="min-w-0">
             <h1 id="judul-profil" className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 animate-sign rounded-panel bg-sign px-6 pt-3 pb-1.5 text-display text-tile-ink sm:ml-8 sm:px-8">Profil</h1>
