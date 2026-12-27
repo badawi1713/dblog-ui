@@ -27,7 +27,7 @@ export const Route = createFileRoute('/')({
     const profile = loaderData?.profile;
     const siteUrl = siteUrlOf(matches);
     const head = pageHead(siteUrl, {
-      title: `${site.name}, jurnal dan portofolio ${profile?.name ?? site.owner}`,
+      title: `${site.name}, jurnal ${(profile?.name ?? site.owner).split(' ')[0]}`,
       description: profile?.intro || site.description,
       path: '/',
       ...(profile?.photo ? { image: mediaUrl(profile.photo.id) } : {}),

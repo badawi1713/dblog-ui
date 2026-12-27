@@ -74,7 +74,7 @@ test('kalender di beranda membuka catatan hari itu', async ({ page }) => {
 
 test('beranda berisi jurnal, dan Tentang berisi portofolio', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/^db-log, jurnal dan portofolio /);
+  await expect(page).toHaveTitle(/^db-log, jurnal \S+$/);
   for (const name of ['Catatan terbaru', 'Galeri gambar']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   await page.getByRole('link', { name: 'Proyek dan pengalaman' }).click();
   await expect(page).toHaveURL('/tentang');

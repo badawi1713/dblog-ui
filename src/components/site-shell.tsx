@@ -18,7 +18,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <a href="#isi" className="button button-primary fixed top-2 left-2 z-20 -translate-y-20 focus:translate-y-0">Langsung ke isi</a>
       <header id="atas" tabIndex={-1} className="bg-sky outline-none"><div className="shell flex h-16 items-center justify-between gap-4 sm:h-24">
-        <Link to="/" className="flex min-h-11 items-center font-display text-2xl font-bold hover:text-primary">{site.name}</Link>
+        <Link to="/" className="flex min-h-11 items-center gap-2.5 font-display text-2xl font-bold hover:text-primary"><img src={site.icon} alt="" width={36} height={36} />{site.name}</Link>
         <div className="flex items-center gap-4">
           <nav aria-label="Utama" className="hidden sm:block">
             <ul className="flex">

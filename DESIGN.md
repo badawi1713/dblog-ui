@@ -12,6 +12,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Keputusan | Alasan |
 |---|---|
 | Balon dialog dan kalender di layar pertama beranda | Pengunjung tahu ini website siapa, dan langsung melihat jurnalnya masih diisi |
+| Ikon batang kayu dengan tunas | "Log" berarti catatan dan batang kayu, silindernya mirip ikon basis data (DB, inisial pemilik), dan cocok dengan tema desa |
 | Portofolio di halaman Tentang, dengan kartu paspor | Permintaan owner 27 Desember 2026. Beranda berubah tiap hari, portofolio jarang berubah |
 | Proyek pertama selebar halaman, sisanya berpasangan | Owner menentukan mana yang utama lewat urutan di admin |
 | Pita bergelombang dan garis miring | Atap kios Story of Seasons. Hanya untuk pengalaman, jurnal, dan saringan |

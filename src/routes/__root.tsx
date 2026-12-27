@@ -20,7 +20,8 @@ export const Route = createRootRoute({
       { name: 'theme-color', content: '#1b3350', media: '(prefers-color-scheme: dark)' },
     ],
     links: [
-      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: site.icon, type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'alternate', type: 'application/rss+xml', title: site.name, href: '/rss.xml' },
     ],
   }),
