@@ -47,6 +47,8 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
   await expect(page.getByRole('link', { name: 'Buka di website' })).toHaveAttribute('href', `/catatan/${slug}`);
   expect((await visitor.goto(`/catatan/${slug}`))!.status()).toBe(200);
   await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(title);
+  // Catatan baru otomatis memakai jam sekarang.
+  await expect(visitor.locator('article time')).toHaveText(/ \d{4}, \d{2}\.\d{2}$/);
   await expect(visitor.getByAltText('Titik merah')).toHaveJSProperty('naturalWidth', 1);
 
   await page.getByRole('radio', { name: /Privat/ }).check();

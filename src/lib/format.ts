@@ -7,6 +7,8 @@ const month = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric',
 
 /** Tanggal catatan tidak punya jam, jadi selalu dibaca sebagai UTC supaya tidak bergeser sehari. */
 export const formatDay = (date: string) => day.format(new Date(`${date}T00:00:00Z`));
+/** Jam ditulis dengan titik, sesuai kebiasaan Indonesia: 15.28. */
+export const formatMoment = (date: string, time: string | null) => (time ? `${formatDay(date)}, ${time.replace(':', '.')}` : formatDay(date));
 export const formatMonth = (value: string) => month.format(new Date(`${value.slice(0, 7)}-01T00:00:00Z`));
 export const formatNumber = (n: number) => `No. ${String(n).padStart(3, '0')}`;
 
@@ -17,6 +19,10 @@ export const statuses = Object.keys(statusLabel) as Status[];
 export function today(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+export function clock(now = new Date()): string {
+  return [now.getHours(), now.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':');
 }
 
 export const formatShortDay = (date: string) => shortDay.format(new Date(`${date}T00:00:00Z`));

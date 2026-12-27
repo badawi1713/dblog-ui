@@ -1,13 +1,13 @@
 import { Link } from '@tanstack/react-router';
-import type { EntrySummary } from '~/lib/api';
+import { type EntrySummary, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { CategoryTile } from './category';
-import { formatDay, formatNumber, padNumber } from '~/lib/format';
+import { formatMoment, formatNumber, padNumber } from '~/lib/format';
 
-export function EntryMeta({ entry }: { entry: Pick<EntrySummary, 'category' | 'entry_date'> }) {
+export function EntryMeta({ entry }: { entry: Pick<EntrySummary, 'category' | 'entry_date' | 'entry_time'> }) {
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
       <span className="flex items-center gap-2"><CategoryTile category={entry.category} className="size-7 rounded-control" size={16} />{entry.category.name}</span>
-      <time dateTime={entry.entry_date}>{formatDay(entry.entry_date)}</time>
+      <time dateTime={entry.entry_time ? `${entry.entry_date}T${entry.entry_time}` : entry.entry_date}>{formatMoment(entry.entry_date, entry.entry_time)}</time>
     </p>
   );
 }
@@ -22,13 +22,24 @@ export function EntryNumber({ number, className = '' }: { number: number; classN
   );
 }
 
+/** Cetakan kecil dari foto di halaman catatan. Catatan tanpa foto memakai ikon kategorinya. Judul di sebelahnya sudah menjelaskan, jadi tidak dibacakan. */
+function EntryPrint({ entry: { cover, category } }: { entry: EntrySummary }) {
+  return (
+    <span aria-hidden className="polaroid-mini col-start-1 row-start-2 mt-4 w-16 self-start group-odd:rotate-2 group-even:-rotate-2 group-hover:rotate-0 sm:col-start-3 sm:row-start-1 sm:mt-0 sm:w-36">
+      {cover
+        ? <img src={mediaUrl(cover.id)} srcSet={mediaSrcSet(cover)} sizes="(min-width: 40rem) 128px, 56px" alt="" width={cover.width} height={cover.height} loading="lazy" className="aspect-square w-full object-cover" />
+        : <CategoryTile category={category} className="aspect-square w-full" size="45%" />}
+    </span>
+  );
+}
+
 export function EntryList({ entries, heading: Heading = 'h2' }: { entries: EntrySummary[]; heading?: 'h2' | 'h3' }) {
   return (
     <ol className="divide-y-2 divide-line border-y-2 border-line">
       {entries.map((entry) => (
-        <li key={entry.id} className="group relative grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 py-6 transition-[background-color] duration-150 hover:bg-moss sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-8 sm:py-7">
+        <li key={entry.id} className="group relative grid grid-cols-[4.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-4 py-6 transition-[background-color] duration-150 hover:bg-moss sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:grid-rows-1 sm:gap-x-8 sm:py-7 sm:pr-6">
           <EntryNumber number={entry.number} className="pt-1 text-4xl transition-[translate] duration-200 ease-out group-hover:translate-x-1 sm:text-6xl" />
-          <div className="min-w-0">
+          <div className="col-start-2 row-span-2 row-start-1 min-w-0 sm:row-span-1">
             <Heading className="text-title leading-tight">
               {/* Lapisan ::after membuat seluruh baris bisa ditekan, dengan satu tautan saja untuk pembaca layar. */}
               <Link to="/catatan/$slug" params={{ slug: entry.slug }} className="after:absolute after:inset-0">{entry.title}</Link>
@@ -36,6 +47,7 @@ export function EntryList({ entries, heading: Heading = 'h2' }: { entries: Entry
             {entry.excerpt && <p className="mt-2 line-clamp-2 max-w-[60ch] text-lg text-muted">{entry.excerpt}</p>}
             <div className="mt-2"><EntryMeta entry={entry} /></div>
           </div>
+          <EntryPrint entry={entry} />
         </li>
       ))}
     </ol>

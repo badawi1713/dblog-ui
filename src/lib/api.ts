@@ -16,6 +16,8 @@ export interface EntrySummary {
   category: CategoryRef;
   status: Status;
   entry_date: string;
+  /** Jam setempat, JJ:MM. */
+  entry_time: string | null;
   published_at: string | null;
   updated_at: string;
   tags: Tag[];

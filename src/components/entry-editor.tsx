@@ -1,6 +1,6 @@
 import { useRouter } from '@tanstack/react-router';
 import { apiFetch, type Category, type Cover, type EntryDetail, type Status } from '~/lib/api';
-import { formatNumber, today } from '~/lib/format';
+import { clock, formatNumber, today } from '~/lib/format';
 import { BodyField } from './body-field';
 import { Field } from './form';
 import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from './record-form';
@@ -8,7 +8,7 @@ import { StatusField } from './status-field';
 
 interface Form {
   title: string; excerpt: string; body_md: string; category: string; status: Status;
-  entry_date: string; tags: string; cover: Cover | null;
+  entry_date: string; entry_time: string; tags: string; cover: Cover | null;
 }
 
 const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
@@ -18,12 +18,14 @@ const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
   category: entry?.category.slug ?? categories[0]?.slug ?? '',
   status: entry?.status ?? 'privat',
   entry_date: entry?.entry_date ?? today(),
+  entry_time: entry ? entry.entry_time ?? '' : clock(),
   tags: entry?.tags.map((tag) => tag.name).join(', ') ?? '',
   cover: entry?.cover ?? null,
 });
 
 const toPayload = ({ cover, tags, ...form }: Form) => ({
   ...form,
+  entry_time: form.entry_time || null,
   tags: splitNames(tags),
   cover_id: cover?.id ?? null,
 });
@@ -67,6 +69,9 @@ export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDe
           </Field>
           <Field label="Tanggal" errors={details.entry_date}>
             {(props) => <input {...props} type="date" value={form.entry_date} onChange={(e) => set('entry_date', e.target.value)} className="field" />}
+          </Field>
+          <Field label="Jam" hint="Boleh dikosongkan." errors={details.entry_time}>
+            {(props) => <input {...props} type="time" value={form.entry_time} onChange={(e) => set('entry_time', e.target.value)} className="field" />}
           </Field>
           <Field label="Tag" hint="Pisahkan pakai koma, maksimal 10." errors={errorsOf(details, 'tags')}>
             {(props) => <input {...props} value={form.tags} onChange={(e) => set('tags', e.target.value)} className="field" />}
