@@ -9,6 +9,7 @@ import { StickyNote } from '~/components/sticky-note';
 import { type AdminNote, ApiError, apiFetch, type NoteLog, type NoteStatus, type Page, query } from '~/lib/api';
 import { formatStamp } from '~/lib/format';
 import { type NoteDraft, noteBody } from '~/lib/mading';
+import { MAX_REPLY, visibleLength, withEmoji } from '~/lib/reply';
 
 const filters = { menunggu: 'Menunggu', tampil: 'Tampil', ditolak: 'Ditolak', dihapus: 'Dihapus' } as const;
 type Filter = keyof typeof filters;
@@ -106,8 +107,8 @@ function Review({ note }: { note: AdminNote }) {
       {!gone && (
         <>
           <div>
-            <Field label="Balasan emoji" hint="Maksimal 3 emoji. Kosongkan kalau nggak mau membalas." errors={error?.details.reply}>{(props) => <input {...props} value={reply} onChange={(e) => setReply(e.target.value)} maxLength={60} className="field max-w-48 text-2xl" />}</Field>
-            <div className="-mx-1 mt-2 flex flex-wrap">{quick.map((emoji) => <button key={emoji} type="button" aria-label={`Balas dengan ${emoji}`} className="size-11 rounded-control text-2xl hover:bg-moss" onClick={() => setReply(emoji)}>{emoji}</button>)}</div>
+            <Field label="Balasan" hint={`Teks atau emoji, ${visibleLength(reply)} dari ${MAX_REPLY} karakter. Boleh dikosongkan.`} errors={error?.details.reply}>{(props) => <input {...props} value={reply} onChange={(e) => setReply(e.target.value)} maxLength={300} className="field max-w-64 text-lg" />}</Field>
+            <div className="-mx-1 mt-2 flex flex-wrap">{quick.map((emoji) => <button key={emoji} type="button" aria-label={`Tambah ${emoji}`} className="size-11 rounded-control text-2xl hover:bg-moss" onClick={() => setReply(withEmoji(reply, emoji))}>{emoji}</button>)}</div>
           </div>
           <div className="flex flex-wrap gap-3">
             {note.status === 'tampil'

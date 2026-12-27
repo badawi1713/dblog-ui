@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { type BoardNote, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { formatStamp } from '~/lib/format';
 import { noteColors } from '~/lib/mading';
+import { hasWords } from '~/lib/reply';
 
 const tilts = ['-rotate-1', 'rotate-1', 'rotate-[0.5deg]', '-rotate-[1.5deg]'];
 const moves = { tempel: 'animate-stick', cabut: 'animate-crumple' };
@@ -28,19 +29,19 @@ export function StickyNote({ note, index = 0, motion, children }: { note: BoardN
         </dl>
         {children}
       </div>
-      {note.reply && <Reply emoji={note.reply} />}
+      {note.reply && <Reply text={note.reply} />}
     </article>
   );
 }
 
 /** Keterangannya muncul saat disorot, difokus, atau ditekan. Layar sentuh tidak punya sorot, jadi tekan juga membukanya. */
-function Reply({ emoji }: { emoji: string }) {
+function Reply({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   return (
     <button type="button" onClick={() => setOpen(!open)} onBlur={() => setOpen(false)}
-      className="group absolute right-3 -bottom-6 min-h-11 min-w-11 rounded-image border-2 border-tile-ink bg-on-band px-3 py-1 text-2xl leading-tight focus-visible:outline-tile-ink">
+      className={`group absolute right-3 -bottom-6 min-h-11 min-w-11 rounded-image border-2 border-tile-ink bg-on-band px-3 py-1 leading-tight whitespace-nowrap focus-visible:outline-tile-ink ${hasWords(text) ? 'font-bold' : 'text-2xl'}`}>
       <svg aria-hidden viewBox="0 0 16 14" className="absolute -top-[11px] left-4 w-4"><path d="M1 12 5 1l9 11v3H1Z" className="fill-on-band" /><path d="M1 12 5 1l9 11" className="fill-none stroke-tile-ink" strokeWidth="2" strokeLinejoin="round" /></svg>
-      <span className="sr-only">Respon dari admin: </span>{emoji}
+      <span className="sr-only">Respon dari admin: </span>{text}
       <span aria-hidden className={`pointer-events-none absolute right-0 bottom-full mb-3.5 rounded-control bg-tile-ink px-3 py-1.5 text-sm font-bold whitespace-nowrap text-on-band transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 ${open ? 'opacity-100' : 'opacity-0'}`}>Respon dari admin</span>
     </button>
   );

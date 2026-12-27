@@ -61,7 +61,7 @@ export interface AdminEvent extends CalendarEvent { created_at: string; updated_
 export type NoteStatus = 'menunggu' | 'tampil' | 'ditolak';
 export interface BoardNote {
   id: string; name: string; body: string; color: string;
-  /** Balasan admin: satu sampai tiga emoji, atau kosong. */
+  /** Balasan admin: teks atau emoji sampai 15 karakter, atau kosong. */
   reply: string; by_admin: boolean; image: Cover | null;
   created_at: string;
   /** Hanya berubah saat isinya diedit. */

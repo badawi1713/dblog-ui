@@ -39,16 +39,18 @@ test('catatan pengunjung direview, dibalas, diedit, lalu dihapus', async ({ brow
   await owner.goto('/admin/mading', { waitUntil: 'networkidle' });
   const queued = noteOf(owner, text);
   await expect(queued).toContainText(ip);
-  await queued.getByLabel('Balasan emoji').fill('oke');
+  await queued.getByLabel('Balasan').fill('Kepanjangan banget');
   await queued.getByRole('button', { name: 'Tampilkan' }).click();
-  await expect(queued.getByText('Balasannya 1 sampai 3 emoji.')).toBeVisible();
-  await queued.getByRole('button', { name: 'Balas dengan 🎉' }).click();
+  await expect(queued.getByText('Balasannya maksimal 15 karakter.')).toBeVisible();
+  await queued.getByLabel('Balasan').fill('Makasih ya!');
+  await queued.getByRole('button', { name: 'Tambah 🎉' }).click();
+  await expect(queued.getByText('13 dari 15 karakter')).toBeVisible();
   await queued.getByRole('button', { name: 'Tampilkan' }).click();
   await expect(queued).toHaveCount(0);
 
   await other.reload();
-  await expect(noteOf(other, text)).toContainText('🎉');
-  const reply = noteOf(other, text).getByRole('button', { name: 'Respon dari admin: 🎉' });
+  await expect(noteOf(other, text)).toContainText('Makasih ya! 🎉');
+  const reply = noteOf(other, text).getByRole('button', { name: 'Respon dari admin: Makasih ya! 🎉' });
   const tip = reply.getByText('Respon dari admin', { exact: true });
   await expect(tip).toHaveCSS('opacity', '0');
   await reply.click();

@@ -26,7 +26,7 @@ const steps = [
   },
   {
     title: 'Aku Cek Dulu',
-    text: 'Sebelum tampil ke semua orang, catatanmu aku baca dulu. Kadang aku balas pakai emoji juga.',
+    text: 'Sebelum tampil ke semua orang, catatanmu aku baca dulu. Kadang aku balas juga.',
     scene: (
       <Paper className="rotate-1 bg-note-blue">
         <p className="mb-3 w-fit rounded-control bg-tile-ink px-2.5 py-0.5 text-sm font-bold text-on-band">Menunggu review</p>
