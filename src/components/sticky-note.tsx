@@ -1,5 +1,5 @@
 import { LeafIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { type BoardNote, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { formatStamp } from '~/lib/format';
 import { noteColors } from '~/lib/mading';
@@ -20,7 +20,7 @@ export function StickyNote({ note, index = 0, motion, children }: { note: BoardN
       {note.image && <img src={mediaUrl(note.image.id)} srcSet={mediaSrcSet(note.image)} sizes="(min-width: 40rem) 340px, 90vw" alt={note.image.alt} width={note.image.width} height={note.image.height} loading="lazy" className="mb-3 h-auto max-h-96 w-full rounded-sm border-4 border-on-band bg-on-band object-cover" />}
       <p className="text-lg leading-snug wrap-anywhere whitespace-pre-wrap">{note.body}</p>
       <div className="mt-auto pt-4">
-        <p className="flex items-center gap-1.5 font-bold wrap-anywhere">{note.by_admin && <LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />}{note.name || 'Tamu'}{note.by_admin && <span className="sr-only"> (pemilik website)</span>}</p>
+        <p className="flex items-center gap-1.5 font-bold wrap-anywhere">{note.by_admin && <LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />}{note.name || 'Anonim'}{note.by_admin && <span className="sr-only"> (pemilik website)</span>}</p>
         <dl className="mt-1 text-sm leading-snug">
           <Stamp label="Ditulis" at={note.created_at} />
           {note.updated_at !== note.created_at && <Stamp label="Diedit" at={note.updated_at} />}
@@ -28,12 +28,20 @@ export function StickyNote({ note, index = 0, motion, children }: { note: BoardN
         </dl>
         {children}
       </div>
-      {note.reply && (
-        <p className="absolute right-3 -bottom-6 rounded-image border-2 border-tile-ink bg-on-band px-3 py-1 text-2xl leading-tight">
-          <svg aria-hidden viewBox="0 0 16 12" className="absolute -top-[11px] left-4 w-4"><path d="M1 12 5 1l9 11Z" className="fill-on-band stroke-tile-ink" strokeWidth="2" strokeLinejoin="round" /><path d="M1 11h14v3H1Z" className="fill-on-band" /></svg>
-          <span className="sr-only">Balasan pemilik: </span>{note.reply}
-        </p>
-      )}
+      {note.reply && <Reply emoji={note.reply} />}
     </article>
+  );
+}
+
+/** Keterangannya muncul saat disorot, difokus, atau ditekan. Layar sentuh tidak punya sorot, jadi tekan juga membukanya. */
+function Reply({ emoji }: { emoji: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <button type="button" onClick={() => setOpen(!open)} onBlur={() => setOpen(false)}
+      className="group absolute right-3 -bottom-6 min-h-11 min-w-11 rounded-image border-2 border-tile-ink bg-on-band px-3 py-1 text-2xl leading-tight focus-visible:outline-tile-ink">
+      <svg aria-hidden viewBox="0 0 16 14" className="absolute -top-[11px] left-4 w-4"><path d="M1 12 5 1l9 11v3H1Z" className="fill-on-band" /><path d="M1 12 5 1l9 11" className="fill-none stroke-tile-ink" strokeWidth="2" strokeLinejoin="round" /></svg>
+      <span className="sr-only">Respon dari admin: </span>{emoji}
+      <span aria-hidden className={`pointer-events-none absolute right-0 bottom-full mb-3.5 rounded-control bg-tile-ink px-3 py-1.5 text-sm font-bold whitespace-nowrap text-on-band transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 ${open ? 'opacity-100' : 'opacity-0'}`}>Respon dari admin</span>
+    </button>
   );
 }

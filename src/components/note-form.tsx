@@ -71,7 +71,7 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
           ))}
         </div>
       </fieldset>
-      <Field label="Nama" hint="Boleh dikosongkan." errors={details.name}>{(props) => <input {...props} value={draft.name} onChange={(e) => set({ name: e.target.value })} maxLength={30} autoComplete="nickname" className="field" />}</Field>
+      <Field label="Nama" hint="Boleh dikosongkan, nanti tampil sebagai Anonim." errors={details.name}>{(props) => <input {...props} value={draft.name} onChange={(e) => set({ name: e.target.value })} maxLength={30} autoComplete="nickname" className="field" />}</Field>
       {/* Jebakan bot. Tidak terlihat, tidak bisa difokus, dan tidak dibacakan. */}
       <div aria-hidden className="absolute -left-[9999px]"><label>Website<input name="website" tabIndex={-1} autoComplete="off" value={draft.website} onChange={(e) => set({ website: e.target.value })} /></label></div>
       <p className="text-sm text-muted">{hint}</p>

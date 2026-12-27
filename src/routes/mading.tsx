@@ -45,7 +45,7 @@ export const Route = createFileRoute('/mading')({
 });
 
 const jump = 'flex min-h-11 items-center rounded-pill px-5 font-bold hover:bg-moss';
-const HINT = 'Catatanmu aku cek dulu sebelum tampil. Maksimal satu catatan per hari dari jaringan internet yang sama. Alamat IP-mu disimpan 90 hari untuk mencegah spam, dan cuma aku yang bisa lihat.';
+const HINT = 'Catatanmu aku cek dulu sebelum tampil. Maksimal satu catatan per hari dari jaringan internet yang sama.';
 
 /** Sama dengan lama --animate-poof di styles.css. */
 const POOF_MS = 460;

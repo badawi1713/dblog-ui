@@ -48,6 +48,11 @@ test('catatan pengunjung direview, dibalas, diedit, lalu dihapus', async ({ brow
 
   await other.reload();
   await expect(noteOf(other, text)).toContainText('🎉');
+  const reply = noteOf(other, text).getByRole('button', { name: 'Respon dari admin: 🎉' });
+  const tip = reply.getByText('Respon dari admin', { exact: true });
+  await expect(tip).toHaveCSS('opacity', '0');
+  await reply.click();
+  await expect(tip).toHaveCSS('opacity', '1');
   await expect(noteOf(other, text)).toContainText('Direview');
   await expect(noteOf(other, text).getByRole('button', { name: 'Edit' })).toHaveCount(0);
   await expect(other.locator('main iframe')).toHaveCount(0);
@@ -152,7 +157,7 @@ test('gambar ikut ditempel, dikecilkan, dan orang lain baru melihatnya setelah d
   await form.getByLabel('Gambar', { exact: true }).setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: big });
   await expect(form.getByRole('img')).toBeVisible();
   await form.getByRole('button', { name: 'Kirim' }).click();
-  const image = noteOf(page, text).getByRole('img', { name: 'Gambar dari Tamu' });
+  const image = noteOf(page, text).getByRole('img', { name: 'Gambar dari Anonim' });
   await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   const src = (await image.getAttribute('src'))!;
   const saved = await page.request.get(src);
