@@ -39,7 +39,7 @@ export interface ProjectDetail extends ProjectSummary { body_md: string }
 /** Bulan ditulis YYYY-MM. `ended` null berarti masih bekerja di sana. */
 export interface Experience { id: string; company: string; role: string; started: string; ended: string | null; summary: string; updated_at: string }
 export interface Weather {
-  place: string; kind: 'cerah' | 'cerah-berawan' | 'berawan' | 'kabut' | 'gerimis' | 'hujan' | 'petir'; is_day: boolean;
+  place: string; kind: 'cerah' | 'cerah-berawan' | 'berawan' | 'kabut' | 'gerimis' | 'hujan' | 'petir' | 'badai-angin'; is_day: boolean;
   temperature: number; humidity: number;
   /** Jam WIB, JJ:MM. */
   sunrise: string; sunset: string; observed_at: string;

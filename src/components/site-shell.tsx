@@ -69,6 +69,8 @@ export function SiteShell({ children, profileLinks }: { children: ReactNode; pro
             <div>
               <p className="font-display text-section leading-none font-bold">{site.name}</p>
               <p className="mt-3 max-w-[45ch]">{site.description}</p>
+              {/* Lisensi CC BY 4.0 mewajibkan sumber data cuaca disebut. */}
+              <p className="mt-3 text-sm">Data cuaca: <a href="https://open-meteo.com/" rel="noopener" className="underline underline-offset-4 hover:decoration-2 focus-visible:outline-on-band">Open-Meteo</a></p>
             </div>
             <FooterLinks links={profileLinks} />
           </div>
