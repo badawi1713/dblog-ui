@@ -40,7 +40,7 @@ function Entry() {
           {/* renderMarkdown mematikan HTML mentah, lihat lib/markdown.ts dan tesnya. */}
           <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(entry.body_md) }} />
           {entry.tags.length > 0 && (
-            <ul aria-label="Tag" className="mt-16 flex flex-wrap gap-x-6 border-t border-line pt-4">
+            <ul aria-label="Tag" className="mt-16 flex flex-wrap gap-x-6 border-t-2 border-line pt-4">
               {entry.tags.map((tag) => <li key={tag.slug}><Link to="/arsip" search={{ tag: tag.slug }} className="link flex min-h-11 items-center text-lg">{tag.name}</Link></li>)}
             </ul>
           )}

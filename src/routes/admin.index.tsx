@@ -22,11 +22,11 @@ function AdminList() {
   const { data, meta } = Route.useLoaderData();
   const search = Route.useSearch();
   const filtered = Boolean(search.status || search.cari);
-  const tab = 'flex min-h-11 items-center rounded-control border border-line px-3 hover:border-field aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-primary';
+  const tab = 'flex min-h-11 items-center rounded-control border-2 border-line px-3 hover:border-field aria-[current=page]:border-primary aria-[current=page]:font-bold aria-[current=page]:text-primary';
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold">Catatan</h1>
+        <h1 className="text-4xl">Catatan</h1>
         <Link to="/admin/catatan/$id" params={{ id: 'baru' }} className="button button-primary">Tulis catatan</Link>
       </div>
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
@@ -42,23 +42,23 @@ function AdminList() {
         </form>
       </div>
       {data.length > 0 ? (
-        <ul className="mt-6 divide-y divide-line border-y border-line">
+        <ul className="mt-6 divide-y-2 divide-line border-y-2 border-line">
           {data.map((entry) => (
             <li key={entry.id} className="group relative flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
               <div className="min-w-0">
-                <Link to="/admin/catatan/$id" params={{ id: entry.id }} className="text-lg font-medium wrap-anywhere underline-offset-4 after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{entry.title}</Link>
+                <Link to="/admin/catatan/$id" params={{ id: entry.id }} className="text-lg font-bold wrap-anywhere underline-offset-4 after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{entry.title}</Link>
                 <p className="flex flex-wrap gap-x-3 text-muted">
                   <span className="font-medium text-primary">{formatNumber(entry.number)}</span>
                   <span>{categoryLabel[entry.category]}</span>
                   <time dateTime={entry.entry_date}>{formatDay(entry.entry_date)}</time>
                 </p>
               </div>
-              <span className={entry.status === 'publik' ? 'font-medium' : 'text-muted'}>{statusLabel[entry.status]}</span>
+              <span className={entry.status === 'publik' ? 'font-bold' : 'text-muted'}>{statusLabel[entry.status]}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-6 border-y border-line py-10 text-lg text-muted">{filtered ? 'Tidak ada catatan yang cocok.' : 'Belum ada catatan. Mulai dari latihan atau gambar hari ini.'}</p>
+        <p className="mt-6 border-y-2 border-line py-10 text-lg text-muted">{filtered ? 'Tidak ada catatan yang cocok.' : 'Belum ada catatan. Mulai dari latihan atau gambar hari ini.'}</p>
       )}
       {meta.last_page > 1 && (
         <nav aria-label="Halaman" className="mt-6 flex items-center justify-between gap-4">

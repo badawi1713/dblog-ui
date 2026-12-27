@@ -1,66 +1,76 @@
-/* Hallmark · shape: Tracker journal (own; the dealt FAQ has no questions to answer) · genre: editorial · theme: Garden (by request) · redesign: full
- * hero: Counter (/), Banner (/arsip, /catatan) · nav: masthead, bottom tabs on phones · footer: mast · imagery: the owner's own pictures, no library photos · signature: the entry number as a giant old-style figure
- * job: listen (a publication) · draw: a69a57 · axes: light/roman-serif/chromatic-green · posture: committed · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, a new journal has few entries; the calendar keeps its shape with a single day filled */
+/* Hallmark · shape: Portfolio with a journal · genre: playful · theme: custom, an island village (by request: Animal Crossing and Story of Seasons as references, no game assets) · redesign: full
+ * hero: speech bubble with a name tag beside a passport card (/) · nav: masthead, bottom tabs on phones · footer: hills over a mast · imagery: the owner's own pictures, own SVG scenery · signature: the name tag on the bubble
+ * job: hire and follow · axes: light/rounded-sans/chromatic-green · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, sections stay hidden until the owner fills them in admin */
 /* waive: 44c (/arsip is an index, the search and the list are the content) · waive: 49b (entry titles are written by the owner and must wrap)
  * waive: 75 (two-line entry titles, set as heads) · waive: 79 (the entry's own text starts right under its head) · waive: 77 (a journal, not a landing page) */
-/* waive: 26b (pressed states are nested `&:active` rules and `active:` utilities, which the scan does not read)
- * reworded "Catatan terbaru" to "Sebelumnya" (the latest entry now has its own band) · dropped the "Kategori" heading on /arsip (kept as the nav's label) · home lists 6 entries, the rest sit behind "Lihat semua" */
+/* waive: 26b (pressed states are nested `&:active` rules and `active:` utilities, which the scan does not read) · waive: 80 (the owner asked for a game-like world; the scenery is that world, drawn for this site) */
 @import 'tailwindcss';
+
+/* Arah desain dan alasannya ada di DESIGN.md. Semua warna dan huruf dipakai lewat token di bawah. */
+@theme inline {
+  --color-*: initial;
+  --color-paper: light-dark(#fbf5e0, #14262b);
+  --color-raised: light-dark(#f4e9c9, #1d343a);
+  --color-ink: light-dark(#4b3a2b, #f7eed6);
+  --color-muted: light-dark(#6a5742, #cbbf9f);
+  --color-line: light-dark(#e3d3a8, #34525a);
+  --color-field: light-dark(#94804f, #7f9a94);
+  --color-primary: light-dark(#1f6b45, #8fdba6);
+  --color-primary-strong: light-dark(#175236, #b3ebc2);
+  --color-on-primary: light-dark(#fffbea, #10281c);
+  --color-moss: light-dark(#cdebd0, #24463f);
+  --color-sky: light-dark(#bfe6ea, #1b3350);
+  --color-cloud: light-dark(#f1fbfa, #2b4766);
+  --color-hill: light-dark(#8ccf9a, #245a4c);
+  --color-grass: light-dark(#5fb87b, #1c463d);
+  --color-sun: light-dark(#ffd973, #4b4120);
+  --color-band: light-dark(#1f6b45, #0e1c20);
+  --color-on-band: #fdf6e0;
+  --color-danger: light-dark(#a5321f, #ffa48f);
+  --color-scrim: #14262b99;
+  /* Ubin kategori sama di kedua tema, jadi ikonnya selalu memakai tinta gelap. */
+  --color-tile-ink: #3c2e22;
+  --color-gym: #f8a78f;
+  --color-pokemon: #ffd154;
+  --color-gambar: #cdb9f0;
+  --color-kode: #8fd3cb;
+  --color-harian: #a9da8f;
+  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  --font-display: 'Baloo 2 Variable', ui-rounded, system-ui, sans-serif;
+  --font-code: ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-display: clamp(2.5rem, 4.6vw + 1rem, 4.75rem);
+  --text-section: clamp(2.125rem, 2.4vw + 1.1rem, 3.375rem);
+  --text-title: clamp(1.375rem, 0.75vw + 1rem, 1.75rem);
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --text-figure: clamp(9rem, 24vw, 22rem);
+  --radius-control: 14px;
+  --radius-image: 20px;
+  --radius-panel: 32px;
+  --radius-pill: 999px;
+}
+
+:root {
+  --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px;
+  --section-gap-s: 104px; --section-gap: 136px;
+  --gutter: 64px; --container: 1360px; --dur-short: 160ms;
+}
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; } }
+@media (max-width: 40rem) { :root { --gutter: 20px; --section-gap-s: 60px; --section-gap: 76px; } }
 
 :root { color-scheme: light dark; }
 [data-theme='terang'] { color-scheme: light; }
 [data-theme='gelap'] { color-scheme: dark; }
 
-@theme inline {
-  --color-*: initial;
-  --color-paper: light-dark(oklch(95.8% 0.024 90), oklch(20% 0.026 155));
-  --color-raised: light-dark(oklch(92.6% 0.030 90), oklch(25% 0.030 155));
-  --color-ink: light-dark(oklch(23% 0.050 152), oklch(94% 0.022 95));
-  --color-muted: light-dark(oklch(44% 0.034 145), oklch(76% 0.030 120));
-  --color-line: light-dark(oklch(83% 0.024 112), oklch(36% 0.030 152));
-  --color-field: light-dark(oklch(58% 0.042 138), oklch(60% 0.040 145));
-  --color-primary: light-dark(#1f6b45, oklch(80% 0.110 145));
-  --color-primary-strong: light-dark(oklch(39% 0.090 155), oklch(87% 0.095 140));
-  --color-on-primary: light-dark(oklch(97% 0.015 95), oklch(20% 0.040 155));
-  --color-moss: light-dark(oklch(90% 0.045 135), oklch(29% 0.045 152));
-  --color-band: light-dark(oklch(25% 0.055 155), oklch(15.5% 0.026 155));
-  --color-on-band: oklch(95% 0.025 95);
-  --color-band-muted: oklch(80% 0.040 125);
-  --color-band-line: oklch(42% 0.050 152);
-  --color-leaf: oklch(86% 0.095 128);
-  --color-danger: light-dark(oklch(46% 0.160 30), oklch(78% 0.110 30));
-  --color-scrim: oklch(15% 0.030 155 / 0.6);
-  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
-  --font-display: 'Vollkorn Variable', ui-serif, Georgia, serif;
-  --font-code: ui-monospace, 'SF Mono', Menlo, monospace;
-  --text-display: clamp(2.75rem, 5vw + 0.75rem, 5rem);
-  --text-section: clamp(2.125rem, 2.5vw + 1rem, 3.375rem);
-  --text-title: clamp(1.375rem, 0.75vw + 1rem, 1.75rem);
-  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
-  --text-figure: clamp(9rem, 24vw, 22rem);
-  --radius-control: 4px;
-  --radius-image: 4px;
-  --radius-pill: 999px;
-}
-
-:root {
-  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
-  --section-gap-s: 120px; --section-gap: 144px;
-  --gutter: 64px; --container: 1360px; --dur-short: 160ms;
-}
-@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; } }
-@media (max-width: 40rem) { :root { --gutter: 20px; --section-gap-s: 56px; --section-gap: 72px; } }
-
 @layer base {
   html, body { overflow-x: clip; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-field) transparent; }
   html { background: var(--color-paper); -webkit-text-size-adjust: 100%; }
   body { color: var(--color-ink); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
   :is(a[href], button, summary, select, label[for], input[type='radio'], input[type='checkbox']) { cursor: pointer; }
   :disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; border-radius: 4px; }
-  h1, h2, h3 { min-width: 0; font-family: var(--font-display); font-weight: 600; font-synthesis: none; letter-spacing: -0.012em; line-height: 1.08; overflow-wrap: break-word; text-wrap: balance; }
+  h1, h2, h3 { min-width: 0; font-family: var(--font-display); font-weight: 700; font-synthesis: none; letter-spacing: -0.01em; line-height: 1.1; overflow-wrap: break-word; text-wrap: balance; }
   p { text-wrap: pretty; }
   table { font-variant-numeric: lining-nums tabular-nums; }
   @media (prefers-reduced-motion: reduce) {
@@ -69,23 +79,32 @@
 }
 
 @utility shell { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
-@utility figure-number { font-family: var(--font-display); font-weight: 600; font-variant-numeric: oldstyle-nums proportional-nums; letter-spacing: -0.03em; line-height: 0.86; }
+@utility figure-number { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; line-height: 0.86; }
+/* Tepi bergelombang seperti atap kios. Warnanya mengikuti --edge milik pita. */
+@utility scallop {
+  position: relative; background-color: var(--edge);
+  &::before, &::after { content: ''; position: absolute; inset-inline: 0; height: 16px; background-size: 40px 16px; background-position-x: center; }
+  &::before { bottom: 100%; background-image: radial-gradient(20px 16px at 50% 100%, var(--edge) 97%, transparent); }
+  &::after { top: 100%; background-image: radial-gradient(20px 16px at 50% 0, var(--edge) 97%, transparent); }
+}
+@utility stripes { background-image: repeating-linear-gradient(-45deg, transparent 0 16px, color-mix(in oklab, var(--color-paper) 14%, transparent) 16px 32px); }
+@utility panel { border: 2px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-raised); }
 @utility link { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; &:hover { color: var(--color-primary-strong); text-decoration-thickness: 2px; } }
 @utility button {
   display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px;
-  border-radius: var(--radius-pill); padding-inline: var(--space-lg); font-weight: 500; white-space: nowrap; transition: background-color var(--dur-short), color var(--dur-short);
+  border-radius: var(--radius-pill); padding-inline: var(--space-lg); font-weight: 700; white-space: nowrap; transition: background-color var(--dur-short), color var(--dur-short);
   &:active:not(:disabled) { transform: translateY(1px); }
   &:disabled { opacity: 0.55; }
 }
 @utility button-primary { background: var(--color-primary); color: var(--color-on-primary); &:hover:not(:disabled) { background: var(--color-primary-strong); } }
-@utility button-quiet { border: 1px solid var(--color-field); &:hover:not(:disabled) { background: var(--color-raised); } }
-@utility field { width: 100%; min-height: 44px; border: 1px solid var(--color-field); border-radius: var(--radius-control); background: var(--color-paper); padding: var(--space-xs) var(--space-sm); font-size: 1rem; &[aria-invalid='true'] { border-color: var(--color-danger); } }
+@utility button-quiet { border: 2px solid var(--color-field); &:hover:not(:disabled) { background: var(--color-raised); } }
+@utility field { width: 100%; min-height: 44px; border: 2px solid var(--color-field); border-radius: var(--radius-control); background: var(--color-paper); padding: var(--space-xs) var(--space-sm); font-size: 1rem; &[aria-invalid='true'] { border-color: var(--color-danger); } }
 
 .prose {
-  font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.65; overflow-wrap: break-word;
+  font-size: 1.1875rem; line-height: 1.7; overflow-wrap: break-word;
   > * + * { margin-top: 1.25em; }
   > :not(img, pre, .table-scroll) { max-width: 65ch; }
-  h2, h3, h4, h5, h6 { font-family: var(--font-display); font-weight: 600; line-height: 1.3; margin-top: 2em; + * { margin-top: 0.75em; } }
+  h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); font-weight: 700; line-height: 1.25; margin-top: 2em; + * { margin-top: 0.75em; } }
   h2 { font-size: 2rem; }
   h3 { font-size: 1.5rem; }
   a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
@@ -96,10 +115,10 @@
   blockquote { padding-left: 1.4em; color: var(--color-muted); font-style: italic; }
   code { font-family: var(--font-code); font-size: 0.875em; background: var(--color-raised); border-radius: 4px; padding: 0.15em 0.35em; }
   pre { overflow-x: auto; background: var(--color-raised); border-radius: var(--radius-control); padding: var(--space-md); line-height: 1.55; code { background: none; padding: 0; } }
-  hr { border: 0; border-top: 1px solid var(--color-line); margin-block: 2.5em; }
+  hr { border: 0; border-top: 2px solid var(--color-line); margin-block: 2.5em; }
   .table-scroll { overflow-x: auto; }
   table { border-collapse: collapse; font-family: var(--font-sans); font-size: 1rem; font-variant-numeric: tabular-nums; }
-  th, td { border-bottom: 1px solid var(--color-line); padding: var(--space-xs) var(--space-md) var(--space-xs) 0; text-align: left; } th { font-weight: 500; }
+  th, td { border-bottom: 1px solid var(--color-line); padding: var(--space-xs) var(--space-md) var(--space-xs) 0; text-align: left; } th { font-weight: 700; }
 }
 
 /* Ikon menunjukkan tema tujuan, dan diatur lewat CSS supaya sama antara server dan browser. */
@@ -107,3 +126,19 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .sun { display: block; } :root:not([data-theme]) .moon { display: none; } }
 [data-theme='gelap'] .sun { display: block; }
 [data-theme='gelap'] .moon { display: none; }
+
+/* Editor. Judul di editor satu tingkat lebih tinggi dari yang tampil di website, jadi ukurannya digeser supaya sama. */
+.tiptap {
+  min-height: 22rem; outline: none; white-space: pre-wrap; word-break: break-word; font-variant-ligatures: none;
+  > * { max-width: 65ch; }
+  > :first-child { margin-top: 0; }
+  h1 { font-size: 2rem; } h2 { font-size: 1.5rem; } h3 { font-size: 1.1875rem; }
+  li > p + * { margin-top: 0.4em; }
+  p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--color-muted); pointer-events: none; }
+  .ProseMirror-selectednode { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+  .ProseMirror-gapcursor { position: absolute; display: none; pointer-events: none; &::after { content: ''; position: absolute; top: -2px; width: 20px; border-top: 2px solid var(--color-ink); } }
+  &.ProseMirror-focused .ProseMirror-gapcursor { display: block; }
+  .tableWrapper { max-width: 100%; overflow-x: auto; }
+  th, td { min-width: 7rem; border: 2px solid var(--color-line); padding: var(--space-xs) var(--space-sm); vertical-align: top; }
+  .selectedCell { background: var(--color-moss); }
+}

@@ -17,9 +17,16 @@ import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TentangRouteImport } from './routes/tentang'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminProfilRouteImport } from './routes/admin.profil'
 import { Route as AdminMasukRouteImport } from './routes/admin_.masuk'
 import { Route as CatatanSlugRouteImport } from './routes/catatan.$slug'
+import { Route as ProyekIndexRouteImport } from './routes/proyek.index'
+import { Route as ProyekSlugRouteImport } from './routes/proyek.$slug'
 import { Route as AdminCatatanIdRouteImport } from './routes/admin.catatan.$id'
+import { Route as AdminPengalamanIndexRouteImport } from './routes/admin.pengalaman.index'
+import { Route as AdminPengalamanIdRouteImport } from './routes/admin.pengalaman.$id'
+import { Route as AdminProyekIndexRouteImport } from './routes/admin.proyek.index'
+import { Route as AdminProyekIdRouteImport } from './routes/admin.proyek.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -61,6 +68,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminProfilRoute = AdminProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminMasukRoute = AdminMasukRouteImport.update({
   id: '/admin_/masuk',
   path: '/admin/masuk',
@@ -71,9 +83,39 @@ const CatatanSlugRoute = CatatanSlugRouteImport.update({
   path: '/catatan/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProyekIndexRoute = ProyekIndexRouteImport.update({
+  id: '/proyek/',
+  path: '/proyek/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProyekSlugRoute = ProyekSlugRouteImport.update({
+  id: '/proyek/$slug',
+  path: '/proyek/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminCatatanIdRoute = AdminCatatanIdRouteImport.update({
   id: '/catatan/$id',
   path: '/catatan/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPengalamanIndexRoute = AdminPengalamanIndexRouteImport.update({
+  id: '/pengalaman/',
+  path: '/pengalaman/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPengalamanIdRoute = AdminPengalamanIdRouteImport.update({
+  id: '/pengalaman/$id',
+  path: '/pengalaman/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProyekIndexRoute = AdminProyekIndexRouteImport.update({
+  id: '/proyek/',
+  path: '/proyek/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProyekIdRoute = AdminProyekIdRouteImport.update({
+  id: '/proyek/$id',
+  path: '/proyek/$id',
   getParentRoute: () => AdminRoute,
 } as any)
 
@@ -85,10 +127,17 @@ export interface FileRoutesByFullPath {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/admin/profil': typeof AdminProfilRoute
   '/admin/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
+  '/proyek/$slug': typeof ProyekSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/proyek/': typeof ProyekIndexRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
+  '/admin/pengalaman/$id': typeof AdminPengalamanIdRoute
+  '/admin/proyek/$id': typeof AdminProyekIdRoute
+  '/admin/pengalaman/': typeof AdminPengalamanIndexRoute
+  '/admin/proyek/': typeof AdminProyekIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -97,10 +146,17 @@ export interface FileRoutesByTo {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/admin/profil': typeof AdminProfilRoute
   '/admin/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
+  '/proyek/$slug': typeof ProyekSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/proyek': typeof ProyekIndexRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
+  '/admin/pengalaman/$id': typeof AdminPengalamanIdRoute
+  '/admin/proyek/$id': typeof AdminProyekIdRoute
+  '/admin/pengalaman': typeof AdminPengalamanIndexRoute
+  '/admin/proyek': typeof AdminProyekIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -111,10 +167,17 @@ export interface FileRoutesById {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/admin/profil': typeof AdminProfilRoute
   '/admin_/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
+  '/proyek/$slug': typeof ProyekSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/proyek/': typeof ProyekIndexRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
+  '/admin/pengalaman/$id': typeof AdminPengalamanIdRoute
+  '/admin/proyek/$id': typeof AdminProyekIdRoute
+  '/admin/pengalaman/': typeof AdminPengalamanIndexRoute
+  '/admin/proyek/': typeof AdminProyekIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -126,10 +189,17 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/admin/profil'
     | '/admin/masuk'
     | '/catatan/$slug'
+    | '/proyek/$slug'
     | '/admin/'
+    | '/proyek/'
     | '/admin/catatan/$id'
+    | '/admin/pengalaman/$id'
+    | '/admin/proyek/$id'
+    | '/admin/pengalaman/'
+    | '/admin/proyek/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -138,10 +208,17 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/admin/profil'
     | '/admin/masuk'
     | '/catatan/$slug'
+    | '/proyek/$slug'
     | '/admin'
+    | '/proyek'
     | '/admin/catatan/$id'
+    | '/admin/pengalaman/$id'
+    | '/admin/proyek/$id'
+    | '/admin/pengalaman'
+    | '/admin/proyek'
   id:
     | '__root__'
     | '/'
@@ -151,10 +228,17 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/admin/profil'
     | '/admin_/masuk'
     | '/catatan/$slug'
+    | '/proyek/$slug'
     | '/admin/'
+    | '/proyek/'
     | '/admin/catatan/$id'
+    | '/admin/pengalaman/$id'
+    | '/admin/proyek/$id'
+    | '/admin/pengalaman/'
+    | '/admin/proyek/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -167,6 +251,8 @@ export interface RootRouteChildren {
   TentangRoute: typeof TentangRoute
   AdminMasukRoute: typeof AdminMasukRoute
   CatatanSlugRoute: typeof CatatanSlugRoute
+  ProyekSlugRoute: typeof ProyekSlugRoute
+  ProyekIndexRoute: typeof ProyekIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -227,6 +313,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/profil': {
+      id: '/admin/profil'
+      path: '/profil'
+      fullPath: '/admin/profil'
+      preLoaderRoute: typeof AdminProfilRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin_/masuk': {
       id: '/admin_/masuk'
       path: '/admin/masuk'
@@ -241,6 +334,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CatatanSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/proyek/': {
+      id: '/proyek/'
+      path: '/proyek'
+      fullPath: '/proyek/'
+      preLoaderRoute: typeof ProyekIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proyek/$slug': {
+      id: '/proyek/$slug'
+      path: '/proyek/$slug'
+      fullPath: '/proyek/$slug'
+      preLoaderRoute: typeof ProyekSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/catatan/$id': {
       id: '/admin/catatan/$id'
       path: '/catatan/$id'
@@ -248,17 +355,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCatatanIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/pengalaman/': {
+      id: '/admin/pengalaman/'
+      path: '/pengalaman'
+      fullPath: '/admin/pengalaman/'
+      preLoaderRoute: typeof AdminPengalamanIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pengalaman/$id': {
+      id: '/admin/pengalaman/$id'
+      path: '/pengalaman/$id'
+      fullPath: '/admin/pengalaman/$id'
+      preLoaderRoute: typeof AdminPengalamanIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/proyek/': {
+      id: '/admin/proyek/'
+      path: '/proyek'
+      fullPath: '/admin/proyek/'
+      preLoaderRoute: typeof AdminProyekIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/proyek/$id': {
+      id: '/admin/proyek/$id'
+      path: '/proyek/$id'
+      fullPath: '/admin/proyek/$id'
+      preLoaderRoute: typeof AdminProyekIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
 interface AdminRouteChildren {
+  AdminProfilRoute: typeof AdminProfilRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminCatatanIdRoute: typeof AdminCatatanIdRoute
+  AdminPengalamanIdRoute: typeof AdminPengalamanIdRoute
+  AdminProyekIdRoute: typeof AdminProyekIdRoute
+  AdminPengalamanIndexRoute: typeof AdminPengalamanIndexRoute
+  AdminProyekIndexRoute: typeof AdminProyekIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminProfilRoute: AdminProfilRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminCatatanIdRoute: AdminCatatanIdRoute,
+  AdminPengalamanIdRoute: AdminPengalamanIdRoute,
+  AdminProyekIdRoute: AdminProyekIdRoute,
+  AdminPengalamanIndexRoute: AdminPengalamanIndexRoute,
+  AdminProyekIndexRoute: AdminProyekIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
@@ -273,16 +418,19 @@ const rootRouteChildren: RootRouteChildren = {
   TentangRoute: TentangRoute,
   AdminMasukRoute: AdminMasukRoute,
   CatatanSlugRoute: CatatanSlugRoute,
+  ProyekSlugRoute: ProyekSlugRoute,
+  ProyekIndexRoute: ProyekIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

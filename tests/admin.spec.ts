@@ -16,7 +16,8 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByText('Judul wajib diisi.')).toBeVisible();
 
-  await page.getByLabel('Judul').fill(title);
+  await page.getByRole('textbox', { name: 'Judul' }).fill(title);
+  await page.getByRole('button', { name: 'Markdown', exact: true }).click();
   await page.getByRole('textbox', { name: 'Isi' }).fill('## Set\n\nIsi **tebal**.');
   await page.getByLabel('Kategori').selectOption('gym');
   await page.getByLabel('Tag').fill('uji, latihan');
@@ -55,7 +56,7 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
   expect(await (await visitor.request.get('/sitemap.xml')).text()).not.toContain(slug);
 
   await page.getByLabel('Cuplikan').fill('belum disimpan');
-  await page.getByRole('link', { name: 'Admin' }).click();
+  await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Profil' }).click();
   const leave = page.getByRole('dialog', { name: 'Perubahan belum disimpan' });
   await expect(leave).toBeVisible();
   await page.keyboard.press('Escape');
@@ -74,7 +75,7 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
 test('memperingatkan saat catatan berubah di tab lain dan saat sesi habis', async ({ page }, info) => {
   const title = `Bentrok ${info.project.name} ${Date.now()}`;
   await page.goto('/admin/catatan/baru');
-  await page.getByLabel('Judul').fill(title);
+  await page.getByRole('textbox', { name: 'Judul' }).fill(title);
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page).toHaveURL(/tersimpan/);
   const other = await page.context().newPage();
@@ -103,4 +104,122 @@ test('menyaring daftar admin', async ({ page }) => {
   await page.getByRole('searchbox').fill('tidakadakata');
   await page.getByRole('button', { name: 'Cari' }).click();
   await expect(page.getByText('Tidak ada catatan yang cocok.')).toBeVisible();
+});
+
+test('editor visual menulis format, gambar, dan menu garis miring', async ({ page }) => {
+  await page.goto('/admin/catatan/baru');
+  const editor = page.getByRole('textbox', { name: 'Isi' });
+  await editor.click();
+  await page.keyboard.type('Pembuka **tebal** biasa');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('/subj');
+  await expect(page.getByRole('listbox', { name: 'Sisipkan' }).getByRole('option')).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Set utama');
+  await expect(page.getByRole('button', { name: 'Subjudul', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('latihan');
+  await editor.getByText('latihan').dblclick();
+  const toolbar = page.getByRole('toolbar', { name: 'Format tulisan' });
+  await toolbar.getByRole('button', { name: 'Tautan' }).click();
+  await page.getByLabel('Alamat tautan').fill('javascript:alert(1)');
+  await page.getByRole('button', { name: 'Pasang' }).click();
+  await expect(page.getByRole('alert')).toContainText('Tulis alamat yang diawali');
+  await page.getByLabel('Alamat tautan').fill('contoh.com/latihan');
+  await page.getByRole('button', { name: 'Pasang' }).click();
+
+  // Gambar yang ditempel membuka dialog dengan berkasnya sudah terisi.
+  await editor.evaluate((node, base64) => {
+    const data = new DataTransfer();
+    data.items.add(new File([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], 'tempel.png', { type: 'image/png' }));
+    node.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  }, PNG.toString('base64'));
+  const dialog = page.getByRole('dialog', { name: 'Sisipkan gambar' });
+  await expect(dialog.getByText('tempel.png')).toBeVisible();
+  await dialog.getByLabel('Keterangan gambar').fill('Titik');
+  await dialog.getByRole('button', { name: 'Unggah gambar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(editor.getByAltText('Titik')).toBeVisible();
+  await expect(editor).toContainText('latihan');
+
+  await page.getByRole('button', { name: 'Markdown', exact: true }).click();
+  await expect(editor).toHaveValue(/^Pembuka \*\*tebal\*\* biasa\n\n## Set utama\n\n[\s\S]*\[latihan\]\(https:\/\/contoh\.com\/latihan\)/);
+  await expect(editor).toHaveValue(/!\[Titik\]\(\/api\/v1\/media\/[0-9a-f-]{36}#1x1\)/);
+});
+
+test('tempelan berbahaya tidak ikut masuk ke editor', async ({ page }) => {
+  await page.goto('/admin/catatan/baru');
+  const editor = page.getByRole('textbox', { name: 'Isi' });
+  await editor.click();
+  await editor.evaluate((node) => {
+    const data = new DataTransfer();
+    data.setData('text/html', `<p>aman</p><script>document.title='bocor'</script><iframe src="https://example.com"></iframe>
+      <form action="https://example.com"><input name="sandi"><button>Masuk</button></form>
+      <img src="https://example.com/lacak.png" onerror="document.title='bocor'"><a href="javascript:alert(1)">klik</a>`);
+    data.setData('text/plain', 'aman');
+    node.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(editor).toContainText('aman');
+  await expect(editor.locator('script, iframe, form, input, button, a, img[src*="example"]')).toHaveCount(0);
+  await expect(page).not.toHaveTitle('bocor');
+  // HTML yang diketik di mode Markdown tampil sebagai teks biasa.
+  await page.getByRole('button', { name: 'Markdown', exact: true }).click();
+  await editor.fill('<iframe src="https://example.com"></iframe>\n\n<form action="https://example.com"><input></form>');
+  await page.getByRole('button', { name: 'Pratinjau' }).click();
+  const preview = page.locator('.prose');
+  await expect(preview).toContainText('<iframe');
+  await expect(preview.locator('iframe, form, input')).toHaveCount(0);
+});
+
+test('mengelola proyek dan pengalaman sampai tampil di website', async ({ page, browser }, info) => {
+  const stamp = `${info.project.name} ${Date.now()}`;
+  const visitor = await (await browser.newContext()).newPage();
+  await page.goto('/admin/proyek');
+  await page.getByRole('link', { name: 'Tambah proyek' }).click();
+  await page.getByLabel('Nama proyek').fill(`Proyek ${stamp}`);
+  await page.getByLabel('Alamat website').fill('javascript:alert(1)');
+  await page.getByRole('radio', { name: /Publik/ }).check();
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByLabel('Alamat website').fill('https://example.com');
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page).toHaveURL(/\/admin\/proyek\/[0-9a-f-]{36}/);
+  const url = await page.getByRole('link', { name: 'Buka di website' }).getAttribute('href');
+  expect((await visitor.goto(url!))!.status()).toBe(200);
+  await expect(visitor.getByRole('link', { name: 'Buka website' })).toHaveAttribute('href', 'https://example.com');
+  await page.getByRole('button', { name: 'Hapus', exact: true }).click();
+  await page.getByRole('button', { name: 'Hapus proyek' }).click();
+  await expect(page).toHaveURL('/admin/proyek');
+  expect((await visitor.goto(url!))!.status()).toBe(404);
+
+  await page.goto('/admin/pengalaman/baru');
+  await page.getByLabel('Posisi').fill(`Posisi ${stamp}`);
+  await page.getByLabel('Tempat').fill('Uji');
+  await page.getByLabel('Mulai').fill('2019-01');
+  await page.getByLabel('Selesai').fill('2018-01');
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page.getByLabel('Selesai')).toHaveAttribute('aria-invalid', 'true');
+  await page.getByLabel('Selesai').fill('2020-01');
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page).toHaveURL(/tersimpan/);
+  await visitor.goto('/');
+  await expect(visitor.getByRole('heading', { name: `Posisi ${stamp}` })).toBeVisible();
+  await page.getByRole('button', { name: 'Hapus', exact: true }).click();
+  await page.getByRole('button', { name: 'Hapus pengalaman' }).click();
+  await expect(page).toHaveURL('/admin/pengalaman');
+});
+
+test('profil tersimpan dan menolak tautan yang bukan https atau mailto', async ({ page }, info) => {
+  // Hanya ada satu profil, jadi dua proyek tes yang berjalan bersamaan akan saling bentrok.
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/admin/profil');
+  await page.getByRole('button', { name: 'Tambah tautan' }).click();
+  const last = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Hapus tautan' }) }).last();
+  await last.getByLabel(/Nama tautan/).fill('Jahat');
+  await last.getByLabel(/Alamat tautan/).fill('javascript:alert(1)');
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await last.getByRole('button', { name: 'Hapus tautan' }).click();
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page.getByRole('status')).toHaveText('Tersimpan.');
 });

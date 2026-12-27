@@ -3,8 +3,12 @@ import MarkdownIt from 'markdown-it';
 // html: false membuat semua tag HTML di catatan tampil sebagai teks, jadi script tidak pernah berjalan.
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
 
+/** Alamat yang boleh menjadi tautan: http, https, mailto, dan halaman di website ini. */
+export const isSafeLink = (url: string) => /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(url.trim());
+md.validateLink = isSafeLink;
+
 /** Hanya gambar dari website sendiri. Ukuran dibawa di ujung alamat, misalnya #1600x900, supaya halaman tidak bergeser. */
-const OWN_IMAGE = /^\/api\/v1\/media\/[0-9a-f-]{36}(?:#(\d{1,5})x(\d{1,5}))?$/;
+export const OWN_IMAGE = /^\/api\/v1\/media\/[0-9a-f-]{36}(?:#(\d{1,5})x(\d{1,5}))?$/;
 
 md.renderer.rules.image = (tokens, index) => {
   const token = tokens[index]!;

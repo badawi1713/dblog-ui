@@ -20,6 +20,18 @@ export interface EntrySummary {
   cover: Cover | null;
 }
 export interface EntryDetail extends EntrySummary { body_md: string }
+export interface ProfileLink { label: string; url: string }
+export interface Profile {
+  name: string; headline: string; intro: string; about_md: string; skills: string[];
+  links: ProfileLink[]; photo: Cover | null; updated_at: string;
+}
+export interface ProjectSummary {
+  id: string; title: string; slug: string; summary: string; role: string; year: number; stack: string[];
+  url: string; repo_url: string; status: Status; position: number; published_at: string | null; updated_at: string; cover: Cover | null;
+}
+export interface ProjectDetail extends ProjectSummary { body_md: string }
+/** Bulan ditulis YYYY-MM. `ended` null berarti masih bekerja di sana. */
+export interface Experience { id: string; company: string; role: string; started: string; ended: string | null; summary: string; updated_at: string }
 export interface Page<T> {
   data: T[];
   meta: { current_page: number; per_page: number; total: number; last_page: number };

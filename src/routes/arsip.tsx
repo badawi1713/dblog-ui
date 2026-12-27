@@ -1,5 +1,6 @@
 import { CaretDownIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { CategoryTile } from '~/components/category';
 import { EntryList } from '~/components/entry-list';
 import { apiFetch, type Category, type EntrySummary, type Page, query, type Tag } from '~/lib/api';
 import { categories, categoryLabel, formatMonth } from '~/lib/format';
@@ -31,14 +32,14 @@ export const Route = createFileRoute('/arsip')({
     return { entries, tags: tags.data, months: months.data };
   },
   head: ({ matches, match }) => {
-    const head = pageHead(siteUrlOf(matches), { title: 'Arsip', description: 'Semua catatan, bisa dicari dan disaring menurut kategori, tag, dan bulan.', path: '/arsip' });
+    const head = pageHead(siteUrlOf(matches), { title: 'Jurnal', description: 'Semua catatan, bisa dicari dan disaring menurut kategori, tag, dan bulan.', path: '/arsip' });
     // Hasil saringan tidak perlu masuk Google, karena isinya sama dengan arsip utama.
     return Object.keys(match.search).length ? { ...head, meta: [...head.meta, { name: 'robots', content: 'noindex, follow' }] } : head;
   },
   component: Archive,
 });
 
-const chip = 'flex min-h-11 items-center rounded-control border border-line px-3 hover:border-field hover:bg-moss aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-primary';
+const chip = 'flex min-h-11 items-center rounded-control border-2 border-line bg-paper px-3 hover:border-field hover:bg-moss aria-[current=page]:border-primary aria-[current=page]:font-bold aria-[current=page]:text-primary';
 
 /** Catatan berurutan per bulan. Hasil pencarian diurutkan menurut kecocokan, jadi tidak dikelompokkan. */
 function groupByMonth(entries: EntrySummary[], searching: boolean): { month: string | null; entries: EntrySummary[] }[] {
@@ -59,29 +60,29 @@ function Archive() {
   return (
     <div className="pb-24">
       <div className="shell grid items-end gap-x-16 gap-y-10 pt-8 pb-12 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <h1 className="text-display">Arsip</h1>
+        <h1 className="text-display">Jurnal</h1>
         <form action="/arsip" role="search">
-          <label htmlFor="cari" className="mb-2 block font-medium">Cari catatan</label>
+          <label htmlFor="cari" className="mb-2 block font-bold">Cari catatan</label>
           <div className="flex gap-3">
             <input key={search.cari} id="cari" name="cari" type="search" maxLength={80} defaultValue={search.cari} className="field h-13" />
             <button className="button button-primary h-13">Cari</button>
           </div>
         </form>
       </div>
-      <div className="bg-moss">
-        <div className="shell py-6">
+      <div className="scallop [--edge:var(--color-moss)]">
+        <div className="shell py-5">
           <nav aria-label="Kategori">
             <ul className="-mx-3 flex flex-wrap gap-x-2 sm:gap-x-6">
               {categories.map((category) => (
                 <li key={category}>
-                  <Link to="/arsip" search={{ kategori: category }} className="flex min-h-13 items-center px-3 font-display text-title font-semibold decoration-2 underline-offset-8 hover:underline aria-[current=page]:text-primary aria-[current=page]:underline">{categoryLabel[category]}</Link>
+                  <Link to="/arsip" search={{ kategori: category }} className="flex min-h-14 items-center gap-3 rounded-pill py-2 pr-5 pl-2 font-display text-xl font-bold hover:bg-paper aria-[current=page]:bg-paper aria-[current=page]:text-primary sm:text-title"><CategoryTile category={category} className="size-11 rounded-control" size={24} />{categoryLabel[category]}</Link>
                 </li>
               ))}
             </ul>
           </nav>
           {(months.length > 0 || tags.length > 0) && (
             <details className="group mt-2" open={Boolean(search.tag || search.bulan)}>
-              <summary className="flex min-h-11 w-fit list-none items-center gap-2 font-medium hover:text-primary [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 w-fit list-none items-center gap-2 font-bold hover:text-primary [&::-webkit-details-marker]:hidden">
                 Saring menurut bulan atau tag
                 <CaretDownIcon aria-hidden size={16} className="group-open:rotate-180" />
               </summary>
@@ -95,12 +96,12 @@ function Archive() {
           )}
         </div>
       </div>
-      <section aria-label="Hasil" className="shell mt-10">
+      <section aria-label="Hasil" className="shell mt-14">
         <div className="flex min-h-11 flex-wrap items-center gap-x-6">
           <p role="status" className="text-lg">{total} catatan{search.cari ? ` untuk "${search.cari}"` : ''}</p>
           {filtered && <Link to="/arsip" className="link flex min-h-11 items-center">Hapus saringan</Link>}
         </div>
-        {entries.data.length === 0 && <p className="mt-6 border-y border-line py-16 text-lead text-muted">{filtered ? 'Tidak ada yang cocok. Coba kata lain atau hapus saringan.' : 'Belum ada catatan yang diterbitkan.'}</p>}
+        {entries.data.length === 0 && <p className="mt-6 border-y-2 border-line py-16 text-lead text-muted">{filtered ? 'Tidak ada yang cocok. Coba kata lain atau hapus saringan.' : 'Belum ada catatan yang diterbitkan.'}</p>}
         {entries.data.length > 0 && groupByMonth(entries.data, Boolean(search.cari)).map(({ month, entries: own }) => (
           <div key={month} className={month ? 'mt-10 mb-20 grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]' : 'mt-6'}>
             {month && <h2 className="self-start text-section lg:sticky lg:top-10">{formatMonth(month)}</h2>}

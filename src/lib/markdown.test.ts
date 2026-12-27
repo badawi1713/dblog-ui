@@ -12,9 +12,19 @@ describe('renderMarkdown', () => {
     '![x](/api/v1/media/a" onerror="alert(1))',
     '![" onerror="alert(1)](https://contoh.id/a.png)',
     '[x](data:text/html;base64,PHNjcmlwdD4=)',
+    '<iframe src="https://jahat.example/masuk"></iframe>',
+    '<form action="https://jahat.example"><input name="password"></form>',
+    '<a href="https://jahat.example" onclick="x()">Masuk</a>',
+    '<svg onload=alert(1)>',
+    '<meta http-equiv="refresh" content="0;url=https://jahat.example">',
+    '[x](vbscript:msgbox(1))',
+    '[x](JaVaScRiPt:alert(1))',
+    '[x](&#106;avascript:alert(1))',
+    '[x](//jahat.example/masuk)',
+    '[x]: javascript:alert(1)\n\n[x]',
   ])('tidak menghasilkan elemen berbahaya dari %s', (source) => {
     const html = renderMarkdown(source);
-    expect(html).not.toMatch(/<script|<[^>]*\son\w+=|(?:href|src)="(?:javascript|data):/i);
+    expect(html).not.toMatch(/<(?:script|iframe|form|input|svg|meta|object|embed|style)|<[^>]*\son\w+=|(?:href|src)="(?:javascript|vbscript|data|\/\/)/i);
   });
 
   it('memberi ukuran pada gambar sendiri', () => {

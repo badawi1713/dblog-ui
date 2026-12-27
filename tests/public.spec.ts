@@ -4,7 +4,7 @@ test('membuka catatan dari beranda, tag, dan arsip', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('link', { name: 'Contoh: latihan garis lengkung' }).click();
+  await page.getByRole('region', { name: 'Jurnal harian' }).getByRole('link', { name: 'Contoh: latihan garis lengkung' }).first().click();
   await expect(page).toHaveURL('/catatan/contoh-latihan-garis-lengkung');
   await expect(page).toHaveTitle(/^Contoh: latihan garis lengkung/);
   await page.getByRole('link', { name: 'tinta' }).click();
@@ -29,11 +29,13 @@ test('membuka catatan dari beranda, tag, dan arsip', async ({ page }) => {
 test('mengingat pilihan tema setelah dimuat ulang', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   const paper = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-  expect(await paper()).toBe('oklch(0.958 0.024 90)');
+  const light = await paper();
   await page.getByRole('button', { name: 'Ganti tema terang atau gelap' }).click();
-  expect(await paper()).toBe('oklch(0.2 0.026 155)');
+  const dark = await paper();
+  expect(dark).not.toBe(light);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'gelap');
+  expect(await paper()).toBe(dark);
 });
 
 test('bisa dipakai dengan keyboard', async ({ page }) => {
@@ -68,4 +70,38 @@ test('kalender di beranda membuka catatan hari itu', async ({ page }) => {
   await day.click();
   await expect(page).toHaveURL(/\/catatan\//);
   await expect(page.locator('article header')).toContainText(number!);
+});
+
+test('beranda menampilkan portofolio dan membuka proyek', async ({ page }) => {
+  await page.goto('/');
+  for (const name of ['Proyek pilihan', 'Pengalaman kerja', 'Galeri gambar', 'Jurnal harian']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  const project = page.getByRole('region', { name: 'Proyek pilihan' }).getByRole('link').first();
+  const title = await project.textContent();
+  await project.click();
+  await expect(page).toHaveURL(/\/proyek\//);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!);
+});
+
+// Header lengkap hanya ada di hasil build. Mode dev memakai skrip sisipan tanpa nonce.
+test('header keamanan menolak skrip sisipan dan iframe', async ({ page, request }) => {
+  test.skip(!process.env.PRODUCTION_BUILD, 'butuh hasil build');
+  const violations: string[] = [];
+  page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) violations.push(m.text()); });
+  for (const path of ['/', '/proyek', '/arsip', '/catatan/contoh-latihan-garis-lengkung', '/tentang', '/admin/masuk']) {
+    const policy = (await request.get(path)).headers()['content-security-policy']!;
+    expect(policy).toContain("frame-ancestors 'none'");
+    expect(policy).toMatch(/script-src [^;]*'nonce-/);
+    expect(policy.match(/script-src [^;]*/)![0]).not.toContain('unsafe-inline');
+    await page.goto(path, { waitUntil: 'networkidle' });
+  }
+  expect(violations).toEqual([]);
+  await page.evaluate(() => {
+    const script = document.createElement('div');
+    script.innerHTML = '<img src="/tidak-ada" onerror="window.bocor=1"><iframe src="https://example.com"></iframe>';
+    const inline = document.createElement('script');
+    inline.textContent = 'window.bocor=2';
+    document.body.append(script, inline);
+  });
+  await expect.poll(() => violations.length).toBeGreaterThan(1);
+  expect(await page.evaluate(() => 'bocor' in window)).toBe(false);
 });

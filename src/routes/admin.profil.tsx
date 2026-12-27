@@ -1,0 +1,68 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { BodyField } from '~/components/body-field';
+import { Field } from '~/components/form';
+import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from '~/components/record-form';
+import { apiFetch, type Profile, type ProfileLink } from '~/lib/api';
+
+export const Route = createFileRoute('/admin/profil')({
+  loader: async () => (await apiFetch<{ data: Profile | null }>('/admin/profile')).data,
+  staleTime: Infinity,
+  gcTime: 0,
+  component: function ProfilePage() {
+    return <ProfileForm profile={Route.useLoaderData()} />;
+  },
+});
+
+const toForm = (p: Profile | null) => ({
+  name: p?.name ?? '', headline: p?.headline ?? '', intro: p?.intro ?? '', about_md: p?.about_md ?? '',
+  skills: p?.skills.join(', ') ?? '', links: p?.links ?? [], photo: p?.photo ?? null,
+});
+
+function ProfileForm({ profile }: { profile: Profile | null }) {
+  const record = useRecordForm<ReturnType<typeof toForm>, Profile>({
+    initial: toForm(profile),
+    record: profile,
+    save: async ({ photo, skills, ...form }, saved) => (await apiFetch<{ data: Profile }>('/admin/profile', {
+      method: 'PUT',
+      body: JSON.stringify({ ...form, links: form.links.map(({ label, url }) => ({ label, url: url.trim() })), skills: splitNames(skills), photo_id: photo?.id ?? null, updated_at: saved?.updated_at ?? null }),
+    })).data,
+  });
+  const { form, set, details } = record;
+  const photo = usePicture('Foto profil', (image) => set('photo', image));
+  const text = (key: 'name' | 'headline' | 'intro' | 'skills') => ({ value: form[key], onChange: (e: { target: { value: string } }) => set(key, e.target.value) });
+  const setLink = (index: number, change: Partial<ProfileLink>) => set('links', form.links.map((link, i) => (i === index ? { ...link, ...change } : link)));
+  return (
+    <>
+      <form onSubmit={record.submit} noValidate className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
+          <h1 className="text-4xl">Profil</h1>
+          <Field label="Nama" errors={details.name}>{(props) => <input {...props} {...text('name')} maxLength={80} className="field text-xl font-bold" />}</Field>
+          <Field label="Pekerjaan" hint="Tampil di bawah nama, misalnya: Frontend developer." errors={details.headline}>{(props) => <input {...props} {...text('headline')} maxLength={120} className="field" />}</Field>
+          <Field label="Perkenalan" hint="Dua atau tiga kalimat. Tampil di beranda dan hasil pencarian Google." errors={details.intro}>{(props) => <textarea {...props} {...text('intro')} rows={3} maxLength={400} className="field" />}</Field>
+          <BodyField label="Tentang" value={form.about_md} onChange={(value) => set('about_md', value)} errors={details.about_md} />
+        </div>
+        <div className="space-y-6 lg:pt-[60px]">
+          <PictureField label="Foto" noun="foto" value={form.photo} errors={details.photo_id} onOpen={photo.open} onClear={() => set('photo', null)} />
+          <Field label="Keahlian" hint="Pisahkan dengan koma." errors={errorsOf(details, 'skills')}>{(props) => <textarea {...props} {...text('skills')} rows={3} className="field" />}</Field>
+          <fieldset>
+            <legend className="mb-1.5 font-bold">Tautan dan kontak</legend>
+            <p className="mb-3 text-sm text-muted">Untuk email, tulis mailto:nama@contoh.com. Alamat ini terlihat semua orang.</p>
+            <ul className="space-y-4">
+              {form.links.map((link, i) => (
+                <li key={i} className="space-y-2 rounded-image bg-raised p-3">
+                  <input aria-label={`Nama tautan ${i + 1}`} placeholder="GitHub" maxLength={30} value={link.label} onChange={(e) => setLink(i, { label: e.target.value })} className="field" />
+                  <input aria-label={`Alamat tautan ${i + 1}`} placeholder="https://" value={link.url} onChange={(e) => setLink(i, { url: e.target.value })} className="field" />
+                  {errorsOf(details, `links.${i}`) && <p className="text-danger">{errorsOf(details, `links.${i}`)!.join(' ')}</p>}
+                  <button type="button" className="min-h-11 px-2 font-semibold text-danger" onClick={() => set('links', form.links.filter((_, j) => j !== i))}>Hapus tautan</button>
+                </li>
+              ))}
+            </ul>
+            {form.links.length < 6 && <button type="button" className="button button-quiet mt-3" onClick={() => set('links', [...form.links, { label: '', url: '' }])}>Tambah tautan</button>}
+          </fieldset>
+        </div>
+        <SaveBar record={record} publicUrl={record.saved ? '/' : undefined} />
+      </form>
+      {photo.dialog}
+    </>
+  );
+}

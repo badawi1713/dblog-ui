@@ -19,6 +19,13 @@ export const Route = createFileRoute('/admin')({
   component: AdminLayout,
 });
 
+const menu = [
+  { to: '/admin', label: 'Catatan', exact: true },
+  { to: '/admin/proyek', label: 'Proyek', exact: false },
+  { to: '/admin/pengalaman', label: 'Pengalaman', exact: false },
+  { to: '/admin/profil', label: 'Profil', exact: false },
+] as const;
+
 function AdminLayout() {
   const router = useRouter();
   const [failed, setFailed] = useState(false);
@@ -33,8 +40,14 @@ function AdminLayout() {
   return (
     <div className="min-h-dvh pb-16">
       <header className="shell flex min-h-16 flex-wrap items-center justify-between gap-x-4">
-        <Link to="/admin" className="flex min-h-11 items-center text-lg font-semibold hover:text-primary">Admin</Link>
-        <div className="flex items-center gap-1">
+        <nav aria-label="Admin" className="order-last -mx-2.5 w-full overflow-x-auto lg:order-none lg:mx-0 lg:w-auto">
+          <ul className="flex">
+            {menu.map(({ to, label, exact }) => (
+              <li key={to}><Link to={to} activeOptions={{ exact, includeSearch: false }} className="flex min-h-11 items-center px-2.5 font-bold sm:px-3 sm:text-lg hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">{label}</Link></li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex ml-auto items-center gap-1 lg:ml-0">
           <Link to="/" className="flex min-h-11 items-center px-3 text-muted hover:text-ink">Lihat website</Link>
           <button type="button" onClick={logout} className="min-h-11 px-3 text-muted hover:text-ink">Keluar</button>
           <ThemeToggle />

@@ -25,3 +25,4 @@ export function today(now = new Date()): string {
 
 export const formatShortDay = (date: string) => shortDay.format(new Date(`${date}T00:00:00Z`));
 export const padNumber = (n: number) => String(n).padStart(3, '0');
+export const formatPeriod = (started: string, ended: string | null) => `${formatMonth(started)} sampai ${ended ? formatMonth(ended) : 'sekarang'}`;

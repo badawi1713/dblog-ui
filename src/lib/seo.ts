@@ -1,4 +1,4 @@
-import type { EntryDetail } from './api';
+import type { EntryDetail, Profile } from './api';
 import { mediaUrl } from './api';
 import { plainText } from './markdown';
 import { site } from './site';
@@ -12,7 +12,7 @@ export interface Meta { title: string; description: string; path: string; image?
 
 export function pageHead(siteUrl: string, { title, description, path, image, type = 'website' }: Meta) {
   const url = new URL(path, siteUrl).href;
-  const fullTitle = path === '/' ? `${site.name}: log harian` : `${title} | ${site.name}`;
+  const fullTitle = path === '/' && title === site.name ? `${site.name}: log harian` : `${title} | ${site.name}`;
   return {
     meta: [
       { title: fullTitle },
@@ -29,6 +29,19 @@ export function pageHead(siteUrl: string, { title, description, path, image, typ
     links: [{ rel: 'canonical', href: url }],
   };
 }
+
+/** "<" diganti supaya isi yang memuat </script> tidak bisa menutup blok ini. */
+const jsonLdScript = (value: object) => ({ type: 'application/ld+json', children: JSON.stringify(value).replaceAll('<', '\\u003c') });
+
+export const personJsonLd = (siteUrl: string, profile: Profile) => jsonLdScript({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  url: siteUrl,
+  ...(profile.headline ? { jobTitle: profile.headline } : {}),
+  ...(profile.photo ? { image: new URL(mediaUrl(profile.photo.id), siteUrl).href } : {}),
+  sameAs: profile.links.map((link) => link.url).filter((url) => url.startsWith('http')),
+});
 
 export function entryHead(siteUrl: string, entry: EntryDetail) {
   const description = entry.excerpt || plainText(entry.body_md) || site.description;
@@ -48,8 +61,7 @@ export function entryHead(siteUrl: string, entry: EntryDetail) {
   };
   return {
     ...pageHead(siteUrl, { title: entry.title, description, path, type: 'article', ...(image ? { image } : {}) }),
-    // "<" diganti supaya judul berisi </script> tidak bisa menutup blok ini.
-    scripts: [{ type: 'application/ld+json', children: JSON.stringify(jsonLd).replaceAll('<', '\\u003c') }],
+    scripts: [jsonLdScript(jsonLd)],
   };
 }
 

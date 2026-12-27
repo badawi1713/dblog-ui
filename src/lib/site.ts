@@ -1,8 +1,7 @@
-/** Identitas website. Isi yang bertanda [..] menunggu tulisan dari owner. */
+/** Identitas website. Nama, foto, dan tulisan tentang pemilik diisi lewat admin, di halaman Profil. */
 export const site = {
   name: 'Jurnal Pribadi',
-  description: 'Log harian tentang gym, Pokemon, gambar, dan pekerjaan frontend.',
+  description: 'Proyek frontend dan jurnal harian tentang gym, Pokemon, dan gambar.',
   headline: 'Gym, Pokemon, gambar, dan kode.',
   lead: 'Log harian yang diberi nomor satu per satu.',
-  about: ['[Tulisan singkat tentang pemilik website. Akan diisi sebelum website terbit.]'],
 };

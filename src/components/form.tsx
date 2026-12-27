@@ -13,7 +13,7 @@ export function Field({ label, hint, errors, children }: FieldProps) {
   const described = [hint && `${id}-hint`, invalid && `${id}-error`].filter(Boolean).join(' ') || undefined;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block font-medium">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block font-bold">{label}</label>
       {children({ id, 'aria-invalid': invalid, 'aria-describedby': described })}
       {hint && <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">{hint}</p>}
       {invalid && <p id={`${id}-error`} className="mt-1.5 text-danger">{errors!.join(' ')}</p>}
@@ -32,8 +32,8 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
   }, [open]);
   return (
     <dialog ref={ref} aria-labelledby={titleId} onClose={onClose}
-      className="m-auto w-[min(480px,calc(100%-32px))] rounded-image border border-line bg-paper p-6 text-ink backdrop:bg-scrim">
-      <h2 id={titleId} className="text-xl font-semibold">{title}</h2>
+      className="m-auto w-[min(480px,calc(100%-32px))] rounded-panel border-2 border-line bg-paper p-6 text-ink backdrop:bg-scrim">
+      <h2 id={titleId} className="text-title">{title}</h2>
       {open && children}
     </dialog>
   );
