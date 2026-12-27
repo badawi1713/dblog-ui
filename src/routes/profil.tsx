@@ -93,23 +93,36 @@ function About() {
   );
 }
 
+/** Baris kode seperti di halaman data paspor. Hiasan saja, isinya nama pemilik. */
+const passportCode = (name: string) => {
+  const letters = name.normalize('NFD').toUpperCase().replace(/[^A-Z ]/g, '').trim().replace(/ +/g, '<');
+  return `P<DBLOG<${letters}`.padEnd(60, '<');
+};
+
 function Passport({ profile, projects, entries }: { profile: Profile | null; projects: number; entries: number }) {
-  const facts = [['Proyek', projects], ['Catatan', entries]].filter(([, count]) => Number(count) > 0);
+  const facts = [
+    ['Nama', profile?.name, 'text-xl'], ['Pekerjaan', profile?.headline, 'text-lg'],
+    ['Proyek', projects || null, 'text-2xl'], ['Catatan', entries || null, 'text-2xl'],
+  ].filter(([, value]) => value);
   return (
-    <div className="mx-auto w-full max-w-md overflow-hidden rounded-panel border-4 border-paper bg-raised">
-      <p className="stripes flex items-center gap-2 bg-primary px-6 py-3 font-display text-xl font-bold text-on-primary"><LeafIcon aria-hidden size={24} weight="fill" />Paspor</p>
-      <div className="p-6">
-        {profile?.photo ? (
-          <img src={mediaUrl(profile.photo.id)} srcSet={mediaSrcSet(profile.photo)} sizes="(min-width: 30rem) 400px, 90vw" alt={profile.photo.alt} width={profile.photo.width} height={profile.photo.height} fetchPriority="high" className="aspect-5/4 w-full rounded-image object-cover" />
-        ) : (
-          <span aria-hidden className="grid aspect-5/4 w-full place-items-center rounded-image bg-hill text-ink"><LeafIcon size={112} weight="fill" /></span>
-        )}
-        {facts.length > 0 && (
-          <dl className="mt-5 grid grid-cols-2 gap-3">
-            {facts.map(([label, count]) => <div key={label} className="flex items-baseline justify-between rounded-control bg-paper px-4 py-2"><dt className="text-muted">{label}</dt><dd className="font-display text-2xl font-bold">{count}</dd></div>)}
+    <div className="mx-auto w-full max-w-md min-w-0 rounded-panel bg-cover p-2.5 pt-0 text-on-band sm:p-3 sm:pt-0">
+      <p className="flex items-center justify-between px-4 py-3 font-display text-2xl font-bold"><span>Paspor</span><LeafIcon aria-hidden size={26} weight="fill" className="text-sign" /></p>
+      <div className="overflow-hidden rounded-[22px] bg-raised text-ink">
+        <div className="grid grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-4 p-4 sm:gap-5 sm:p-5">
+          <div className="relative self-start">
+            {profile?.photo ? (
+              <img src={mediaUrl(profile.photo.id)} srcSet={mediaSrcSet(profile.photo)} sizes="(min-width: 30rem) 320px, 75vw" alt={profile.photo.alt} width={profile.photo.width} height={profile.photo.height} fetchPriority="high" className="aspect-4/5 w-full rounded-control border-4 border-on-band object-cover" />
+            ) : (
+              <span aria-hidden className="grid aspect-4/5 w-full place-items-center rounded-control border-4 border-on-band bg-hill text-ink"><LeafIcon size={80} weight="fill" /></span>
+            )}
+            <span aria-hidden className="absolute -right-3 -bottom-3 grid size-14 -rotate-12 place-items-center rounded-pill border-4 border-raised bg-sign text-tile-ink"><LeafIcon size={26} weight="fill" /></span>
+          </div>
+          <dl className="space-y-3 self-center">
+            {facts.map(([label, value, size]) => <div key={label}><dt className="text-muted">{label}</dt><dd className={`font-display leading-tight font-bold wrap-break-word ${size}`}>{value}</dd></div>)}
           </dl>
-        )}
-        {profile && profile.skills.length > 0 && <div className="mt-4"><TagRow names={profile.skills.slice(0, 8)} label="Keahlian" /></div>}
+        </div>
+        {profile && profile.skills.length > 0 && <div className="px-4 pt-2 pb-5 sm:px-5"><TagRow names={profile.skills.slice(0, 8)} label="Keahlian" /></div>}
+        <p aria-hidden className="border-t-2 border-dashed border-line bg-paper px-4 py-3 font-code text-sm tracking-widest text-muted sm:px-5"><span className="block overflow-hidden whitespace-nowrap">{passportCode(profile?.name || site.owner)}</span></p>
       </div>
     </div>
   );

@@ -26,6 +26,7 @@
   --color-grass: light-dark(#5fb87b, #1c463d);
   --color-sun: light-dark(#ffd973, #4b4120);
   --color-band: light-dark(#1f6b45, #0e1c20);
+  --color-cover: light-dark(#1f6b45, #2a6a50);
   --color-on-band: #fdf6e0;
   --color-danger: light-dark(#a5321f, #ffa48f);
   --color-scrim: #14262b99;

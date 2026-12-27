@@ -75,7 +75,7 @@ export function ProfileSkeleton() {
       <div className="bg-sky">
         <div className="shell grid items-start gap-x-20 gap-y-12 pt-8 pb-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-6 lg:pb-32">
           <div className="space-y-6 rounded-[40px] bg-paper p-8 sm:p-12"><Bone className="h-16 w-1/2 rounded-control" /><Lines count={7} /></div>
-          <div className="panel mx-auto w-full max-w-md p-6"><Bone className="aspect-5/4 rounded-image" /><div className="mt-5 grid grid-cols-2 gap-3"><Bone className="h-12 rounded-control" /><Bone className="h-12 rounded-control" /></div></div>
+          <div className="panel mx-auto w-full max-w-md p-6"><div className="grid grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-5"><Bone className="aspect-4/5 rounded-control" /><Lines count={4} /></div><Bone className="mt-6 h-9 rounded-control" /></div>
         </div>
       </div>
       <div className="shell mt-(--section-gap-s)"><Bone className="mb-10 h-12 w-72 max-w-full rounded-control" /><Bone className="h-80 rounded-panel" /></div>
