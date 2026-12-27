@@ -38,7 +38,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Polaroid berayun sekali, dan gambar galeri membesar menjadi foto di catatannya | Menunjukkan bahwa keduanya gambar yang sama |
 | Halaman dan tema berganti dengan memudar 220 ms | Pergantian tidak menyentak. Filter, pencarian, dan admin tetap seketika karena sering dipakai |
 | Ubin miring, kartu terangkat, tombol mengecil saat ditekan | Tanda bahwa bagian itu bisa dipakai |
-| Layar pembuka: batang kayu tergambar, tunas tumbuh, layar terbuka dari tengah (sekitar 1,9 detik) | Mengenalkan logo. Sekali sampai browser ditutup, tidak ada di admin, dan bisa dilewati dengan klik atau tombol apa pun. |
+| Layar pembuka: batang kayu tergambar, tunas tumbuh, layar terbuka dari tengah (sekitar 3,6 detik) | Mengenalkan logo. Sekali sampai browser ditutup, tidak ada di admin, dan bisa dilewati dengan klik atau tombol apa pun. |
 | Kerangka halaman memudar pelan | Tanda halaman sedang dimuat. Baru muncul setelah 300 ms. |
 
 Semua gerakan mati kalau perangkat meminta gerak dikurangi.
