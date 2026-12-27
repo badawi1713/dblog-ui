@@ -10,6 +10,6 @@ export function CategoryIcon({ category, size }: { category: Look; size: number 
 }
 
 /** Ubin ikon seperti aplikasi di ponsel. Ikon dan warnanya dipilih pemilik di admin. */
-export function CategoryTile({ category, className = 'size-9 rounded-control', size = 20 }: { category: Look; className?: string; size?: number | string }) {
+export function CategoryTile({ category, className = 'size-9 rounded-control', size = 20 }: { category: Look; className?: string; size?: number }) {
   return <span className={`tile grid shrink-0 place-items-center text-tile-ink ${categoryColor(category)} ${className}`}><CategoryIcon category={category} size={size} /></span>;
 }

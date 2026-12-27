@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { type EntrySummary, mediaSrcSet, mediaUrl } from '~/lib/api';
-import { CategoryTile } from './category';
+import { categoryColor, CategoryIcon, CategoryTile } from './category';
 import { formatMoment, formatNumber, padNumber } from '~/lib/format';
 
 export function EntryMeta({ entry }: { entry: Pick<EntrySummary, 'category' | 'entry_date' | 'entry_time'> }) {
@@ -28,7 +28,7 @@ function EntryPrint({ entry: { cover, category } }: { entry: EntrySummary }) {
     <span aria-hidden className="polaroid-mini col-start-1 row-start-2 mt-4 w-16 self-start group-odd:rotate-2 group-even:-rotate-2 group-hover:rotate-0 sm:col-start-3 sm:row-start-1 sm:mt-0 sm:w-36">
       {cover
         ? <img src={mediaUrl(cover.id)} srcSet={mediaSrcSet(cover)} sizes="(min-width: 40rem) 128px, 56px" alt="" width={cover.width} height={cover.height} loading="lazy" className="aspect-square w-full object-cover" />
-        : <CategoryTile category={category} className="aspect-square w-full" size="45%" />}
+        : <span className={`grid aspect-square w-full place-items-center text-tile-ink ${categoryColor(category)}`}><CategoryIcon category={category} size="45%" /></span>}
     </span>
   );
 }

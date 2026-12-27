@@ -208,3 +208,13 @@ test('tombol semua catatan ada juga di bawah daftar dan membuka jurnal dari atas
   await expect(page).toHaveURL('/arsip');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test('isi polaroid kecil tidak miring sendiri saat disorot', async ({ page }) => {
+  await page.goto('/arsip', { waitUntil: 'networkidle' });
+  // Catatan tanpa foto, jadi polaroidnya berisi ikon kategori.
+  const row = page.getByRole('listitem').filter({ has: page.locator('.polaroid-mini svg') }).first();
+  await row.hover();
+  const tilts = () => row.locator('.polaroid-mini *').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node)).filter((s) => !['none', '0deg'].includes(s.rotate) || s.transform !== 'none').length);
+  await page.waitForTimeout(400);
+  expect(await tilts()).toBe(0);
+});
