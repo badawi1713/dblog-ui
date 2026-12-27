@@ -9,7 +9,8 @@ export interface Tag { name: string; slug: string }
 export interface Cover { id: string; width: number; height: number; alt: string }
 export interface EntrySummary {
   id: string;
-  number: number;
+  /** Urutan catatan publik dari tanggal terlama. Kosong selama catatannya belum publik. */
+  number: number | null;
   title: string;
   slug: string;
   excerpt: string;

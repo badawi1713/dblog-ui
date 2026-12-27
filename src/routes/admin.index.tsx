@@ -50,7 +50,7 @@ function AdminList() {
               <div className="min-w-0">
                 <Link to="/admin/catatan/$id" params={{ id: entry.id }} className="text-lg font-bold wrap-anywhere underline-offset-4 after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{entry.title}</Link>
                 <p className="flex flex-wrap gap-x-3 text-muted">
-                  <span className="font-medium text-primary">{formatNumber(entry.number)}</span>
+                  {entry.number !== null && <span className="font-medium text-primary">{formatNumber(entry.number)}</span>}
                   <span>{entry.category.name}</span>
                   <time dateTime={entry.entry_date}>{formatDay(entry.entry_date)}</time>
                 </p>

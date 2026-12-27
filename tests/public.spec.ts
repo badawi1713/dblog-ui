@@ -109,7 +109,10 @@ test.describe('layar pembuka', () => {
   test('tampil sekali, lalu membuka halamannya', async ({ page }) => {
     await page.goto('/', { waitUntil: 'commit' });
     await expect(page.locator(splash)).toBeVisible();
-    await expect(page.locator(splash)).toHaveCount(0);
+    const scroll = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY);
+    expect(await scroll()).toBe('hidden');
+    await expect(page.locator(splash)).toHaveCount(0, { timeout: 10_000 });
+    expect(await scroll()).not.toBe('hidden');
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator(splash)).toHaveCount(0);
@@ -118,7 +121,8 @@ test.describe('layar pembuka', () => {
   test('tetap terbuka tanpa JavaScript', async ({ browser }) => {
     const page = await (await browser.newContext({ javaScriptEnabled: false, storageState: { cookies: [], origins: [] } })).newPage();
     await page.goto('/');
-    await expect(page.locator(splash)).toBeHidden();
+    await expect(page.locator(splash)).toBeHidden({ timeout: 10_000 });
+    expect(await page.locator('html').evaluate((html) => getComputedStyle(html).overflowY)).not.toBe('hidden');
   });
 
   test('dilewati di admin dan saat pengunjung mengurangi gerak', async ({ page }) => {

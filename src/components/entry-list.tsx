@@ -14,11 +14,11 @@ export function EntryMeta({ entry }: { entry: Pick<EntrySummary, 'category' | 'e
   );
 }
 
-/** Nomor catatan sebagai angka besar. Ini ciri khas website, jadi bentuknya selalu sama. */
-export function EntryNumber({ number, className = '' }: { number: number; className?: string }) {
+/** Nomor catatan sebagai angka besar, urut dari tanggal terlama. Ini ciri khas website, jadi bentuknya selalu sama. */
+export function EntryNumber({ number, className = '' }: { number: number | null; className?: string }) {
   return (
     <span className={`figure-number text-primary ${className}`}>
-      <span aria-hidden>{padNumber(number)}</span>
+      <span aria-hidden>{number !== null && padNumber(number)}</span>
       <span className="sr-only">{formatNumber(number)}</span>
     </span>
   );

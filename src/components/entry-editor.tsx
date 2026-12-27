@@ -54,7 +54,7 @@ export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDe
     <>
       <form onSubmit={record.submit} noValidate className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
-          <h1 className="text-4xl">{saved ? `Edit ${formatNumber(saved.number)}` : 'Catatan baru'}</h1>
+          <h1 className="text-4xl">{saved ? (saved.number === null ? 'Edit catatan' : `Edit ${formatNumber(saved.number)}`) : 'Catatan baru'}</h1>
           <Field label="Judul" errors={details.title}>
             {(props) => <input {...props} value={form.title} maxLength={200} onChange={(e) => set('title', e.target.value)} className="field text-xl font-bold" />}
           </Field>

@@ -10,7 +10,7 @@ export const formatDay = (date: string) => day.format(new Date(`${date}T00:00:00
 /** Jam ditulis dengan titik, sesuai kebiasaan Indonesia: 15.28. */
 export const formatMoment = (date: string, time: string | null) => (time ? `${formatDay(date)}, ${time.replace(':', '.')}` : formatDay(date));
 export const formatMonth = (value: string) => month.format(new Date(`${value.slice(0, 7)}-01T00:00:00Z`));
-export const formatNumber = (n: number) => `No. ${String(n).padStart(3, '0')}`;
+export const formatNumber = (n: number | null) => (n === null ? 'Tanpa nomor' : `No. ${padNumber(n)}`);
 
 export const statusLabel: Record<Status, string> = { draft: 'Draft', privat: 'Privat', publik: 'Publik' };
 export const statuses = Object.keys(statusLabel) as Status[];
