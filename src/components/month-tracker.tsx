@@ -1,14 +1,17 @@
 import { Link } from '@tanstack/react-router';
-import type { EntrySummary } from '~/lib/api';
+import { ChartBarIcon } from '@phosphor-icons/react';
+import type { DailyHours, EntrySummary } from '~/lib/api';
 import { CategoryIcon, categoryColor } from './category';
 import { DayPopover } from './day-popover';
 import { formatMonth, formatNumber, formatShortDay } from '~/lib/format';
+import { hasHours, hoursSummary } from '~/lib/hours';
 import { countDays, monthWeeks, type TrackedDay } from '~/lib/tracker';
 
 const weekdays = [['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']] as const;
 
-/** Kalender satu bulan. Hari yang punya catatan memakai warna dan ikon kategorinya, dan membuka catatan itu. Kalau isinya lebih dari satu, daftarnya muncul dulu. */
-export function MonthTracker({ month, entries, today }: { month: string; entries: EntrySummary[]; today: string }) {
+/** Kalender satu bulan. Hari yang punya catatan memakai warna dan ikon kategorinya, dan membuka catatan itu. Kalau isinya lebih dari satu atau ada grafik jamnya, semuanya muncul dulu di daftar kecil. */
+export function MonthTracker({ month, entries, hours, today }: { month: string; entries: EntrySummary[]; hours: DailyHours[]; today: string }) {
+  const byDate = new Map(hours.filter(hasHours).map((day) => [day.date, day]));
   return (
     <table className="w-full table-fixed border-separate border-spacing-1 sm:border-spacing-1.5">
       <caption className="mb-4 text-left">
@@ -23,7 +26,7 @@ export function MonthTracker({ month, entries, today }: { month: string; entries
       <tbody>
         {monthWeeks(month, entries).map((week, index) => (
           <tr key={index}>
-            {week.map((cell, column) => <td key={column} aria-current={cell?.date === today ? 'date' : undefined} className="h-12 p-0 sm:h-16">{cell && <Day cell={cell} isToday={cell.date === today} />}</td>)}
+            {week.map((cell, column) => <td key={column} aria-current={cell?.date === today ? 'date' : undefined} className="h-12 p-0 sm:h-16">{cell && <Day cell={cell} hours={byDate.get(cell.date)} isToday={cell.date === today} />}</td>)}
           </tr>
         ))}
       </tbody>
@@ -31,16 +34,20 @@ export function MonthTracker({ month, entries, today }: { month: string; entries
   );
 }
 
-function Day({ cell, isToday }: { cell: TrackedDay; isToday: boolean }) {
+function Day({ cell, hours, isToday }: { cell: TrackedDay; hours: DailyHours | undefined; isToday: boolean }) {
   const [latest] = cell.entries;
   const day = `${isToday ? 'outline-3 outline-primary' : ''} relative isolate flex h-full flex-col justify-between overflow-hidden rounded-control px-1.5 py-1 sm:px-2 sm:py-1.5`;
   const figure = <span className={`w-fit font-display text-lg leading-none font-bold sm:text-xl ${isToday ? '-ml-1 rounded-pill bg-primary px-1 pt-1 sm:-ml-0.5 sm:px-1.5 pb-0.5 text-on-primary' : ''}`}>{cell.day}{isToday && <span className="sr-only">, hari ini</span>}</span>;
-  if (!latest) return <span className={`${day} bg-paper text-muted`}>{figure}</span>;
+  const date = `${formatShortDay(cell.date)}${isToday ? ' (hari ini)' : ''}`;
+  const lift = `${isToday ? '' : 'outline-ink hover:outline-2'} transition-[translate] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-px`;
+  if (!latest) {
+    if (!hours) return <span className={`${day} bg-paper text-muted`}>{figure}</span>;
+    return <DayPopover cell={cell} hours={hours} label={`${date}, ${hoursSummary(hours)}`} className={`${day} bg-paper text-muted ${lift}`}>{figure}<ChartBarIcon aria-hidden size={18} className="self-end" /></DayPopover>;
+  }
   const kinds = [...new Map(cell.entries.map(({ category }) => [category.slug, category])).values()].toSorted((a, b) => a.slug.localeCompare(b.slug));
   const [first, second] = kinds;
-  const date = `${formatShortDay(cell.date)}${isToday ? ' (hari ini)' : ''}`;
   const names = kinds.map(({ name }) => name).join(', ');
-  const look = `${day} ${categoryColor(first!)} text-tile-ink ${isToday ? '' : 'outline-ink hover:outline-2'} transition-[translate] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-px`;
+  const look = `${day} ${categoryColor(first!)} text-tile-ink ${lift}`;
   const content = (
     <>
       {/* Dua kategori berbagi ubin secara diagonal. Kategori ketiga dan seterusnya ditulis sebagai angka. */}
@@ -52,6 +59,6 @@ function Day({ cell, isToday }: { cell: TrackedDay; isToday: boolean }) {
       </span>
     </>
   );
-  if (cell.entries.length > 1) return <DayPopover cell={cell} label={`${date}, ${cell.entries.length} catatan, ${names}`} className={look}>{content}</DayPopover>;
+  if (hours || cell.entries.length > 1) return <DayPopover cell={cell} hours={hours} label={`${date}, ${cell.entries.length} catatan, ${names}`} className={look}>{content}</DayPopover>;
   return <Link to="/catatan/$slug" params={{ slug: latest.slug }} aria-label={`${date}, ${formatNumber(latest.number)}, ${names}`} className={look}>{content}</Link>;
 }

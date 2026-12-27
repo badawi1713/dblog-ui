@@ -1,25 +1,32 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { EntryMeta, EntryNumber } from '~/components/entry-list';
-import { ApiError, apiFetch, type EntryDetail, mediaSrcSet, mediaUrl } from '~/lib/api';
+import { HoursChart } from '~/components/hours-chart';
+import { ApiError, apiFetch, type DailyHours, type EntryDetail, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { formatDay } from '~/lib/format';
+import { hasHours } from '~/lib/hours';
 import { renderMarkdown } from '~/lib/markdown';
 import { entryHead, siteUrlOf } from '~/lib/seo';
 
 export const Route = createFileRoute('/catatan/$slug')({
   loader: async ({ params }) => {
     try {
-      return (await apiFetch<{ data: EntryDetail }>(`/entries/${encodeURIComponent(params.slug)}`)).data;
+      const { data: entry } = await apiFetch<{ data: EntryDetail }>(`/entries/${encodeURIComponent(params.slug)}`);
+      // Grafik jam hanya untuk catatan ngoding. Kalau gagal dimuat, catatannya tetap tampil.
+      const hours = entry.slug === `ngoding-${entry.entry_date}`
+        ? await apiFetch<{ data: DailyHours[] }>(`/daily-hours?month=${entry.entry_date.slice(0, 7)}`).then(({ data }) => data.find(({ date }) => date === entry.entry_date), () => undefined)
+        : undefined;
+      return { entry, hours };
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) throw notFound();
       throw error;
     }
   },
-  head: ({ loaderData, matches }) => (loaderData ? entryHead(siteUrlOf(matches), loaderData) : {}),
+  head: ({ loaderData, matches }) => (loaderData ? entryHead(siteUrlOf(matches), loaderData.entry) : {}),
   component: Entry,
 });
 
 function Entry() {
-  const entry = Route.useLoaderData();
+  const { entry, hours } = Route.useLoaderData();
   return (
     <article className="shell pt-6 pb-24 sm:pt-12">
       <header className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-end">
@@ -43,6 +50,7 @@ function Entry() {
       <div className="mt-12 grid gap-x-16 sm:mt-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <div className="min-w-0 lg:col-start-2">
           {/* renderMarkdown mematikan HTML mentah, lihat lib/markdown.ts dan tesnya. */}
+          {hasHours(hours) && <section aria-label="Jam per jam" className="panel mb-10 p-5 sm:p-8"><HoursChart day={hours} /></section>}
           <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(entry.body_md) }} />
           {entry.tags.length > 0 && (
             <ul aria-label="Tag" className="mt-16 flex flex-wrap gap-x-6 border-t-2 border-line pt-4">

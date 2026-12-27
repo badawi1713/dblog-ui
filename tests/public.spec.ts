@@ -21,8 +21,8 @@ test('membuka catatan dari beranda, tag, dan arsip', async ({ page }) => {
   await page.getByText('Filter bulan atau tag').click();
   await page.getByRole('link', { name: 'Desember 2026' }).click();
   await expect(page).toHaveURL('/arsip?bulan=2026-12');
-  await page.getByRole('navigation', { name: 'Utama' }).getByRole('link', { name: 'Tentang' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Tentang' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Utama' }).getByRole('link', { name: 'Profil' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Profil' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -87,12 +87,18 @@ test('kalender di beranda membuka catatan hari itu', async ({ page }) => {
   await expect(page.locator('article header')).toContainText(number!);
 });
 
-test('beranda berisi log, dan Tentang berisi portofolio', async ({ page }) => {
+test('menu berisi Beranda, Log, dan Profil, dan alamat lama Tentang dialihkan', async ({ page }) => {
+  await page.goto('/tentang');
+  await expect(page).toHaveURL('/profil');
+  await expect(page.getByRole('navigation', { name: 'Utama' }).getByRole('link')).toHaveText(['Beranda', 'Log', 'Profil']);
+});
+
+test('beranda berisi log, dan Profil berisi portofolio', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/^db-log, log harian \S+$/);
   for (const name of ['Catatan terbaru', 'Galeri gambar']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   await page.getByRole('link', { name: 'Proyek dan pengalaman' }).click();
-  await expect(page).toHaveURL('/tentang');
+  await expect(page).toHaveURL('/profil');
   for (const name of ['Proyek pilihan', 'Pengalaman kerja']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   const project = page.getByRole('region', { name: 'Proyek pilihan' }).getByRole('link').first();
   const title = await project.textContent();
@@ -106,7 +112,7 @@ test('header keamanan menolak skrip sisipan dan iframe', async ({ page, request 
   test.skip(!process.env.PRODUCTION_BUILD, 'butuh hasil build');
   const violations: string[] = [];
   page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) violations.push(m.text()); });
-  for (const path of ['/', '/proyek', '/arsip', '/catatan/contoh-latihan-garis-lengkung', '/tentang', '/admin/masuk']) {
+  for (const path of ['/', '/proyek', '/arsip', '/catatan/contoh-latihan-garis-lengkung', '/profil', '/admin/masuk']) {
     const policy = (await request.get(path)).headers()['content-security-policy']!;
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).toMatch(/script-src [^;]*'nonce-/);
@@ -171,7 +177,7 @@ test('galeri tersusun rapat tanpa gambar yang bertumpuk', async ({ page }) => {
 test('bukit tidak menutupi isi di layar yang sangat lebar', async ({ page }) => {
   for (const width of [390, 1512, 2560, 3840]) {
     await page.setViewportSize({ width, height: 1400 });
-    for (const path of ['/', '/tentang']) {
+    for (const path of ['/', '/profil']) {
       await page.goto(path);
       const covered = await page.locator('main > section:first-child').evaluate((section) => {
         const hill = section.querySelector(':scope > svg:last-child')!;
@@ -271,17 +277,29 @@ test('nomor halaman ada di atas dan bawah daftar, sampai halaman terakhir', asyn
   await expect(upper).toBeInViewport();
 });
 
-test('beranda menandai hari ini dan menampilkan jam ngoding per hari dan per jam', async ({ page }) => {
+test('grafik jam muncul di tanggalnya dan di catatan ngoding hari itu', async ({ page, request, isMobile }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('td[aria-current=date]')).toContainText('hari ini');
-  const days = page.getByRole('group', { name: 'Pilih hari' }).getByRole('button');
-  await expect(days).toHaveCount(7);
-  await days.nth(3).click();
-  await expect(days.nth(3)).toHaveAttribute('aria-pressed', 'true');
-  const date = (await days.nth(3).getAttribute('aria-label'))!.split(':')[0]!;
-  await expect(page.getByRole('region', { name: date })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /7 hari terakhir/ })).toHaveCount(0);
+  const { data: entries } = await (await request.get('/api/v1/entries?category=kode&per_page=100')).json();
+  const entry = entries.find(({ slug }: { slug: string }) => slug.startsWith('ngoding-'));
+  const { data: days } = await (await request.get(`/api/v1/daily-hours?month=${entry.entry_date.slice(0, 7)}`)).json();
+  expect(days.some(({ date }: { date: string }) => date === entry.entry_date)).toBe(true);
+  const cell = page.locator('td').filter({ has: page.locator(`a[href="/catatan/${entry.slug}"]`) }).getByRole('button');
+  await cell.scrollIntoViewIfNeeded();
+  if (isMobile) await cell.tap(); else await cell.click();
+  const list = page.locator('[popover]:popover-open');
+  await expect(list).toContainText(/(Sekitar|Ngoding) .*(jam|menit)/);
+  await expect(list.locator('[data-bar=coding]')).toHaveCount(24);
+  const box = (await list.boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(view.width);
+  expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+  await list.locator(`a[href="/catatan/${entry.slug}"]`).click();
   await page.getByText('Lihat angkanya').click();
-  await expect(page.getByRole('columnheader', { name: 'Layar laptop' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Ngoding' })).toBeVisible();
 });
 
 test('cuaca tampil kalau sumbernya menjawab', async ({ page, request }) => {

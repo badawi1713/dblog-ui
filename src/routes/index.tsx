@@ -2,7 +2,6 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { CategoryTile } from '~/components/category';
 import { Gallery } from '~/components/gallery';
 import { EntryList } from '~/components/entry-list';
-import { HoursChart } from '~/components/hours-chart';
 import { MonthTracker } from '~/components/month-tracker';
 import { Clouds, Scenery } from '~/components/scenery';
 import { WeatherStrip } from '~/components/weather-strip';
@@ -14,20 +13,22 @@ import { categoryTotals } from '~/lib/tracker';
 
 export const Route = createFileRoute('/')({
   loader: async () => {
-    const [profile, categories, gallery, recent, weather, hours] = await Promise.all([
+    const [profile, categories, gallery, recent, weather] = await Promise.all([
       apiFetch<{ data: Profile | null }>('/profile'),
       apiFetch<{ data: Category[] }>('/categories'),
       apiFetch<Page<EntrySummary>>('/entries?gallery=true&per_page=12'),
       apiFetch<Page<EntrySummary>>('/entries?per_page=6'),
       // Pelengkap saja. Kalau gagal, beranda tetap tampil tanpa bagian ini.
       apiFetch<{ data: Weather | null }>('/weather').catch(() => ({ data: null })),
-      apiFetch<{ data: DailyHours[] }>('/daily-hours').catch(() => ({ data: [] })),
     ]);
     const now = todayInJakarta();
     // Kalender mengikuti bulan catatan terbaru, supaya tidak kosong di awal bulan.
     const month = (recent.data[0]?.entry_date ?? now).slice(0, 7);
-    const tracked = recent.data.length > 0 ? (await apiFetch<Page<EntrySummary>>(`/entries?per_page=100&month=${month}`)).data : [];
-    return { profile: profile.data, categories: categories.data, gallery: gallery.data, recent, month, tracked, weather: weather.data, hours: hours.data, now };
+    const [tracked, hours] = await Promise.all([
+      recent.data.length > 0 ? apiFetch<Page<EntrySummary>>(`/entries?per_page=100&month=${month}`).then(({ data }) => data) : [],
+      apiFetch<{ data: DailyHours[] }>(`/daily-hours?month=${month}`).then(({ data }) => data, () => []),
+    ]);
+    return { profile: profile.data, categories: categories.data, gallery: gallery.data, recent, month, tracked, weather: weather.data, hours, now };
   },
   head: ({ matches, loaderData }) => {
     const profile = loaderData?.profile;
@@ -55,7 +56,7 @@ function Home() {
           <Greeting profile={profile} />
           <div className="panel min-w-0 p-5 sm:p-7">
             {weather && <WeatherStrip weather={weather} />}
-            <MonthTracker month={month} entries={tracked} today={now} />
+            <MonthTracker month={month} entries={tracked} hours={hours} today={now} />
                 <ul aria-label={`Catatan ${formatMonth(month)} per kategori`} className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-2 gap-y-5 border-t-2 border-line pt-5">
                   {categoryTotals(categories, tracked).map(({ category, count }) => (
                     <li key={category.slug}>
@@ -71,13 +72,6 @@ function Home() {
         <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
       </section>
 
-      {hours.some((day) => day.coding || day.screen) && (
-        <section aria-labelledby="judul-jam" className="shell mt-(--section-gap-s)">
-          <h2 id="judul-jam" className="mb-10 text-section">Jam ngoding 7 hari terakhir</h2>
-          <HoursChart days={hours} today={now} />
-        </section>
-      )}
-
       <section aria-labelledby="judul-jurnal" className="shell mt-(--section-gap-s)">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <h2 id="judul-jurnal" className="text-section">Catatan terbaru</h2>
@@ -90,7 +84,7 @@ function Home() {
             {allEntries && <div className="mt-10 flex justify-center">{allEntries}</div>}
           </>
         ) : (
-          <p className="panel p-8 text-lead sm:p-12">Belum ada catatan. Sambil nunggu, <Link to="/tentang" className="link">lihat proyek dan pengalamanku</Link>.</p>
+          <p className="panel p-8 text-lead sm:p-12">Belum ada catatan. Sambil nunggu, <Link to="/profil" className="link">lihat proyek dan pengalamanku</Link>.</p>
         )}
       </section>
 
@@ -118,7 +112,7 @@ function Greeting({ profile }: { profile: Profile | null }) {
         <p className="mt-2 max-w-[48ch] text-lead">{profile?.intro || (profile ? site.description : site.lead)}</p>
         <p className="mt-7 flex flex-wrap gap-3">
           <Link to="/arsip" className="button button-primary">Baca log</Link>
-          <Link to="/tentang" className="button button-quiet">Proyek dan pengalaman</Link>
+          <Link to="/profil" className="button button-quiet">Proyek dan pengalaman</Link>
         </p>
       </div>
     </div>

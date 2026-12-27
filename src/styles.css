@@ -126,7 +126,7 @@
   @media (min-width: 40rem) { padding: 8px 8px 24px; }
 }
 @utility day-popover {
-  position: fixed; inset: auto; margin: 0; border: 2px solid var(--color-line); border-radius: var(--radius-image); background: var(--color-raised); color: var(--color-ink); padding: 12px 8px 8px;
+  position: fixed; inset: auto; margin: 0; border: 2px solid var(--color-line); border-radius: var(--radius-image); background: var(--color-raised); color: var(--color-ink); padding: 12px 8px 8px; overflow-y: auto; overscroll-behavior: contain;
   transition: opacity 150ms var(--ease-out), translate 150ms var(--ease-out);
   &:popover-open { @starting-style { opacity: 0; translate: 0 4px; } }
 }
