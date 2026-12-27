@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { AdminSkeleton } from '~/components/skeletons';
 import { BodyField } from '~/components/body-field';
 import { Field } from '~/components/form';
 import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from '~/components/record-form';
@@ -8,6 +9,7 @@ export const Route = createFileRoute('/admin/profil')({
   loader: async () => (await apiFetch<{ data: Profile | null }>('/admin/profile')).data,
   staleTime: Infinity,
   gcTime: 0,
+  pendingComponent: AdminSkeleton,
   component: function ProfilePage() {
     return <ProfileForm profile={Route.useLoaderData()} />;
   },

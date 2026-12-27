@@ -2,8 +2,9 @@ import '@fontsource-variable/baloo-2/wght.css';
 import '@fontsource-variable/nunito/wght.css';
 import '@fontsource-variable/nunito/wght-italic.css';
 import { createRootRoute, HeadContent, Outlet, Scripts, useLocation } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import { SiteShell } from '~/components/site-shell';
+import { Splash } from '~/components/splash';
 import { apiFetch, type Profile } from '~/lib/api';
 import { getConfig } from '~/lib/config';
 import { site } from '~/lib/site';
@@ -39,10 +40,14 @@ export const Route = createRootRoute({
 
 function Root() {
   const isAdmin = useLocation({ select: (l) => l.pathname.startsWith('/admin') });
-  const { umami, links } = Route.useLoaderData();
+  const { umami, links, splash } = Route.useLoaderData();
+  // Hanya saat website pertama dibuka. Pindah dari admin ke website tidak memutarnya lagi.
+  const [opening, setOpening] = useState(splash && !isAdmin);
+  const opened = useCallback(() => setOpening(false), []);
   if (isAdmin) return <Outlet />;
   return (
     <SiteShell profileLinks={links}>
+      {opening && <Splash onDone={opened} />}
       <Outlet />
       {umami && <script defer src="/pelacak.js" data-website-id={umami.id} data-host-url={umami.host} data-do-not-track="true" />}
     </SiteShell>

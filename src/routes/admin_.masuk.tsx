@@ -2,15 +2,19 @@ import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { type FormEvent, useState } from 'react';
 import { Field } from '~/components/form';
 import { ApiError, apiFetch } from '~/lib/api';
+import { adminPath } from '~/lib/error-state';
 import { site } from '~/lib/site';
 
 export const Route = createFileRoute('/admin_/masuk')({
+  // Kuncinya selalu diisi, karena router menggabungkan hasil ini dengan nilai mentah dari alamat.
+  validateSearch: (raw: Record<string, unknown>): { ke?: string } => ({ ke: adminPath(raw.ke) }),
   head: () => ({ meta: [{ title: `Masuk | ${site.name}` }, { name: 'robots', content: 'noindex, nofollow' }] }),
   component: Login,
 });
 
 function Login() {
   const router = useRouter();
+  const { ke = '/admin' } = Route.useSearch();
   const [error, setError] = useState<ApiError | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -21,7 +25,7 @@ function Login() {
     const form = Object.fromEntries(new FormData(event.currentTarget));
     try {
       await apiFetch('/auth/login', { method: 'POST', body: JSON.stringify({ ...form, code: String(form.code).replace(/\s/g, '') }) });
-      await router.navigate({ to: '/admin' });
+      router.history.push(ke);
     } catch (e) {
       setError(e as ApiError);
       setPending(false);

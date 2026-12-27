@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { AdminSkeleton } from '~/components/skeletons';
 import { apiFetch, type ProjectSummary } from '~/lib/api';
 import { statusLabel } from '~/lib/format';
 
 export const Route = createFileRoute('/admin/proyek/')({
   loader: async () => (await apiFetch<{ data: ProjectSummary[] }>('/admin/projects')).data,
+  pendingComponent: AdminSkeleton,
   component: function AdminProjects() {
     const projects = Route.useLoaderData();
     return (

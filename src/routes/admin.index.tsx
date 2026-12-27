@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { AdminSkeleton } from '~/components/skeletons';
 import { apiFetch, type EntrySummary, type Page, query, type Status } from '~/lib/api';
 import { formatDay, formatNumber, statuses, statusLabel } from '~/lib/format';
 
@@ -15,6 +16,7 @@ export const Route = createFileRoute('/admin/')({
   },
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) => apiFetch<Page<EntrySummary>>(`/admin/entries${query({ status: deps.status, search: deps.cari, page: deps.halaman })}`),
+  pendingComponent: AdminSkeleton,
   component: AdminList,
 });
 

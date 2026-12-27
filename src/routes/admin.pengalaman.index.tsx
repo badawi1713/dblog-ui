@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { AdminSkeleton } from '~/components/skeletons';
 import { apiFetch, type Experience } from '~/lib/api';
 import { formatPeriod } from '~/lib/format';
 
 export const Route = createFileRoute('/admin/pengalaman/')({
   loader: async () => (await apiFetch<{ data: Experience[] }>('/experiences')).data,
+  pendingComponent: AdminSkeleton,
   component: function AdminExperiences() {
     const experiences = Route.useLoaderData();
     return (

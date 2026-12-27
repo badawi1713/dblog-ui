@@ -1,28 +1,60 @@
-import { Link, useRouter } from '@tanstack/react-router';
-import { ApiError } from '~/lib/api';
+import { Link, useLocation, useRouter, useRouterState } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
+import { adminPath, errorState } from '~/lib/error-state';
+import { Clouds, Scenery } from './scenery';
+
+/** Penampang batang kayu dari logo, dilihat dari atas. Menggantikan angka nol di kode error. */
+function TreeRings({ className = '' }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" className={className}>
+      <circle cx="50" cy="50" r="48" className="fill-log-bark" />
+      <circle cx="50" cy="50" r="40" className="fill-log-face" />
+      <g fill="none" strokeWidth="4" strokeLinecap="round" className="stroke-log-ring">
+        <path d="M50 21a29 29 0 1 1-17 5.5" /><path d="M66 50a16 16 0 1 1-6-12.5" />
+      </g>
+      <circle cx="50" cy="50" r="4" className="fill-log-ring" />
+    </svg>
+  );
+}
+
+function StatePage({ code, title, text, children, alert = false }: { code: string; title: string; text: string; children: ReactNode; alert?: boolean }) {
+  return (
+    <section role={alert ? 'alert' : undefined} className="relative overflow-hidden bg-sky">
+      <Clouds />
+      <div className="shell relative z-1 pt-10 pb-8 sm:pt-14">
+        <p aria-hidden className="figure-number flex items-center gap-[0.04em] text-state text-primary">
+          {code ? [...code].map((digit, i) => (digit === '0' ? <TreeRings key={i} className="size-[0.72em]" /> : <span key={i}>{digit}</span>)) : <TreeRings className="size-[0.72em]" />}
+        </p>
+        <h1 className="mt-6 text-section">{title}</h1>
+        <p className="mt-3 max-w-[48ch] text-lead">{text}</p>
+        <div className="mt-7 flex flex-wrap gap-3">{children}</div>
+      </div>
+      <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
+    </section>
+  );
+}
 
 export function NotFoundPage() {
+  const inAdmin = useLocation({ select: ({ pathname }) => pathname.startsWith('/admin') });
   return (
-    <div className="shell pt-12 pb-24">
-      <p aria-hidden className="figure-number text-figure text-primary">404</p>
-      <h1 className="mt-8 text-section">Halamannya nggak ketemu</h1>
-      <p className="mt-4 text-lead text-muted">Mungkin alamatnya salah ketik, atau isinya sudah nggak ditampilkan.</p>
-      <p className="mt-8"><Link to="/arsip" className="button button-primary">Buka log</Link></p>
-    </div>
+    <StatePage code="404" title="Halamannya nggak ketemu" text="Mungkin alamatnya salah ketik, atau isinya sudah nggak ditampilkan.">
+      <Link to={inAdmin ? '/admin' : '/arsip'} className="button button-primary">{inAdmin ? 'Buka daftar catatan' : 'Buka log'}</Link>
+      <Link to="/" className="button button-quiet">Ke beranda</Link>
+    </StatePage>
   );
 }
 
 export function ErrorPage({ error }: { error: unknown }) {
   const router = useRouter();
+  const loading = useRouterState({ select: (state) => state.isLoading });
+  const here = useLocation({ select: ({ pathname }) => adminPath(pathname) });
+  const { action, ...state } = errorState(error);
   return (
-    <div className="shell pt-16 pb-24" role="alert">
-      <h1 className="text-section">Halamannya gagal dibuka</h1>
-      <p className="mt-4 text-lg text-muted">{error instanceof ApiError ? error.message : 'Ada yang error. Coba muat ulang halamannya.'}</p>
-      <p className="mt-6"><button type="button" className="button button-primary" onClick={() => router.invalidate()}>Coba lagi</button></p>
-    </div>
+    <StatePage {...state} alert>
+      {action === 'login' && <Link to="/admin/masuk" search={here ? { ke: here } : {}} className="button button-primary">Login</Link>}
+      {action === 'ulang' && <button type="button" disabled={loading} className="button button-primary" onClick={() => router.invalidate()}>{loading ? 'Sebentar...' : 'Coba lagi'}</button>}
+      {action === 'muat-ulang' && <button type="button" className="button button-primary" onClick={() => window.location.reload()}>Muat ulang</button>}
+      <Link to="/" className="button button-quiet">Ke beranda</Link>
+    </StatePage>
   );
-}
-
-export function PendingPage() {
-  return <p role="status" className="shell pt-12 text-lg text-muted">Sebentar, lagi dibuka...</p>;
 }

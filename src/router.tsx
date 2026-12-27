@@ -1,6 +1,7 @@
 import { createRouter } from '@tanstack/react-router';
 import { createIsomorphicFn, getGlobalStartContext } from '@tanstack/react-start';
-import { ErrorPage, NotFoundPage, PendingPage } from './components/page-states';
+import { ErrorPage, NotFoundPage } from './components/page-states';
+import { DetailSkeleton } from './components/skeletons';
 import { routeTree } from './routeTree.gen';
 
 const getNonce = createIsomorphicFn()
@@ -22,7 +23,10 @@ export function getRouter() {
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: ErrorPage,
     defaultNotFoundComponent: NotFoundPage,
-    defaultPendingComponent: PendingPage,
+    defaultPendingComponent: DetailSkeleton,
+    // Halaman yang cepat terbuka tidak sempat menampilkan kerangka, dan yang lambat tidak berkedip.
+    defaultPendingMs: 300,
+    defaultPendingMinMs: 400,
   });
 }
 

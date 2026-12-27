@@ -1,4 +1,5 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { AdminSkeleton } from '~/components/skeletons';
 import { Field } from '~/components/form';
 import { SaveBar, useRecordForm } from '~/components/record-form';
 import { recordLoader, savedSearch } from '~/lib/admin-record';
@@ -9,6 +10,7 @@ export const Route = createFileRoute('/admin/pengalaman/$id')({
   loader: ({ params }) => recordLoader<Experience>('/admin/experiences', params.id),
   staleTime: Infinity,
   gcTime: 0,
+  pendingComponent: AdminSkeleton,
   component: function ExperiencePage() {
     const item = Route.useLoaderData();
     return <ExperienceForm key={item?.id ?? 'baru'} item={item} justCreated={Route.useSearch().tersimpan === true} />;

@@ -1,5 +1,6 @@
 import { CaretDownIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { LogSkeleton } from '~/components/skeletons';
 import { CategoryTile } from '~/components/category';
 import { EntryList } from '~/components/entry-list';
 import { apiFetch, type Category, type EntrySummary, type Page, query, type Tag } from '~/lib/api';
@@ -38,6 +39,7 @@ export const Route = createFileRoute('/arsip')({
     // Hasil filter tidak perlu masuk Google, karena isinya sama dengan arsip utama.
     return Object.keys(match.search).length ? { ...head, meta: [...head.meta, { name: 'robots', content: 'noindex, follow' }] } : head;
   },
+  pendingComponent: LogSkeleton,
   component: Archive,
 });
 

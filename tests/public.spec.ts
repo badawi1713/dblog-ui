@@ -69,6 +69,69 @@ test('menjawab 404 untuk catatan dan halaman yang tidak ada', async ({ page }) =
   expect((await page.goto('/ngawur'))!.status()).toBe(404);
 });
 
+test('halaman yang gagal dimuat menampilkan 500, dan bisa dicoba lagi', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.route('**/api/v1/projects', (route) => route.fulfill({ status: 500, json: { error: { message: 'rahasia dapur' } } }));
+  await page.getByRole('navigation', { name: 'Utama' }).getByRole('link', { name: 'Profil' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ada yang rusak di server' })).toBeVisible();
+  await expect(page.getByText('rahasia dapur')).toHaveCount(0);
+  await page.unroute('**/api/v1/projects');
+  await page.getByRole('button', { name: 'Coba lagi' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Profil' })).toBeVisible();
+});
+
+test('halaman yang lambat menampilkan kerangka dulu', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.route('**/api/v1/tags', async (route) => { await new Promise((done) => setTimeout(done, 1500)); await route.continue(); });
+  await page.getByRole('navigation', { name: 'Utama' }).getByRole('link', { name: 'Log' }).click();
+  await expect(page.getByRole('status').getByText('Sebentar, lagi dibuka...')).toBeAttached();
+  await expect(page.getByRole('heading', { level: 1, name: 'Log' })).toBeVisible();
+});
+
+test('admin meminta login, dan kembali ke halaman yang dituju', async ({ page }) => {
+  await page.goto('/admin/profil');
+  await expect(page.getByRole('heading', { level: 1, name: 'Login dulu, ya' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/admin/masuk?ke=%2Fadmin%2Fprofil');
+
+  // Jawaban login ditiru, karena yang diperiksa hanya ke mana orang dibawa setelahnya.
+  await page.route('**/api/v1/auth/login', (route) => route.fulfill({ status: 200, json: {} }));
+  for (const [asked, opened] of [['/admin/profil', '/admin/profil'], ['//jahat.example', '/admin'], ['https://jahat.example/admin', '/admin']]) {
+    await page.goto(`/admin/masuk?ke=${encodeURIComponent(asked!)}`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Masuk' }).click();
+    await expect(page).toHaveURL(opened!);
+  }
+});
+
+test.describe('layar pembuka', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  const splash = '.splash';
+
+  test('tampil sekali, lalu membuka halamannya', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.locator(splash)).toBeVisible();
+    await expect(page.locator(splash)).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator(splash)).toHaveCount(0);
+  });
+
+  test('tetap terbuka tanpa JavaScript', async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false, storageState: { cookies: [], origins: [] } })).newPage();
+    await page.goto('/');
+    await expect(page.locator(splash)).toBeHidden();
+  });
+
+  test('dilewati di admin dan saat pengunjung mengurangi gerak', async ({ page }) => {
+    await page.goto('/admin/masuk');
+    await expect(page.locator(splash)).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.context().clearCookies();
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.locator(splash).evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).display === 'none'))).toBe(true);
+  });
+});
+
 test('tidak menaruh isi admin di HTML dari server', async ({ request }) => {
   const html = await (await request.get('/admin')).text();
   expect(html).toContain('noindex, nofollow');

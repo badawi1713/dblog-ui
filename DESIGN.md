@@ -38,8 +38,12 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Polaroid berayun sekali, dan gambar galeri membesar menjadi foto di catatannya | Menunjukkan bahwa keduanya gambar yang sama |
 | Halaman dan tema berganti dengan memudar 220 ms | Pergantian tidak menyentak. Filter, pencarian, dan admin tetap seketika karena sering dipakai |
 | Ubin miring, kartu terangkat, tombol mengecil saat ditekan | Tanda bahwa bagian itu bisa dipakai |
+| Layar pembuka: batang kayu tergambar, tunas tumbuh, layar terbuka dari tengah (sekitar 1,9 detik) | Mengenalkan logo. Sekali sampai browser ditutup, tidak ada di admin, dan bisa dilewati dengan klik atau tombol apa pun. |
+| Kerangka halaman memudar pelan | Tanda halaman sedang dimuat. Baru muncul setelah 300 ms. |
 
 Semua gerakan mati kalau perangkat meminta gerak dikurangi.
+
+**Halaman error** memakai pemandangan pulau yang sama. Angka nolnya diganti penampang batang kayu dari logo. Teksnya selalu menyebut apa yang terjadi dan apa yang bisa dilakukan, dan tidak pernah menampilkan pesan teknis. `deploy/gangguan.html` di backend adalah versi mandiri untuk saat website mati, jadi warnanya disalin dari `src/styles.css`.
 
 **Batas:** pemandangan di `src/components/scenery.tsx` digambar sendiri. Jangan memasang gambar, huruf, logo, atau musik dari Nintendo, Marvelous, atau Pokémon. Kit Figma yang dijadikan referensi memuat aset game, jadi hanya suasananya yang diambil. Satu pengecualian atas permintaan pemilik: ikon Poké Ball untuk kategori Pokémon, digambar sendiri satu warna di `src/components/pokeball-icon.tsx`.
 

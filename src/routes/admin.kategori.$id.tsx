@@ -1,4 +1,5 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { AdminSkeleton } from '~/components/skeletons';
 import { CategoryTile } from '~/components/category';
 import { Field } from '~/components/form';
 import { SaveBar, useRecordForm } from '~/components/record-form';
@@ -11,6 +12,7 @@ export const Route = createFileRoute('/admin/kategori/$id')({
   loader: ({ params }) => recordLoader<AdminCategory>('/admin/categories', params.id),
   staleTime: Infinity,
   gcTime: 0,
+  pendingComponent: AdminSkeleton,
   component: function CategoryPage() {
     const category = Route.useLoaderData();
     return <CategoryForm key={category?.id ?? 'baru'} category={category} justCreated={Route.useSearch().tersimpan === true} />;

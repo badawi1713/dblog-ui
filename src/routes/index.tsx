@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { HomeSkeleton } from '~/components/skeletons';
 import { CategoryTile } from '~/components/category';
 import { Gallery } from '~/components/gallery';
 import { EntryList } from '~/components/entry-list';
@@ -41,6 +42,7 @@ export const Route = createFileRoute('/')({
     });
     return profile ? { ...head, scripts: [personJsonLd(siteUrl, profile)] } : head;
   },
+  pendingComponent: HomeSkeleton,
   component: Home,
 });
 

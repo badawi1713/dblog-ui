@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { AdminSkeleton } from '~/components/skeletons';
 import { CategoryTile } from '~/components/category';
 import { type AdminCategory, apiFetch } from '~/lib/api';
 
 export const Route = createFileRoute('/admin/kategori/')({
   loader: async () => (await apiFetch<{ data: AdminCategory[] }>('/admin/categories')).data,
+  pendingComponent: AdminSkeleton,
   component: function AdminCategories() {
     return (
       <>

@@ -1,4 +1,5 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { AdminSkeleton } from '~/components/skeletons';
 import { BodyField } from '~/components/body-field';
 import { Field } from '~/components/form';
 import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from '~/components/record-form';
@@ -11,6 +12,7 @@ export const Route = createFileRoute('/admin/proyek/$id')({
   loader: ({ params }) => recordLoader<ProjectDetail>('/admin/projects', params.id),
   staleTime: Infinity,
   gcTime: 0,
+  pendingComponent: AdminSkeleton,
   component: function ProjectPage() {
     const project = Route.useLoaderData();
     return <ProjectForm key={project?.id ?? 'baru'} project={project} justCreated={Route.useSearch().tersimpan === true} />;

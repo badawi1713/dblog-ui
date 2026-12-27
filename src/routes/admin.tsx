@@ -1,5 +1,7 @@
-import { createFileRoute, Link, Outlet, redirect, useRouter } from '@tanstack/react-router';
+import { createFileRoute, Link, Outlet, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
+import { AdminSkeleton } from '~/components/skeletons';
+import { ErrorPage } from '~/components/page-states';
 import { ThemeToggle } from '~/components/theme-toggle';
 import { ApiError, apiFetch } from '~/lib/api';
 import { site } from '~/lib/site';
@@ -7,15 +9,12 @@ import { site } from '~/lib/site';
 export const Route = createFileRoute('/admin')({
   // Halaman admin hanya dirender di browser, jadi isinya tidak pernah ikut di HTML dari server.
   ssr: false,
-  beforeLoad: async () => {
-    try {
-      await apiFetch('/auth/me');
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) throw redirect({ to: '/admin/masuk' });
-      throw error;
-    }
-  },
+  // Galat 401 menampilkan halaman "Login dulu", lihat components/page-states.tsx.
+  beforeLoad: async () => { await apiFetch('/auth/me'); },
   head: () => ({ meta: [{ title: `Admin | ${site.name}` }, { name: 'robots', content: 'noindex, nofollow' }] }),
+  pendingComponent: AdminSkeleton,
+  // Kerangka admin belum ada saat ini, jadi rumputnya diteruskan sampai bawah layar.
+  errorComponent: ({ error }) => <main className="min-h-dvh bg-grass"><ErrorPage error={error} /></main>,
   component: AdminLayout,
 });
 
@@ -54,7 +53,7 @@ function AdminLayout() {
           <ThemeToggle />
         </div>
       </header>
-      {failed && <p role="alert" className="shell text-danger">Gagal keluar. Cek koneksimu, lalu coba lagi.</p>}
+      {failed && <p role="alert" className="shell text-danger">Kamu belum keluar, karena servernya nggak menjawab. Cek internetmu, lalu coba lagi.</p>}
       <main className="shell pt-6"><Outlet /></main>
     </div>
   );

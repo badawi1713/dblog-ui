@@ -1,5 +1,6 @@
 import { LeafIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { ProfileSkeleton } from '~/components/skeletons';
 import { ProjectList, TagRow } from '~/components/project-list';
 import { Clouds, Scenery } from '~/components/scenery';
 import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
@@ -27,6 +28,7 @@ export const Route = createFileRoute('/profil')({
       ...(profile?.photo ? { image: mediaUrl(profile.photo.id) } : {}),
     });
   },
+  pendingComponent: ProfileSkeleton,
   component: About,
 });
 

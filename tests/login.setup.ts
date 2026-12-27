@@ -5,7 +5,9 @@ const need = (name: string) => process.env[name] ?? (() => { throw new Error(`${
 
 test('masuk sebagai admin', async ({ page }) => {
   await page.goto('/admin', { waitUntil: 'networkidle' });
-  await expect(page).toHaveURL('/admin/masuk');
+  await expect(page.getByRole('heading', { level: 1, name: 'Login dulu, ya' })).toBeVisible();
+  await page.getByRole('link', { name: 'Login' }).click();
+  await expect(page).toHaveURL(/\/admin\/masuk/);
 
   await page.getByRole('button', { name: 'Masuk' }).click();
   await expect(page.getByText('Password-nya belum diisi.')).toBeVisible();

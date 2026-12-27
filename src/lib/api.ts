@@ -58,6 +58,8 @@ export class ApiError extends Error {
   }
 }
 
+const SERVER_TROUBLE = 'Servernya lagi bermasalah. Tunggu sebentar, lalu coba lagi.';
+
 /** Saat SSR, API dihubungi langsung. IP dan cookie pengunjung diteruskan supaya batas akses dihitung per orang. */
 const target = createIsomorphicFn()
   .server(() => {
@@ -84,11 +86,13 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       signal: init.signal ?? AbortSignal.timeout(30_000),
     });
   } catch {
-    throw new ApiError(0, 'Servernya nggak bisa dihubungi. Cek koneksimu, lalu coba lagi.');
+    // Saat SSR yang putus adalah hubungan antar server, jadi pengunjung tidak perlu disuruh mengecek internetnya.
+    if (base) throw new ApiError(503, SERVER_TROUBLE);
+    throw new ApiError(0, 'Servernya nggak bisa dihubungi. Cek internetmu, lalu coba lagi.');
   }
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, body?.error?.message ?? 'Ada yang error di server. Coba lagi sebentar lagi.', body?.error?.details);
+  if (!res.ok) throw new ApiError(res.status, body?.error?.message ?? (res.status === 413 ? 'Ukurannya kebesaran. Kecilkan dulu, lalu coba lagi.' : SERVER_TROUBLE), body?.error?.details);
   return body as T;
 }
 
