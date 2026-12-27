@@ -1,12 +1,13 @@
 import { Link } from '@tanstack/react-router';
 import type { EntrySummary } from '~/lib/api';
 import { CategoryIcon, categoryColor } from './category';
+import { DayPopover } from './day-popover';
 import { formatMonth, formatNumber, formatShortDay } from '~/lib/format';
 import { countDays, monthWeeks, type TrackedDay } from '~/lib/tracker';
 
 const weekdays = [['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']] as const;
 
-/** Kalender satu bulan. Hari yang punya catatan memakai warna dan ikon kategorinya, dan membuka catatan itu. */
+/** Kalender satu bulan. Hari yang punya catatan memakai warna dan ikon kategorinya, dan membuka catatan itu. Kalau isinya lebih dari satu, daftarnya muncul dulu. */
 export function MonthTracker({ month, entries }: { month: string; entries: EntrySummary[] }) {
   return (
     <table className="w-full table-fixed border-separate border-spacing-1 sm:border-spacing-1.5">
@@ -32,15 +33,24 @@ export function MonthTracker({ month, entries }: { month: string; entries: Entry
 
 function Day({ cell }: { cell: TrackedDay }) {
   const [latest] = cell.entries;
-  const day = 'flex h-full flex-col justify-between rounded-control px-1.5 py-1 sm:px-2 sm:py-1.5';
+  const day = 'relative isolate flex h-full flex-col justify-between overflow-hidden rounded-control px-1.5 py-1 sm:px-2 sm:py-1.5';
   const figure = <span className="font-display text-lg leading-none font-bold sm:text-xl">{cell.day}</span>;
   if (!latest) return <span className={`${day} bg-paper text-muted`}>{figure}</span>;
-  const kinds = [...new Set(cell.entries.map((entry) => entry.category.name))].join(', ');
-  return (
-    <Link to="/catatan/$slug" params={{ slug: latest.slug }} aria-label={`${formatShortDay(cell.date)}, ${formatNumber(latest.number)}, ${kinds}`}
-      className={`${day} ${categoryColor(latest.category)} text-tile-ink outline-ink transition-[translate] duration-150 ease-out hover:-translate-y-0.5 hover:outline-2 active:translate-y-px`}>
+  const kinds = [...new Map(cell.entries.map(({ category }) => [category.slug, category])).values()].toSorted((a, b) => a.slug.localeCompare(b.slug));
+  const [first, second] = kinds;
+  const names = kinds.map(({ name }) => name).join(', ');
+  const look = `${day} ${categoryColor(first!)} text-tile-ink outline-ink transition-[translate] duration-150 ease-out hover:-translate-y-0.5 hover:outline-2 active:translate-y-px`;
+  const content = (
+    <>
+      {/* Dua kategori berbagi ubin secara diagonal. Kategori ketiga dan seterusnya ditulis sebagai angka. */}
+      {second && <span aria-hidden className={`absolute inset-0 -z-10 [clip-path:polygon(100%_0,100%_100%,0_100%)] ${categoryColor(second)}`} />}
       {figure}
-      <span className="self-end"><CategoryIcon category={latest.category} size={18} /></span>
-    </Link>
+      <span className="flex items-center gap-0.5 self-end sm:gap-1">
+        {kinds.slice(0, kinds.length > 2 ? 1 : 2).map((kind) => <CategoryIcon key={kind.slug} category={kind} size={second ? 15 : 18} />)}
+        {kinds.length > 2 && <span aria-hidden className="text-xs leading-none font-bold">+{kinds.length - 1}</span>}
+      </span>
+    </>
   );
+  if (cell.entries.length > 1) return <DayPopover cell={cell} label={`${formatShortDay(cell.date)}, ${cell.entries.length} catatan, ${names}`} className={look}>{content}</DayPopover>;
+  return <Link to="/catatan/$slug" params={{ slug: latest.slug }} aria-label={`${formatShortDay(cell.date)}, ${formatNumber(latest.number)}, ${names}`} className={look}>{content}</Link>;
 }

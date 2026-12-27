@@ -229,3 +229,30 @@ test('footer memuat tautan dari profil dan RSS di setiap halaman', async ({ page
     await expect(list.getByRole('link', { name: 'RSS' })).toHaveAttribute('href', '/rss.xml');
   }
 });
+
+test('tanggal dengan banyak catatan menampilkan daftarnya', async ({ page, isMobile }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const day = page.getByRole('table').getByRole('button', { name: /, \d+ catatan, / }).last();
+  const list = page.locator('[popover]:popover-open');
+  await day.scrollIntoViewIfNeeded();
+  if (isMobile) await day.tap();
+  else {
+    await day.hover();
+    await expect(list).toBeVisible();
+    // Mouse yang keluar menutupnya lagi.
+    await page.mouse.move(2, 2);
+    await expect(list).toHaveCount(0);
+    await day.focus();
+    await page.keyboard.press('Enter');
+  }
+  await expect(list).toBeVisible();
+  const box = (await list.boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(view.width);
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  if (isMobile) await day.tap(); else await day.click();
+  await list.getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/catatan\//);
+});
