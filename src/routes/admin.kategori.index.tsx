@@ -1,0 +1,28 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { CategoryTile } from '~/components/category';
+import { type AdminCategory, apiFetch } from '~/lib/api';
+
+export const Route = createFileRoute('/admin/kategori/')({
+  loader: async () => (await apiFetch<{ data: AdminCategory[] }>('/admin/categories')).data,
+  component: function AdminCategories() {
+    return (
+      <>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-4xl">Kategori</h1>
+          <Link to="/admin/kategori/$id" params={{ id: 'baru' }} className="button button-primary">Tambah kategori</Link>
+        </div>
+        <ul className="mt-6 divide-y-2 divide-line border-y-2 border-line">
+          {Route.useLoaderData().map((category) => (
+            <li key={category.id} className="group relative flex items-center gap-4 py-4">
+              <CategoryTile category={category} className="size-12 rounded-control" size={26} />
+              <div className="min-w-0">
+                <Link to="/admin/kategori/$id" params={{ id: category.id }} className="text-lg font-bold wrap-anywhere after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{category.name}</Link>
+                <p className="text-muted">{category.entry_count} catatan{category.show_in_gallery ? ', tampil di galeri' : ''}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+  },
+});

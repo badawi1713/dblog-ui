@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import type { EntrySummary } from '~/lib/api';
 import { CategoryTile } from './category';
-import { categoryLabel, formatDay, formatNumber, padNumber } from '~/lib/format';
+import { formatDay, formatNumber, padNumber } from '~/lib/format';
 
 export function EntryMeta({ entry }: { entry: Pick<EntrySummary, 'category' | 'entry_date'> }) {
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
-      <span className="flex items-center gap-2"><CategoryTile category={entry.category} className="size-7 rounded-control" size={16} />{categoryLabel[entry.category]}</span>
+      <span className="flex items-center gap-2"><CategoryTile category={entry.category} className="size-7 rounded-control" size={16} />{entry.category.name}</span>
       <time dateTime={entry.entry_date}>{formatDay(entry.entry_date)}</time>
     </p>
   );

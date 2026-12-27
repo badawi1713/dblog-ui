@@ -12,7 +12,7 @@ export interface Meta { title: string; description: string; path: string; image?
 
 export function pageHead(siteUrl: string, { title, description, path, image, type = 'website' }: Meta) {
   const url = new URL(path, siteUrl).href;
-  const fullTitle = path === '/' && title === site.name ? `${site.name}: log harian` : `${title} | ${site.name}`;
+  const fullTitle = path === '/' ? title : `${title} | ${site.name}`;
   return {
     meta: [
       { title: fullTitle },

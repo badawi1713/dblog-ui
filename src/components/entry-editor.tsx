@@ -1,21 +1,21 @@
 import { useRouter } from '@tanstack/react-router';
 import { apiFetch, type Category, type Cover, type EntryDetail, type Status } from '~/lib/api';
-import { categories, categoryLabel, formatNumber, today } from '~/lib/format';
+import { formatNumber, today } from '~/lib/format';
 import { BodyField } from './body-field';
 import { Field } from './form';
 import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from './record-form';
 import { StatusField } from './status-field';
 
 interface Form {
-  title: string; excerpt: string; body_md: string; category: Category; status: Status;
+  title: string; excerpt: string; body_md: string; category: string; status: Status;
   entry_date: string; tags: string; cover: Cover | null;
 }
 
-const toForm = (entry: EntryDetail | null): Form => ({
+const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
   title: entry?.title ?? '',
   excerpt: entry?.excerpt ?? '',
   body_md: entry?.body_md ?? '',
-  category: entry?.category ?? 'harian',
+  category: entry?.category.slug ?? categories[0]?.slug ?? '',
   status: entry?.status ?? 'privat',
   entry_date: entry?.entry_date ?? today(),
   tags: entry?.tags.map((tag) => tag.name).join(', ') ?? '',
@@ -28,10 +28,10 @@ const toPayload = ({ cover, tags, ...form }: Form) => ({
   cover_id: cover?.id ?? null,
 });
 
-export function EntryEditor({ entry, justCreated }: { entry: EntryDetail | null; justCreated: boolean }) {
+export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDetail | null; categories: Category[]; justCreated: boolean }) {
   const router = useRouter();
   const record = useRecordForm<Form, EntryDetail>({
-    initial: toForm(entry),
+    initial: toForm(entry, categories),
     record: entry,
     justCreated,
     save: async (form, saved) => (await apiFetch<{ data: EntryDetail }>(saved ? `/admin/entries/${saved.id}` : '/admin/entries', {
@@ -58,10 +58,10 @@ export function EntryEditor({ entry, justCreated }: { entry: EntryDetail | null;
         </div>
         <div className="space-y-6 lg:pt-[60px]">
           <StatusField value={form.status} onChange={(status) => set('status', status)} />
-          <Field label="Kategori" errors={details.category}>
+          <Field label="Kategori" hint="Daftarnya diatur di tab Kategori." errors={details.category}>
             {(props) => (
-              <select {...props} value={form.category} onChange={(e) => set('category', e.target.value as Category)} className="field">
-                {categories.map((category) => <option key={category} value={category}>{categoryLabel[category]}</option>)}
+              <select {...props} value={form.category} onChange={(e) => set('category', e.target.value)} className="field">
+                {categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}
               </select>
             )}
           </Field>

@@ -128,3 +128,37 @@ test('tombol kembali ke atas memindahkan layar dan fokus', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(page.getByRole('banner').getByRole('link').first()).toBeFocused();
 });
+
+test('galeri tersusun rapat tanpa gambar yang bertumpuk', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const boxes = await page.getByRole('region', { name: 'Galeri gambar' }).getByRole('listitem').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON() as DOMRect));
+  expect(boxes.length).toBeGreaterThan(4);
+  // Seluruh gambar bisa diklik, bukan hanya judulnya.
+  const first = page.getByRole('region', { name: 'Galeri gambar' }).getByRole('listitem').first();
+  await first.scrollIntoViewIfNeeded();
+  expect(await first.evaluate((item) => { const { left, top, width } = item.getBoundingClientRect(); return Boolean(document.elementFromPoint(left + width / 2, top + 30)?.closest('a')); })).toBe(true);
+  const columns = new Map<number, DOMRect[]>();
+  for (const box of boxes) columns.set(Math.round(box.left), [...(columns.get(Math.round(box.left)) ?? []), box]);
+  expect(columns.size).toBe(page.viewportSize()!.width < 1024 ? 2 : 3);
+  for (const column of columns.values()) {
+    column.sort((a, b) => a.top - b.top).slice(1).forEach((box, i) => {
+      const gap = box.top - column[i]!.bottom;
+      expect(gap).toBeGreaterThanOrEqual(6);
+      expect(gap).toBeLessThanOrEqual(32);
+    });
+  }
+});
+
+test('semua pohon menancap di tanah', async ({ page }) => {
+  await page.goto('/');
+  // Pangkal batang harus berada di dalam bukit atau rumput, bukan di atas langit.
+  const floating = await page.locator('footer svg').evaluate((svg: SVGSVGElement) => {
+    const grounds = [...svg.querySelectorAll('path')];
+    return [...svg.querySelectorAll('g')].filter((tree) => {
+      const { e: x, f: y, d: size } = tree.transform.baseVal.consolidate()!.matrix;
+      const base = new DOMPoint(x, y + 2 * size);
+      return !grounds.some((ground) => (ground.compareDocumentPosition(tree) & Node.DOCUMENT_POSITION_FOLLOWING) && ground.isPointInFill(base));
+    }).length;
+  });
+  expect(floating).toBe(0);
+});

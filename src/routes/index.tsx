@@ -1,35 +1,37 @@
 import { LeafIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { CategoryTile } from '~/components/category';
+import { Gallery } from '~/components/gallery';
 import { EntryList } from '~/components/entry-list';
 import { MonthTracker } from '~/components/month-tracker';
 import { ProjectList, TagRow } from '~/components/project-list';
 import { Clouds, Scenery } from '~/components/scenery';
-import { apiFetch, type EntrySummary, type Experience, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
-import { categoryLabel, formatMonth, formatPeriod } from '~/lib/format';
+import { apiFetch, type Category, type EntrySummary, type Experience, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
+import { formatMonth, formatPeriod } from '~/lib/format';
 import { pageHead, personJsonLd, siteUrlOf } from '~/lib/seo';
 import { site } from '~/lib/site';
 import { categoryTotals } from '~/lib/tracker';
 
 export const Route = createFileRoute('/')({
   loader: async () => {
-    const [profile, projects, experiences, gallery, recent] = await Promise.all([
+    const [profile, projects, experiences, categories, gallery, recent] = await Promise.all([
       apiFetch<{ data: Profile | null }>('/profile'),
       apiFetch<{ data: ProjectSummary[] }>('/projects'),
       apiFetch<{ data: Experience[] }>('/experiences'),
-      apiFetch<Page<EntrySummary>>('/entries?category=gambar&has_cover=true&per_page=6'),
+      apiFetch<{ data: Category[] }>('/categories'),
+      apiFetch<Page<EntrySummary>>('/entries?gallery=true&per_page=12'),
       apiFetch<Page<EntrySummary>>('/entries?per_page=4'),
     ]);
     // Kalender mengikuti bulan catatan terbaru, supaya tidak kosong di awal bulan.
     const month = recent.data[0]?.entry_date.slice(0, 7) ?? null;
     const tracked = month ? (await apiFetch<Page<EntrySummary>>(`/entries?per_page=100&month=${month}`)).data : [];
-    return { profile: profile.data, projects: projects.data, experiences: experiences.data, gallery: gallery.data, recent, month, tracked };
+    return { profile: profile.data, projects: projects.data, experiences: experiences.data, categories: categories.data, gallery: gallery.data, recent, month, tracked };
   },
   head: ({ matches, loaderData }) => {
     const profile = loaderData?.profile;
     const siteUrl = siteUrlOf(matches);
     const head = pageHead(siteUrl, {
-      title: profile ? [profile.name, profile.headline].filter(Boolean).join(', ') : site.name,
+      title: profile ? [profile.name, profile.headline].filter(Boolean).join(', ') : `${site.name}, proyek dan jurnal harian`,
       description: profile?.intro || site.description,
       path: '/',
       ...(profile?.photo ? { image: mediaUrl(profile.photo.id) } : {}),
@@ -40,7 +42,8 @@ export const Route = createFileRoute('/')({
 });
 
 function Home() {
-  const { profile, projects, experiences, gallery, recent, month, tracked } = Route.useLoaderData();
+  const { profile, projects, experiences, categories, gallery, recent, month, tracked } = Route.useLoaderData();
+  const galleries = categories.filter((category) => category.show_in_gallery);
   return (
     <>
       <section className="relative overflow-hidden bg-sky">
@@ -83,17 +86,9 @@ function Home() {
         <section aria-labelledby="judul-galeri" className="shell mt-(--section-gap)">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
             <h2 id="judul-galeri" className="text-section">Galeri gambar</h2>
-            <Link to="/arsip" search={{ kategori: 'gambar' }} className="button button-quiet">Lihat semua gambar</Link>
+            {galleries.length === 1 && <Link to="/arsip" search={{ kategori: galleries[0]!.slug }} className="button button-quiet">Lihat semua gambar</Link>}
           </div>
-          {/* Kolom, bukan grid berukuran sama, supaya gambar tegak dan melebar tampil utuh. */}
-          <ul className="gap-6 sm:columns-2 lg:columns-3">
-            {gallery.map((entry) => (
-              <li key={entry.id} className="panel group relative mb-6 break-inside-avoid overflow-hidden p-3 hover:border-primary">
-                <img src={mediaUrl(entry.cover!.id)} alt={entry.cover!.alt} width={entry.cover!.width} height={entry.cover!.height} loading="lazy" className="h-auto w-full rounded-image" />
-                <h3 className="px-3 pt-4 pb-2 text-xl"><Link to="/catatan/$slug" params={{ slug: entry.slug }} className="after:absolute after:inset-0 group-hover:underline">{entry.title}</Link></h3>
-              </li>
-            ))}
-          </ul>
+          <Gallery entries={gallery} />
         </section>
       )}
 
@@ -107,12 +102,12 @@ function Home() {
             <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-2">
               <div className="panel p-5 sm:p-8">
                 <MonthTracker month={month} entries={tracked} />
-                <ul aria-label={`Catatan ${formatMonth(month)} per kategori`} className="mt-8 grid grid-cols-5 gap-2 border-t-2 border-line pt-6">
-                  {categoryTotals(tracked).map(({ category, count }) => (
-                    <li key={category}>
-                      <Link to="/arsip" search={{ kategori: category }} className="group/tile flex flex-col items-center gap-1.5 rounded-control text-center active:translate-y-px">
+                <ul aria-label={`Catatan ${formatMonth(month)} per kategori`} className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-2 gap-y-5 border-t-2 border-line pt-6">
+                  {categoryTotals(categories, tracked).map(({ category, count }) => (
+                    <li key={category.slug}>
+                      <Link to="/arsip" search={{ kategori: category.slug }} className="group/tile flex flex-col items-center gap-1.5 rounded-control text-center active:translate-y-px">
                         <CategoryTile category={category} className="size-13 rounded-image outline-ink group-hover/tile:outline-2 sm:size-16" size={30} />
-                        <span className="text-sm leading-tight font-bold sm:text-base">{categoryLabel[category]}<span className="block font-semibold text-muted">{count}</span></span>
+                        <span className="text-sm leading-tight font-bold sm:text-base">{category.name}<span className="block font-semibold text-muted">{count}</span></span>
                       </Link>
                     </li>
                   ))}
@@ -144,7 +139,7 @@ function Home() {
 function Greeting({ profile, hasProjects }: { profile: Profile | null; hasProjects: boolean }) {
   return (
     <div className="min-w-0">
-      <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 rounded-panel bg-pokemon px-6 pt-3 pb-1.5 text-display text-tile-ink sm:ml-8 sm:px-8">{profile?.name ?? site.headline}</h1>
+      <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 rounded-panel bg-sign px-6 pt-3 pb-1.5 text-display text-tile-ink sm:ml-8 sm:px-8">{profile?.name ?? site.name}</h1>
       <div className="-mt-5 rounded-[40px] bg-paper px-7 pt-12 pb-8 sm:px-12 sm:pt-14 sm:pb-10">
         {profile?.headline && <p className="font-display text-title font-bold">{profile.headline}</p>}
         <p className="mt-2 max-w-[48ch] text-lead">{profile?.intro || (profile ? site.description : site.lead)}</p>
@@ -161,7 +156,7 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
   const facts = [['Proyek', projects], ['Catatan', entries]].filter(([, count]) => Number(count) > 0);
   return (
     <div className="mx-auto w-full max-w-md overflow-hidden rounded-panel border-4 border-paper bg-raised">
-      <p className="stripes flex items-center gap-2 bg-primary px-6 py-3 font-display text-xl font-bold text-on-primary"><LeafIcon aria-hidden size={24} weight="fill" />{site.name}</p>
+      <p className="stripes flex items-center gap-2 bg-primary px-6 py-3 font-display text-xl font-bold text-on-primary"><LeafIcon aria-hidden size={24} weight="fill" />Paspor</p>
       <div className="p-6">
         {profile?.photo ? (
           <img src={mediaUrl(profile.photo.id)} alt={profile.photo.alt} width={profile.photo.width} height={profile.photo.height} fetchPriority="high" className="aspect-5/4 w-full rounded-image object-cover" />

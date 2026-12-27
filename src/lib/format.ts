@@ -1,9 +1,5 @@
-import type { Category, Status } from './api';
+import type { Status } from './api';
 
-export const categoryLabel: Record<Category, string> = {
-  gym: 'Gym', pokemon: 'Pokemon', gambar: 'Gambar', kode: 'Kode', harian: 'Harian',
-};
-export const categories = Object.keys(categoryLabel) as Category[];
 
 const day = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
 const shortDay = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', timeZone: 'UTC' });

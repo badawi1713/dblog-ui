@@ -23,6 +23,8 @@ import { Route as CatatanSlugRouteImport } from './routes/catatan.$slug'
 import { Route as ProyekIndexRouteImport } from './routes/proyek.index'
 import { Route as ProyekSlugRouteImport } from './routes/proyek.$slug'
 import { Route as AdminCatatanIdRouteImport } from './routes/admin.catatan.$id'
+import { Route as AdminKategoriIndexRouteImport } from './routes/admin.kategori.index'
+import { Route as AdminKategoriIdRouteImport } from './routes/admin.kategori.$id'
 import { Route as AdminPengalamanIndexRouteImport } from './routes/admin.pengalaman.index'
 import { Route as AdminPengalamanIdRouteImport } from './routes/admin.pengalaman.$id'
 import { Route as AdminProyekIndexRouteImport } from './routes/admin.proyek.index'
@@ -98,6 +100,16 @@ const AdminCatatanIdRoute = AdminCatatanIdRouteImport.update({
   path: '/catatan/$id',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminKategoriIndexRoute = AdminKategoriIndexRouteImport.update({
+  id: '/kategori/',
+  path: '/kategori/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminKategoriIdRoute = AdminKategoriIdRouteImport.update({
+  id: '/kategori/$id',
+  path: '/kategori/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPengalamanIndexRoute = AdminPengalamanIndexRouteImport.update({
   id: '/pengalaman/',
   path: '/pengalaman/',
@@ -134,8 +146,10 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/proyek/': typeof ProyekIndexRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
+  '/admin/kategori/$id': typeof AdminKategoriIdRoute
   '/admin/pengalaman/$id': typeof AdminPengalamanIdRoute
   '/admin/proyek/$id': typeof AdminProyekIdRoute
+  '/admin/kategori/': typeof AdminKategoriIndexRoute
   '/admin/pengalaman/': typeof AdminPengalamanIndexRoute
   '/admin/proyek/': typeof AdminProyekIndexRoute
 }
@@ -153,8 +167,10 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/proyek': typeof ProyekIndexRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
+  '/admin/kategori/$id': typeof AdminKategoriIdRoute
   '/admin/pengalaman/$id': typeof AdminPengalamanIdRoute
   '/admin/proyek/$id': typeof AdminProyekIdRoute
+  '/admin/kategori': typeof AdminKategoriIndexRoute
   '/admin/pengalaman': typeof AdminPengalamanIndexRoute
   '/admin/proyek': typeof AdminProyekIndexRoute
 }
@@ -174,8 +190,10 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/proyek/': typeof ProyekIndexRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
+  '/admin/kategori/$id': typeof AdminKategoriIdRoute
   '/admin/pengalaman/$id': typeof AdminPengalamanIdRoute
   '/admin/proyek/$id': typeof AdminProyekIdRoute
+  '/admin/kategori/': typeof AdminKategoriIndexRoute
   '/admin/pengalaman/': typeof AdminPengalamanIndexRoute
   '/admin/proyek/': typeof AdminProyekIndexRoute
 }
@@ -196,8 +214,10 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/proyek/'
     | '/admin/catatan/$id'
+    | '/admin/kategori/$id'
     | '/admin/pengalaman/$id'
     | '/admin/proyek/$id'
+    | '/admin/kategori/'
     | '/admin/pengalaman/'
     | '/admin/proyek/'
   fileRoutesByTo: FileRoutesByTo
@@ -215,8 +235,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/proyek'
     | '/admin/catatan/$id'
+    | '/admin/kategori/$id'
     | '/admin/pengalaman/$id'
     | '/admin/proyek/$id'
+    | '/admin/kategori'
     | '/admin/pengalaman'
     | '/admin/proyek'
   id:
@@ -235,8 +257,10 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/proyek/'
     | '/admin/catatan/$id'
+    | '/admin/kategori/$id'
     | '/admin/pengalaman/$id'
     | '/admin/proyek/$id'
+    | '/admin/kategori/'
     | '/admin/pengalaman/'
     | '/admin/proyek/'
   fileRoutesById: FileRoutesById
@@ -355,6 +379,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCatatanIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/kategori/': {
+      id: '/admin/kategori/'
+      path: '/kategori'
+      fullPath: '/admin/kategori/'
+      preLoaderRoute: typeof AdminKategoriIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/kategori/$id': {
+      id: '/admin/kategori/$id'
+      path: '/kategori/$id'
+      fullPath: '/admin/kategori/$id'
+      preLoaderRoute: typeof AdminKategoriIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/pengalaman/': {
       id: '/admin/pengalaman/'
       path: '/pengalaman'
@@ -390,8 +428,10 @@ interface AdminRouteChildren {
   AdminProfilRoute: typeof AdminProfilRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminCatatanIdRoute: typeof AdminCatatanIdRoute
+  AdminKategoriIdRoute: typeof AdminKategoriIdRoute
   AdminPengalamanIdRoute: typeof AdminPengalamanIdRoute
   AdminProyekIdRoute: typeof AdminProyekIdRoute
+  AdminKategoriIndexRoute: typeof AdminKategoriIndexRoute
   AdminPengalamanIndexRoute: typeof AdminPengalamanIndexRoute
   AdminProyekIndexRoute: typeof AdminProyekIndexRoute
 }
@@ -400,8 +440,10 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminProfilRoute: AdminProfilRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminCatatanIdRoute: AdminCatatanIdRoute,
+  AdminKategoriIdRoute: AdminKategoriIdRoute,
   AdminPengalamanIdRoute: AdminPengalamanIdRoute,
   AdminProyekIdRoute: AdminProyekIdRoute,
+  AdminKategoriIndexRoute: AdminKategoriIndexRoute,
   AdminPengalamanIndexRoute: AdminPengalamanIndexRoute,
   AdminProyekIndexRoute: AdminProyekIndexRoute,
 }

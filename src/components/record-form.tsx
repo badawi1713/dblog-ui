@@ -109,7 +109,8 @@ function SaveError({ error }: { error: ApiError }) {
     return <>Sesimu habis, tetapi tulisanmu masih ada di sini. <a href="/admin/masuk" target="_blank" rel="noopener" className="link">Masuk lagi di tab baru</a>, lalu simpan ulang.</>;
   }
   if (error.status === 409) return <>Data ini sudah diubah dari tab atau perangkat lain. Salin tulisanmu, muat ulang halaman, lalu gabungkan.</>;
-  return <>{error.message}</>;
+  // Alasan yang tidak terkait satu isian, misalnya kategori yang masih dipakai.
+  return <>{error.details.delete?.join(' ') ?? error.message}</>;
 }
 
 /** Dipasang di luar <form>, karena memuat form unggah sendiri. */

@@ -1,0 +1,23 @@
+import {
+  AirplaneTiltIcon, BarbellIcon, BicycleIcon, BookOpenIcon, BriefcaseIcon, CameraIcon, CodeIcon, CoffeeIcon, FilmSlateIcon, FishIcon, FlowerIcon,
+  ForkKnifeIcon, GameControllerIcon, GraduationCapIcon, HeartIcon, HouseLineIcon, type Icon, LeafIcon, MountainsIcon, MusicNotesIcon, PaintBrushIcon,
+  PawPrintIcon, PersonSimpleRunIcon, PuzzlePieceIcon, TreeIcon,
+} from '@phosphor-icons/react';
+
+/** Kuncinya harus sama dengan ICONS dan COLORS di backend/src/categories/categories.dto.ts. */
+export const categoryIcons: Record<string, { Icon: Icon; label: string }> = {
+  barbell: { Icon: BarbellIcon, label: 'Barbel' }, run: { Icon: PersonSimpleRunIcon, label: 'Lari' }, bike: { Icon: BicycleIcon, label: 'Sepeda' },
+  mountain: { Icon: MountainsIcon, label: 'Gunung' }, paw: { Icon: PawPrintIcon, label: 'Tapak' }, fish: { Icon: FishIcon, label: 'Ikan' },
+  leaf: { Icon: LeafIcon, label: 'Daun' }, flower: { Icon: FlowerIcon, label: 'Bunga' }, tree: { Icon: TreeIcon, label: 'Pohon' },
+  brush: { Icon: PaintBrushIcon, label: 'Kuas' }, camera: { Icon: CameraIcon, label: 'Kamera' }, film: { Icon: FilmSlateIcon, label: 'Film' },
+  music: { Icon: MusicNotesIcon, label: 'Musik' }, book: { Icon: BookOpenIcon, label: 'Buku' }, graduation: { Icon: GraduationCapIcon, label: 'Belajar' },
+  code: { Icon: CodeIcon, label: 'Kode' }, briefcase: { Icon: BriefcaseIcon, label: 'Kerja' }, game: { Icon: GameControllerIcon, label: 'Game' },
+  puzzle: { Icon: PuzzlePieceIcon, label: 'Puzzle' }, food: { Icon: ForkKnifeIcon, label: 'Makan' }, coffee: { Icon: CoffeeIcon, label: 'Kopi' },
+  plane: { Icon: AirplaneTiltIcon, label: 'Pesawat' }, house: { Icon: HouseLineIcon, label: 'Rumah' }, heart: { Icon: HeartIcon, label: 'Hati' },
+};
+// Nama kelas ditulis utuh, karena Tailwind hanya membuat kelas yang ia temukan di kode.
+export const categoryColors: Record<string, { className: string; label: string }> = {
+  coral: { className: 'bg-tile-coral', label: 'Koral' }, yellow: { className: 'bg-tile-yellow', label: 'Kuning' }, lilac: { className: 'bg-tile-lilac', label: 'Lila' },
+  teal: { className: 'bg-tile-teal', label: 'Toska' }, green: { className: 'bg-tile-green', label: 'Hijau' }, sky: { className: 'bg-tile-sky', label: 'Biru' },
+  pink: { className: 'bg-tile-pink', label: 'Merah muda' }, sand: { className: 'bg-tile-sand', label: 'Pasir' },
+};

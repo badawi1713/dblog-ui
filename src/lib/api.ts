@@ -1,7 +1,9 @@
 import { createIsomorphicFn } from '@tanstack/react-start';
 import { getRequestHeader } from '@tanstack/react-start/server';
 
-export type Category = 'gym' | 'pokemon' | 'gambar' | 'kode' | 'harian';
+export interface CategoryRef { slug: string; name: string; icon: string; color: string }
+export interface Category extends CategoryRef { show_in_gallery: boolean }
+export interface AdminCategory extends Category { id: string; position: number; entry_count: number; updated_at: string }
 export type Status = 'draft' | 'privat' | 'publik';
 export interface Tag { name: string; slug: string }
 export interface Cover { id: string; width: number; height: number; alt: string }
@@ -11,7 +13,7 @@ export interface EntrySummary {
   title: string;
   slug: string;
   excerpt: string;
-  category: Category;
+  category: CategoryRef;
   status: Status;
   entry_date: string;
   published_at: string | null;

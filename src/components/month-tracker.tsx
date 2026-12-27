@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import type { EntrySummary } from '~/lib/api';
 import { CategoryIcon, categoryColor } from './category';
-import { categoryLabel, formatMonth, formatNumber, formatShortDay } from '~/lib/format';
+import { formatMonth, formatNumber, formatShortDay } from '~/lib/format';
 import { countDays, monthWeeks, type TrackedDay } from '~/lib/tracker';
 
 const weekdays = [['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']] as const;
@@ -35,7 +35,7 @@ function Day({ cell }: { cell: TrackedDay }) {
   const day = 'flex h-full flex-col justify-between rounded-control px-1.5 py-1 sm:px-2 sm:py-1.5';
   const figure = <span className="font-display text-lg leading-none font-bold sm:text-xl">{cell.day}</span>;
   if (!latest) return <span className={`${day} bg-paper text-muted`}>{figure}</span>;
-  const kinds = [...new Set(cell.entries.map((entry) => categoryLabel[entry.category]))].join(', ');
+  const kinds = [...new Set(cell.entries.map((entry) => entry.category.name))].join(', ');
   return (
     <Link to="/catatan/$slug" params={{ slug: latest.slug }} aria-label={`${formatShortDay(cell.date)}, ${formatNumber(latest.number)}, ${kinds}`}
       className={`${day} ${categoryColor(latest.category)} text-tile-ink outline-ink hover:outline-2 active:translate-y-px`}>

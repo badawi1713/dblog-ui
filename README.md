@@ -7,7 +7,7 @@ pnpm install
 pnpm dev        # http://localhost:5173, butuh API di http://127.0.0.1:4000
 ```
 
-Nama, foto, perkenalan, proyek, dan pengalaman diisi lewat `/admin`. Nama website dan deskripsinya ada di `src/lib/site.ts`.
+Nama, foto, perkenalan, proyek, pengalaman, dan kategori diisi lewat `/admin`. Pilihan ikon dan warna kategori ada di `src/lib/category-look.ts`, dan harus sama dengan daftar di backend. Nama website dan deskripsinya ada di `src/lib/site.ts`.
 
 ## Editor
 

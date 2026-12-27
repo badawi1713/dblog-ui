@@ -32,7 +32,7 @@ function Login() {
   const message = error?.status === 401 ? 'Email, kata sandi, atau kodenya tidak cocok. Kode yang sudah dipakai harus ditunggu gantinya.' : error?.message;
   return (
     <main className="shell flex min-h-dvh max-w-md flex-col justify-center py-10">
-      <h1 className="text-3xl font-semibold">Masuk ke {site.name}</h1>
+      <h1 className="text-4xl">Masuk ke admin</h1>
       {/* method="post" menjaga kata sandi tidak masuk ke alamat kalau JavaScript belum siap. */}
       <form method="post" onSubmit={submit} className="mt-8 space-y-5" noValidate>
         {message && <p role="alert" className="rounded-control border border-danger p-3 text-danger">{message}</p>}

@@ -1,5 +1,4 @@
 import type { Category, EntrySummary } from './api';
-import { categories } from './format';
 
 export interface TrackedDay { day: number; date: string; entries: EntrySummary[] }
 
@@ -19,10 +18,5 @@ export function monthWeeks(month: string, entries: EntrySummary[]): (TrackedDay 
 
 export const countDays = (entries: EntrySummary[]) => new Set(entries.map((entry) => entry.entry_date)).size;
 
-/** `entries` sudah urut dari yang terbaru, jadi yang pertama ditemukan adalah yang terakhir ditulis. */
-export function categoryTotals(entries: EntrySummary[]): { category: Category; count: number; latest: EntrySummary | undefined }[] {
-  return categories.map((category) => {
-    const own = entries.filter((entry) => entry.category === category);
-    return { category, count: own.length, latest: own[0] };
-  });
-}
+export const categoryTotals = (categories: Category[], entries: EntrySummary[]) =>
+  categories.map((category) => ({ category, count: entries.filter((entry) => entry.category.slug === category.slug).length }));

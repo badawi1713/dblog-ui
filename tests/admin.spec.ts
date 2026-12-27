@@ -223,3 +223,45 @@ test('profil tersimpan dan menolak tautan yang bukan https atau mailto', async (
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByRole('status')).toHaveText('Tersimpan.');
 });
+
+test('kategori baru langsung dipakai catatan dan tampil di website', async ({ page }, info) => {
+  const name = `Uji ${info.project.name} ${Date.now() % 1_000_000}`;
+  await page.goto('/admin/kategori');
+  await page.getByRole('link', { name: 'Tambah kategori' }).click();
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page.getByText('Nama wajib diisi.')).toBeVisible();
+  await page.getByLabel('Nama').fill(name);
+  await page.getByRole('radio', { name: 'Kopi' }).check();
+  // Pilihan ikon juga harus bisa diganti dengan tombol panah.
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Pesawat' })).toBeChecked();
+  await page.getByRole('radio', { name: 'Merah muda' }).check();
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page).toHaveURL(/\/admin\/kategori\/[0-9a-f-]{36}/);
+  const categoryUrl = page.url();
+
+  await page.goto('/admin/catatan/baru');
+  await page.getByRole('textbox', { name: 'Judul' }).fill(`Catatan ${name}`);
+  await page.getByLabel('Kategori', { exact: false }).selectOption({ label: name });
+  await page.getByRole('radio', { name: /Publik/ }).check();
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page).toHaveURL(/\/admin\/catatan\/[0-9a-f-]{36}/);
+  const entryUrl = page.url();
+  await page.goto('/arsip');
+  await page.getByRole('navigation', { name: 'Kategori' }).getByRole('link', { name }).click();
+  await expect(page.getByRole('link', { name: `Catatan ${name}` })).toBeVisible();
+
+  const remove = async (what: string) => {
+    await page.getByRole('button', { name: 'Hapus', exact: true }).click();
+    await page.getByRole('button', { name: `Hapus ${what}` }).click();
+  };
+  await page.goto(categoryUrl);
+  await remove('kategori');
+  await expect(page.getByRole('alert')).toContainText('Masih dipakai 1 catatan');
+  await page.goto(entryUrl);
+  await remove('catatan');
+  await expect(page).toHaveURL('/admin');
+  await page.goto(categoryUrl);
+  await remove('kategori');
+  await expect(page).toHaveURL('/admin/kategori');
+});

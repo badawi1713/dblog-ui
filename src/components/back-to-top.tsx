@@ -20,7 +20,7 @@ export function BackToTop({ targetId }: { targetId: string }) {
   if (!shown) return null;
   return (
     <button type="button" onClick={goUp} aria-label="Kembali ke atas" title="Kembali ke atas"
-      className="fixed right-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-10 grid size-14 place-items-center rounded-image border-4 border-paper bg-pokemon text-tile-ink outline-ink hover:-translate-y-0.5 active:translate-y-px sm:right-6 sm:bottom-6">
+      className="fixed right-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-10 grid size-14 place-items-center rounded-image border-4 border-paper bg-sign text-tile-ink outline-ink hover:-translate-y-0.5 active:translate-y-px sm:right-6 sm:bottom-6">
       <ArrowUpIcon aria-hidden size={26} weight="bold" />
     </button>
   );

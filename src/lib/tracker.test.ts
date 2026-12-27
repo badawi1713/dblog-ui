@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { EntrySummary } from './api';
+import type { Category, EntrySummary } from './api';
 import { categoryTotals, countDays, monthWeeks } from './tracker';
 
-const entry = (entry_date: string, category: EntrySummary['category'], number = 1) => ({ entry_date, category, number }) as EntrySummary;
+const entry = (entry_date: string, category: string, number = 1) => ({ entry_date, category: { slug: category }, number }) as EntrySummary;
 
 describe('monthWeeks', () => {
   it.each([
@@ -27,7 +27,6 @@ describe('monthWeeks', () => {
 it('menghitung hari dan kategori', () => {
   const entries = [entry('2026-12-05', 'gym', 3), entry('2026-12-05', 'gym', 2), entry('2026-12-01', 'kode', 1)];
   expect(countDays(entries)).toBe(2);
-  const totals = categoryTotals(entries);
-  expect(totals.map((t) => t.count)).toEqual([2, 0, 0, 1, 0]);
-  expect(totals[0]?.latest?.number).toBe(3);
+  const categories = ['gym', 'buku', 'kode'].map((slug) => ({ slug })) as Category[];
+  expect(categoryTotals(categories, entries).map((t) => t.count)).toEqual([2, 0, 1]);
 });

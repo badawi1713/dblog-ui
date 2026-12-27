@@ -15,7 +15,8 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Proyek pertama selebar halaman, sisanya berpasangan | Owner menentukan mana yang utama lewat urutan di admin |
 | Pita bergelombang dan garis miring | Atap kios Story of Seasons. Hanya untuk pengalaman, jurnal, dan saringan |
 | Satu warna dan ikon per kategori | Isi kalender terbaca tanpa membuka catatan. Tulisan kategori selalu ikut, jadi arti tidak bergantung pada warna |
-| Lima warna ubin, melebihi batas 3 warna antislop | Tiap warna punya satu arti tetap, dan hanya dipakai di ubin dan hari kalender |
+| Delapan warna ubin, melebihi batas 3 warna antislop | Pemilik memilih warna dan ikon tiap kategori di admin. Pilihannya dibatasi supaya ikon gelapnya selalu terbaca, dan warnanya hanya dipakai di ubin dan kalender |
+| Galeri masonry | Gambar tegak dan melebar tampil dalam bentuk aslinya. Yang sangat memanjang dipotong |
 | Baloo 2 untuk judul dan angka | Bulat dan tebal, cocok dengan papan nama |
 | Nunito untuk antarmuka dan bacaan | Ujung hurufnya bulat, tetap jelas di ukuran kecil |
 | Radius 14, 20, dan 32 | Tombol dan isian, gambar, lalu panel |

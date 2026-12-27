@@ -21,6 +21,7 @@ export const Route = createFileRoute('/admin')({
 
 const menu = [
   { to: '/admin', label: 'Catatan', exact: true },
+  { to: '/admin/kategori', label: 'Kategori', exact: false },
   { to: '/admin/proyek', label: 'Proyek', exact: false },
   { to: '/admin/pengalaman', label: 'Pengalaman', exact: false },
   { to: '/admin/profil', label: 'Profil', exact: false },
@@ -40,8 +41,8 @@ function AdminLayout() {
   return (
     <div className="min-h-dvh pb-16">
       <header className="shell flex min-h-16 flex-wrap items-center justify-between gap-x-4">
-        <nav aria-label="Admin" className="order-last -mx-2.5 w-full overflow-x-auto lg:order-none lg:mx-0 lg:w-auto">
-          <ul className="flex">
+        <nav aria-label="Admin" className="order-last -mx-2.5 w-full lg:order-none lg:mx-0 lg:w-auto">
+          <ul className="flex flex-wrap">
             {menu.map(({ to, label, exact }) => (
               <li key={to}><Link to={to} activeOptions={{ exact, includeSearch: false }} className="flex min-h-11 items-center px-2.5 font-bold sm:px-3 sm:text-lg hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">{label}</Link></li>
             ))}

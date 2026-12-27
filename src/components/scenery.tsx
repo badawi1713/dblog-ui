@@ -1,3 +1,4 @@
+// `y` adalah tinggi tanah di titik `x`, ditambah sekitar 3 supaya pangkal batangnya tertanam. Hitung ulang kalau lengkung bukit diubah.
 const tree = (x: number, y: number, size: number) => (
   <g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
     <rect x="-5" y="-26" width="10" height="28" rx="4" className="fill-field" />
@@ -12,9 +13,9 @@ export function Scenery({ className = '' }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" className={`block w-full overflow-visible ${className}`}>
       <path d="M0 150Q200 60 420 120T860 110T1260 90T1600 140V260H0Z" className="fill-hill" />
-      {[tree(230, 104, 0.8), tree(660, 124, 0.65), tree(1330, 98, 0.85), tree(1430, 108, 0.6)]}
+      {[tree(230, 99, 0.8), tree(660, 149, 0.65), tree(1330, 110, 0.85), tree(1430, 129, 0.6)]}
       <path d="M0 210Q260 130 560 190T1080 180T1600 200V260H0Z" className="fill-grass" />
-      {[tree(110, 196, 1.05), tree(980, 184, 0.95), tree(1510, 196, 1.15)]}
+      {[tree(110, 186, 1.05), tree(980, 207, 0.95), tree(1510, 179, 1.15)]}
     </svg>
   );
 }

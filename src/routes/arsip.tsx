@@ -3,10 +3,10 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { CategoryTile } from '~/components/category';
 import { EntryList } from '~/components/entry-list';
 import { apiFetch, type Category, type EntrySummary, type Page, query, type Tag } from '~/lib/api';
-import { categories, categoryLabel, formatMonth } from '~/lib/format';
+import { formatMonth } from '~/lib/format';
 import { pageHead, siteUrlOf } from '~/lib/seo';
 
-interface Search { cari?: string; kategori?: Category; tag?: string; bulan?: string; halaman?: number }
+interface Search { cari?: string; kategori?: string; tag?: string; bulan?: string; halaman?: number }
 
 const text = (value: unknown) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim().slice(0, 80) || undefined : undefined);
 
@@ -17,19 +17,20 @@ export const Route = createFileRoute('/arsip')({
     const search: Search = {};
     const cari = text(raw.cari); if (cari) search.cari = cari;
     const tag = text(raw.tag); if (tag) search.tag = tag;
-    if (categories.includes(raw.kategori as Category)) search.kategori = raw.kategori as Category;
+    const kategori = text(raw.kategori); if (kategori) search.kategori = kategori;
     if (typeof raw.bulan === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(raw.bulan)) search.bulan = raw.bulan;
     if (Number.isInteger(page) && page > 1 && page <= 10_000) search.halaman = page;
     return search;
   },
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
-    const [entries, tags, months] = await Promise.all([
+    const [entries, categories, tags, months] = await Promise.all([
       apiFetch<Page<EntrySummary>>(`/entries${query({ search: deps.cari, category: deps.kategori, tag: deps.tag, month: deps.bulan, page: deps.halaman })}`),
+      apiFetch<{ data: Category[] }>('/categories'),
       apiFetch<{ data: (Tag & { count: number })[] }>('/tags'),
       apiFetch<{ data: { month: string; count: number }[] }>('/archive-months'),
     ]);
-    return { entries, tags: tags.data, months: months.data };
+    return { entries, categories: categories.data, tags: tags.data, months: months.data };
   },
   head: ({ matches, match }) => {
     const head = pageHead(siteUrlOf(matches), { title: 'Jurnal', description: 'Semua catatan, bisa dicari dan disaring menurut kategori, tag, dan bulan.', path: '/arsip' });
@@ -53,7 +54,7 @@ function groupByMonth(entries: EntrySummary[], searching: boolean): { month: str
 }
 
 function Archive() {
-  const { entries, tags, months } = Route.useLoaderData();
+  const { entries, categories, tags, months } = Route.useLoaderData();
   const search = Route.useSearch();
   const filtered = Boolean(search.cari || search.kategori || search.tag || search.bulan);
   const { current_page: page, last_page: last, total } = entries.meta;
@@ -74,8 +75,8 @@ function Archive() {
           <nav aria-label="Kategori">
             <ul className="-mx-3 flex flex-wrap gap-x-2 sm:gap-x-6">
               {categories.map((category) => (
-                <li key={category}>
-                  <Link to="/arsip" search={{ kategori: category }} className="flex min-h-14 items-center gap-3 rounded-pill py-2 pr-5 pl-2 font-display text-xl font-bold hover:bg-paper aria-[current=page]:bg-paper aria-[current=page]:text-primary sm:text-title"><CategoryTile category={category} className="size-11 rounded-control" size={24} />{categoryLabel[category]}</Link>
+                <li key={category.slug}>
+                  <Link to="/arsip" search={{ kategori: category.slug }} className="flex min-h-14 items-center gap-3 rounded-pill py-2 pr-5 pl-2 font-display text-xl font-bold hover:bg-paper aria-[current=page]:bg-paper aria-[current=page]:text-primary sm:text-title"><CategoryTile category={category} className="size-11 rounded-control" size={24} />{category.name}</Link>
                 </li>
               ))}
             </ul>

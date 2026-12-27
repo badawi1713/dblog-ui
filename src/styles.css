@@ -31,11 +31,15 @@
   --color-scrim: #14262b99;
   /* Ubin kategori sama di kedua tema, jadi ikonnya selalu memakai tinta gelap. */
   --color-tile-ink: #3c2e22;
-  --color-gym: #f8a78f;
-  --color-pokemon: #ffd154;
-  --color-gambar: #cdb9f0;
-  --color-kode: #8fd3cb;
-  --color-harian: #a9da8f;
+  --color-sign: #ffd154;
+  --color-tile-coral: #f8a78f;
+  --color-tile-yellow: #ffd154;
+  --color-tile-lilac: #cdb9f0;
+  --color-tile-teal: #8fd3cb;
+  --color-tile-green: #a9da8f;
+  --color-tile-sky: #a5cdf3;
+  --color-tile-pink: #f5b5d0;
+  --color-tile-sand: #e2cc9a;
   --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
   --font-display: 'Baloo 2 Variable', ui-rounded, system-ui, sans-serif;
   --font-code: ui-monospace, 'SF Mono', Menlo, monospace;
@@ -86,6 +90,15 @@
   &::before, &::after { content: ''; position: absolute; inset-inline: 0; height: 16px; background-size: 40px 16px; background-position-x: center; }
   &::before { bottom: 100%; background-image: radial-gradient(20px 16px at 50% 100%, var(--edge) 97%, transparent); }
   &::after { top: 100%; background-image: radial-gradient(20px 16px at 50% 0, var(--edge) 97%, transparent); }
+}
+/* Tiap baris setinggi 1/50 lebar kolom. Jarak bawahnya 3 baris, lihat components/gallery.tsx. */
+@utility masonry {
+  --cols: 2; --gap: 12px;
+  --row: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols) / 50);
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: var(--row); grid-auto-flow: dense; column-gap: var(--gap);
+  > li { margin-bottom: var(--gap); }
+  @media (min-width: 40rem) { --gap: 20px; }
+  @media (min-width: 64rem) { --cols: 3; }
 }
 @utility stripes { background-image: repeating-linear-gradient(-45deg, transparent 0 16px, color-mix(in oklab, var(--color-paper) 14%, transparent) 16px 32px); }
 @utility panel { border: 2px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-raised); }
