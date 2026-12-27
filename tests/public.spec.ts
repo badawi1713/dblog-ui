@@ -196,3 +196,15 @@ test('semua pohon menancap di tanah', async ({ page }) => {
   });
   expect(floating).toBe(0);
 });
+
+test('tombol semua catatan ada juga di bawah daftar dan membuka jurnal dari atas', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const region = page.getByRole('region', { name: 'Catatan terbaru' });
+  const buttons = region.getByRole('link', { name: /^Buka semua \d+ catatan$/ });
+  await expect(buttons).toHaveCount(2);
+  const list = (await region.getByRole('list').first().boundingBox())!;
+  expect((await buttons.last().boundingBox())!.y).toBeGreaterThan(list.y + list.height);
+  await buttons.last().click();
+  await expect(page).toHaveURL('/arsip');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});

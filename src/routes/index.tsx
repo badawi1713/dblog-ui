@@ -40,6 +40,7 @@ export const Route = createFileRoute('/')({
 function Home() {
   const { profile, categories, gallery, recent, month, tracked } = Route.useLoaderData();
   const galleries = categories.filter((category) => category.show_in_gallery);
+  const allEntries = recent.meta.total > recent.data.length && <Link to="/arsip" className="button button-quiet">Buka semua {recent.meta.total} catatan</Link>;
   return (
     <>
       <section className="relative overflow-hidden bg-sky">
@@ -66,10 +67,14 @@ function Home() {
       <section aria-labelledby="judul-jurnal" className="shell mt-(--section-gap-s)">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <h2 id="judul-jurnal" className="text-section">Catatan terbaru</h2>
-          {recent.meta.total > recent.data.length && <Link to="/arsip" className="button button-quiet">Buka semua {recent.meta.total} catatan</Link>}
+          {allEntries}
         </div>
         {recent.data.length > 0 ? (
-          <EntryList entries={recent.data} heading="h3" />
+          <>
+            <EntryList entries={recent.data} heading="h3" />
+            {/* Diulang di sini, supaya yang selesai membaca daftar tidak perlu naik lagi. */}
+            {allEntries && <div className="mt-10 flex justify-center">{allEntries}</div>}
+          </>
         ) : (
           <p className="panel p-8 text-lead sm:p-12">Belum ada catatan. Sambil nunggu, <Link to="/tentang" className="link">lihat proyek dan pengalamanku</Link>.</p>
         )}
