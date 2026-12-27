@@ -30,7 +30,7 @@ function AdminList() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-4xl">Catatan</h1>
-        <Link to="/admin/catatan/$id" params={{ id: 'baru' }} className="button button-primary">Tulis catatan</Link>
+        <Link to="/admin/catatan/$id" params={{ id: 'baru' }} className="button button-primary"><span>Tulis<span className="max-sm:sr-only"> catatan</span></span></Link>
       </div>
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <nav aria-label="Status">
@@ -47,17 +47,17 @@ function AdminList() {
       {data.length > 0 ? (
         <ul className="mt-6 divide-y-2 divide-line border-y-2 border-line">
           {data.map((entry) => (
-            <li key={entry.id} className="group relative flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
-              <div className="min-w-0">
+            <li key={entry.id} className="group relative flex flex-wrap items-baseline gap-x-4 py-4">
+              <div className="min-w-0 flex-1">
                 <Link to="/admin/catatan/$id" params={{ id: entry.id }} className="text-lg font-bold wrap-anywhere underline-offset-4 after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{entry.title}</Link>
                 <p className="flex flex-wrap gap-x-3 text-muted">
                   {entry.number !== null && <span className="font-medium text-primary">{formatNumber(entry.number)}</span>}
                   <span>{entry.category.name}</span>
                   <time dateTime={entry.entry_date}>{formatDay(entry.entry_date)}</time>
                 </p>
-                <Stamps record={entry} />
               </div>
               <span className={entry.status === 'publik' ? 'font-bold' : 'text-muted'}>{statusLabel[entry.status]}</span>
+              <Stamps record={entry} className="basis-full" />
             </li>
           ))}
         </ul>

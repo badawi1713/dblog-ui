@@ -22,7 +22,7 @@ export function Field({ label, hint, errors, children }: FieldProps) {
 }
 
 /** Memakai <dialog> bawaan browser: fokus terkurung di dalam dan Escape menutupnya. */
-export function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Dialog({ open, onClose, title, low = false, children }: { open: boolean; onClose: () => void; title: string; /** Menempel di bawah layar, dekat jempol. */ low?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -32,7 +32,7 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
   }, [open]);
   return (
     <dialog ref={ref} aria-labelledby={titleId} onClose={onClose}
-      className="m-auto w-[min(480px,calc(100%-32px))] rounded-panel border-2 border-line bg-paper p-6 text-ink backdrop:bg-scrim">
+      className={`${low ? 'mx-auto mt-auto mb-[max(16px,env(safe-area-inset-bottom))]' : 'm-auto'} w-[min(480px,calc(100%-32px))] rounded-panel border-2 border-line bg-paper p-6 text-ink backdrop:bg-scrim`}>
       <h2 id={titleId} className="text-title">{title}</h2>
       {open && children}
     </dialog>

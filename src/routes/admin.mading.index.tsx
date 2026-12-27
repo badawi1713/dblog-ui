@@ -49,8 +49,8 @@ function AdminBoard() {
       </div>
       <div className="mt-5"><MadingTabs /></div>
       <nav aria-label="Status catatan" className="mt-6 border-b-2 border-line">
-        <ul className="-mx-3 flex flex-wrap">
-          {(Object.keys(filters) as Filter[]).map((key) => <li key={key}><Link to="/admin/mading" search={{ status: key === 'menunggu' ? undefined : key }} aria-current={key === status ? 'page' : undefined} className="flex min-h-11 items-center px-3 text-muted hover:text-ink aria-[current=page]:font-bold aria-[current=page]:text-primary">{filters[key]} ({counts[key]})</Link></li>)}
+        <ul className="grid grid-cols-4 sm:-mx-3 sm:flex">
+          {(Object.keys(filters) as Filter[]).map((key) => <li key={key}><Link to="/admin/mading" search={{ status: key === 'menunggu' ? undefined : key }} aria-current={key === status ? 'page' : undefined} className="flex min-h-13 items-center justify-center gap-x-1 text-muted max-sm:flex-col max-sm:text-sm hover:text-ink aria-[current=page]:font-bold aria-[current=page]:text-primary sm:min-h-11 sm:px-3">{filters[key]} <span className="tabular-nums">({counts[key]})</span></Link></li>)}
         </ul>
       </nav>
       {data.length === 0 && <p className="py-12 text-lead text-muted">{empty[status]}</p>}

@@ -13,7 +13,7 @@ export const Route = createFileRoute('/admin/pengalaman/')({
       <>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-4xl">Pengalaman</h1>
-          <Link to="/admin/pengalaman/$id" params={{ id: 'baru' }} className="button button-primary">Tambah pengalaman</Link>
+          <Link to="/admin/pengalaman/$id" params={{ id: 'baru' }} className="button button-primary"><span>Tambah<span className="max-sm:sr-only"> pengalaman</span></span></Link>
         </div>
         {experiences.length > 0 ? (
           <ul className="mt-6 divide-y-2 divide-line border-y-2 border-line">

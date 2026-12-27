@@ -23,7 +23,7 @@ export const Route = createFileRoute('/admin/mading/kalender/')({
       <>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-4xl">Mading</h1>
-          <Link to="/admin/mading/kalender/$id" params={{ id: 'baru' }} className="button button-primary">Tambah Acara</Link>
+          <Link to="/admin/mading/kalender/$id" params={{ id: 'baru' }} className="button button-primary"><span>Tambah<span className="max-sm:sr-only"> Acara</span></span></Link>
         </div>
         <div className="mt-5"><MadingTabs /></div>
         <div className="mt-6 flex items-center gap-3">

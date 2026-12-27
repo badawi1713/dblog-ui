@@ -12,7 +12,7 @@ export const Route = createFileRoute('/admin/kategori/')({
       <>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-4xl">Kategori</h1>
-          <Link to="/admin/kategori/$id" params={{ id: 'baru' }} className="button button-primary">Tambah kategori</Link>
+          <Link to="/admin/kategori/$id" params={{ id: 'baru' }} className="button button-primary"><span>Tambah<span className="max-sm:sr-only"> kategori</span></span></Link>
         </div>
         <ul className="mt-6 divide-y-2 divide-line border-y-2 border-line">
           {Route.useLoaderData().map((category) => (

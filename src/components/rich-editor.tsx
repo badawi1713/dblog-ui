@@ -113,7 +113,8 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
   return (
     <div className="rounded-image border-2 border-field bg-paper focus-within:border-primary">
       <div role="toolbar" aria-label="Format tulisan" className="sticky top-0 z-10 rounded-t-image border-b border-line bg-raised p-1.5">
-        <div className="flex flex-wrap gap-0.5">
+        {/* Di HP cukup satu baris yang digeser, supaya tulisannya tetap kelihatan di atas keyboard. Jaraknya membuat ikon di ujung terpotong, tanda masih ada lanjutannya. */}
+        <div className="flex gap-0.5 max-sm:gap-1.5 max-sm:overflow-x-auto max-sm:overscroll-x-contain sm:flex-wrap">
           <Tool label="Undo" disabled={!state.undo} onClick={() => chain().undo().run()}><ArrowUUpLeftIcon aria-hidden size={20} /></Tool>
           <Tool label="Redo" disabled={!state.redo} onClick={() => chain().redo().run()}><ArrowUUpRightIcon aria-hidden size={20} /></Tool>
           {markButtons}
@@ -154,7 +155,7 @@ function Tool({ label, pressed, disabled, onClick, children }: { label: string; 
   return (
     // mousedown dicegah supaya pilihan teks di editor tidak hilang saat tombol ditekan.
     <button type="button" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={onClick}
-      className="grid size-11 place-items-center rounded-control hover:bg-moss lg:w-[38px] active:translate-y-px disabled:opacity-40 aria-pressed:bg-primary aria-pressed:text-on-primary">{children}</button>
+      className="grid size-11 shrink-0 place-items-center rounded-control hover:bg-moss lg:w-[38px] active:translate-y-px disabled:opacity-40 aria-pressed:bg-primary aria-pressed:text-on-primary">{children}</button>
   );
 }
 

@@ -29,7 +29,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Enam warna pastel kertas tempel, sama di kedua tema | Permintaan owner. Penulis memilih sendiri, dan tulisannya selalu tinta gelap supaya terbaca |
 | Emoji hanya di balasan dan isi yang diketik orang | Balasan emoji adalah permintaan owner. Ikon antarmuka tetap Phosphor |
 | Warna kalender Mading selalu ditemani daftar acaranya | Jenis hari terbaca tanpa mengandalkan warna |
-| Navigasi bawah di HP | Terjangkau jempol |
+| Navigasi bawah di HP, juga di admin | Terjangkau jempol. Di halaman edit admin diganti tombol kembali, karena bawah layar dipakai tombol Simpan |
 | Tombol kembali ke atas berwarna papan nama | Beranda panjang. Muncul setelah satu layar, dan bingkai kremnya membuatnya terlihat di atas pita mana pun |
 | Foto catatan berbingkai polaroid dengan selotip | Permintaan owner. Foto tampil utuh dengan tanggalnya, seperti foto yang ditempel di buku harian |
 | Scrollbar tipis berwarna tema | Permintaan owner |

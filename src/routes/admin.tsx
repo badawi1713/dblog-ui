@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
+import { AdminBack, AdminBottomNav, AdminTopNav } from '~/components/admin-nav';
 import { AdminSkeleton } from '~/components/skeletons';
 import { ErrorPage } from '~/components/page-states';
 import { ThemeToggle } from '~/components/theme-toggle';
@@ -20,16 +21,6 @@ export const Route = createFileRoute('/admin')({
   component: AdminLayout,
 });
 
-const menu = [
-  { to: '/admin', label: 'Catatan', exact: true },
-  { to: '/admin/kategori', label: 'Kategori', exact: false },
-  { to: '/admin/proyek', label: 'Proyek', exact: false },
-  { to: '/admin/pengalaman', label: 'Pengalaman', exact: false },
-  { to: '/admin/mading', label: 'Mading', exact: false },
-  { to: '/admin/profil', label: 'Profil', exact: false },
-  { to: '/admin/aktivitas', label: 'Aktivitas', exact: false },
-] as const;
-
 function AdminLayout() {
   const router = useRouter();
   const { waiting } = Route.useLoaderData();
@@ -43,23 +34,20 @@ function AdminLayout() {
     await router.navigate({ to: '/admin/masuk' });
   }
   return (
-    <div className="min-h-dvh pb-16">
-      <header className="shell flex min-h-16 flex-wrap items-center justify-between gap-x-4">
-        <nav aria-label="Admin" className="order-last -mx-2.5 w-full lg:order-0 lg:mx-0 lg:w-auto">
-          <ul className="flex flex-wrap">
-            {menu.map(({ to, label, exact }) => (
-              <li key={to}><Link to={to} activeOptions={{ exact, includeSearch: false }} className="flex min-h-11 items-center px-2.5 font-bold sm:px-3 sm:text-lg hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"><span>{label}{to === '/admin/mading' && waiting > 0 && <span className="ml-1.5 inline-block rounded-pill bg-primary px-2 text-sm leading-6 text-on-primary">{waiting}<span className="sr-only"> menunggu review</span></span>}</span></Link></li>
-            ))}
-          </ul>
-        </nav>
-        <div className="flex ml-auto items-center gap-1 lg:ml-0">
-          <Link to="/" className="flex min-h-11 items-center px-3 text-muted hover:text-ink">Lihat Website</Link>
-          <button type="button" onClick={logout} className="min-h-11 px-3 text-muted hover:text-ink">Keluar</button>
+    // Ruang bawahnya setinggi menu HP, supaya baris terakhir tidak tertutup.
+    <div className="min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom))] has-[form_.save-bar]:pb-0 lg:pb-16">
+      <header className="shell flex min-h-14 items-center justify-between gap-x-4 lg:min-h-16">
+        <AdminBack />
+        <AdminTopNav waiting={waiting} />
+        <div className="flex items-center gap-1">
+          <Link to="/" className="flex min-h-11 items-center px-3 text-muted hover:text-ink max-lg:hidden">Lihat Website</Link>
+          <button type="button" onClick={logout} className="min-h-11 px-3 text-muted hover:text-ink max-lg:hidden">Keluar</button>
           <ThemeToggle />
         </div>
       </header>
       {failed && <p role="alert" className="shell text-danger">Kamu belum keluar, karena servernya nggak menjawab. Cek internetmu, lalu coba lagi.</p>}
-      <main className="shell pt-6"><Outlet /></main>
+      <main className="shell pt-3 lg:pt-6"><Outlet /></main>
+      <AdminBottomNav waiting={waiting} onLogout={logout} />
     </div>
   );
 }

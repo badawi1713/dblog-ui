@@ -19,7 +19,8 @@ test('perubahan di admin muncul di Aktivitas, dan tiap data menampilkan waktunya
   await expect(page.getByRole('listitem').filter({ hasText: company })).toContainText(/Dibuat .+ oleh .+@.+Diubah .+ oleh .+@/);
 
   await page.getByRole('link', { name: 'Aktivitas' }).click();
-  await page.getByRole('navigation', { name: 'Jenis data' }).getByRole('link', { name: 'Pengalaman' }).click();
+  if (page.viewportSize()!.width < 640) await page.getByLabel('Jenis', { exact: true }).selectOption('Pengalaman');
+  else await page.getByRole('navigation', { name: 'Jenis data' }).getByRole('link', { name: 'Pengalaman' }).click();
   const row = page.getByRole('main').locator('ol > li').filter({ hasText: company }).first();
   await expect(row).toContainText(`Mengubah pengalaman Manajer, ${company}`);
   await expect(row).toContainText('dari Kasir jadi Manajer');

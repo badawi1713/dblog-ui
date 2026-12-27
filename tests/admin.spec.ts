@@ -61,7 +61,9 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
   expect(await (await visitor.request.get('/sitemap.xml')).text()).not.toContain(slug);
 
   await page.getByLabel('Cuplikan').fill('belum disimpan');
-  await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Profil' }).click();
+  // Di HP halaman edit punya tombol kembali, di layar lebar menunya di atas.
+  if (page.viewportSize()!.width < 1024) await page.getByRole('banner').getByRole('link', { name: 'Catatan' }).click();
+  else await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Profil' }).click();
   const leave = page.getByRole('dialog', { name: 'Belum disimpan, nih' });
   await expect(leave).toBeVisible();
   await page.keyboard.press('Escape');
