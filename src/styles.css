@@ -144,7 +144,7 @@
 .prose {
   font-size: 1.1875rem; line-height: 1.7; overflow-wrap: break-word;
   > * + * { margin-top: 1.25em; }
-  > :not(img, pre, .table-scroll) { max-width: 65ch; }
+  > :not(img, pre, .table-scroll, .photo-grid) { max-width: 65ch; }
   h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); font-weight: 700; line-height: 1.25; margin-top: 2em; + * { margin-top: 0.75em; } }
   h2 { font-size: 2rem; }
   h3 { font-size: 1.5rem; }
@@ -153,6 +153,8 @@
   ul { list-style: disc; } ol { list-style: decimal; }
   ul, ol { padding-left: 1.4em; } li + li { margin-top: 0.4em; } li::marker { color: var(--color-muted); }
   img { height: auto; max-width: 100%; border-radius: var(--radius-image); }
+  /* Foto terakhir yang sendirian dibiarkan selebar satu kolom, supaya tidak mendadak lebih besar dari yang lain. */
+  .photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 12px; img { width: 100%; } }
   blockquote { padding-left: 1.4em; color: var(--color-muted); font-style: italic; }
   code { font-family: var(--font-code); font-size: 0.875em; background: var(--color-raised); border-radius: 4px; padding: 0.15em 0.35em; }
   pre { overflow-x: auto; background: var(--color-raised); border-radius: var(--radius-control); padding: var(--space-md); line-height: 1.55; code { background: none; padding: 0; } }

@@ -51,3 +51,21 @@ describe('plainText', () => {
     expect(cut).toMatch(/kata\.\.\.$/);
   });
 });
+
+describe('kisi foto', () => {
+  const photo = (n: number) => `![Foto ${n}](/api/v1/media/00000000-0000-4000-8000-00000000000${n}#1200x900)`;
+
+  it('mengumpulkan foto yang berurutan, dan memisahkannya saat ada teks', () => {
+    const html = renderMarkdown([photo(1), photo(2), 'Lalu pulang.', `${photo(3)}\n${photo(4)}`].join('\n\n'));
+    expect(html.match(/class="photo-grid"/g)).toHaveLength(2);
+    expect(html.match(/<img /g)).toHaveLength(4);
+    expect(html).toContain('45vw');
+    expect(html).toContain('<p>Lalu pulang.</p>');
+  });
+
+  it('membiarkan satu foto, foto di tengah kalimat, dan alamat luar', () => {
+    for (const source of [photo(1), `Lihat ${photo(1)} dan ${photo(2)}`, '![a](https://luar.example/a.png)\n\n![b](https://luar.example/b.png)']) {
+      expect(renderMarkdown(source)).not.toContain('photo-grid');
+    }
+  });
+});

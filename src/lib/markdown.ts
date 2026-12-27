@@ -20,7 +20,7 @@ md.renderer.rules.image = (tokens, index) => {
   const id = src.split('#')[0]!.split('/').at(-1)!;
   const size = match[1] ? ` width="${match[1]}" height="${match[2]}"` : '';
   const srcSet = match[1] && mediaSrcSet({ id, width: Number(match[1]) });
-  const sources = srcSet ? ` srcset="${srcSet}" sizes="(min-width: 64rem) 800px, 90vw"` : '';
+  const sources = srcSet ? ` srcset="${srcSet}" sizes="${token.meta?.gallery ? '(min-width: 64rem) 400px, 45vw' : '(min-width: 64rem) 800px, 90vw'}"` : '';
   return `<img src="${md.utils.escapeHtml(src.split('#')[0]!)}" alt="${alt}"${size}${sources} loading="lazy" decoding="async">`;
 };
 
@@ -38,6 +38,33 @@ md.renderer.rules.link_open = (tokens, index, options, _env, self) => {
   if (/^https?:/i.test(String(token.attrGet('href') ?? ''))) token.attrSet('rel', 'noopener');
   return self.renderToken(tokens, index, options);
 };
+
+// Foto yang berurutan tanpa teks di antaranya dikumpulkan jadi kisi, supaya catatan berisi banyak foto tidak terlalu panjang.
+md.core.ruler.push('photo_grid', (state) => {
+  const { tokens } = state;
+  const photosAt = (i: number) => {
+    const parts = tokens[i]?.type === 'paragraph_open' && tokens[i]!.level === 0 ? (tokens[i + 1]?.children ?? []) : [];
+    const photos = parts.filter((part) => part.type === 'image' && OWN_IMAGE.test(String(part.attrGet('src') ?? '')));
+    return photos.length > 0 && parts.every((part) => photos.includes(part) || part.type === 'softbreak') ? photos : [];
+  };
+  const result: typeof tokens = [];
+  for (let i = 0; i < tokens.length;) {
+    const photos = [];
+    let end = i;
+    for (let own = photosAt(end); own.length > 0; own = photosAt(end)) { photos.push(...own); end += 3; }
+    if (photos.length > 1) {
+      for (const photo of photos) photo.meta = { gallery: true };
+      result.push(new state.Token('photo_grid_open', 'div', 1), ...tokens.slice(i, end).filter((token) => token.type === 'inline'), new state.Token('photo_grid_close', 'div', -1));
+      i = end;
+    } else {
+      result.push(tokens[i]!);
+      i += 1;
+    }
+  }
+  state.tokens = result;
+});
+md.renderer.rules.photo_grid_open = () => '<div class="photo-grid">';
+md.renderer.rules.photo_grid_close = () => '</div>\n';
 
 // Tabel lebar digeser di dalam kotaknya sendiri, bukan melebarkan halaman.
 md.renderer.rules.table_open = () => '<div class="table-scroll" tabindex="0" role="region" aria-label="Tabel"><table>';
