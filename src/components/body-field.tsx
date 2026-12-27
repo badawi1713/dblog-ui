@@ -7,7 +7,7 @@ import { ImageDialog } from './image-dialog';
 import { RichEditor, type RichEditorHandle } from './rich-editor';
 
 type Mode = 'visual' | 'markdown' | 'pratinjau';
-const modes: Record<Mode, string> = { visual: 'Visual', markdown: 'Markdown', pratinjau: 'Pratinjau' };
+const modes: Record<Mode, string> = { visual: 'Visual', markdown: 'Markdown', pratinjau: 'Preview' };
 
 export function BodyField({ label, value, onChange, errors }: { label: string; value: string; onChange: (value: string) => void; errors?: string[] | undefined }) {
   const id = useId();
@@ -43,7 +43,7 @@ export function BodyField({ label, value, onChange, errors }: { label: string; v
           ))}
         </div>
       </div>
-      {locked && <p role="status" className="mb-3 text-muted">Tulisan ini memuat format yang belum didukung editor visual, jadi dibuka sebagai Markdown.</p>}
+      {locked && <p role="status" className="mb-3 text-muted">Ada format yang belum bisa dibuka di editor visual, jadi tulisan ini dibuka sebagai Markdown.</p>}
       {mode === 'visual' && <RichEditor ref={editor} label={label} value={value} describedBy={describedBy} onChange={onChange} onImage={(file) => setPicking({ file })} />}
       {mode === 'markdown' && (
         <>

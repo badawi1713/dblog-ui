@@ -58,7 +58,7 @@ function AdminList() {
           ))}
         </ul>
       ) : (
-        <p className="mt-6 border-y-2 border-line py-10 text-lg text-muted">{filtered ? 'Tidak ada catatan yang cocok.' : 'Belum ada catatan. Mulai dari latihan atau gambar hari ini.'}</p>
+        <p className="mt-6 border-y-2 border-line py-10 text-lg text-muted">{filtered ? 'Nggak ada catatan yang cocok.' : 'Belum ada catatan. Mulai dari latihan atau gambar hari ini.'}</p>
       )}
       {meta.last_page > 1 && (
         <nav aria-label="Halaman" className="mt-6 flex items-center justify-between gap-4">

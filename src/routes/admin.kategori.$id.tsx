@@ -43,7 +43,7 @@ function CategoryForm({ category, justCreated }: { category: AdminCategory | nul
   return (
     <form onSubmit={record.submit} noValidate className="max-w-2xl space-y-8">
       <h1 className="flex items-center gap-4 text-4xl"><CategoryTile category={form} className="size-16 rounded-image" size={36} />{saved ? 'Edit kategori' : 'Kategori baru'}</h1>
-      <Field label="Nama" hint="Terlihat semua orang di beranda dan halaman Jurnal." errors={details.name}>{(props) => <input {...props} value={form.name} maxLength={24} onChange={(e) => set('name', e.target.value)} className="field text-xl font-bold" />}</Field>
+      <Field label="Nama" hint="Muncul di beranda dan halaman Jurnal." errors={details.name}>{(props) => <input {...props} value={form.name} maxLength={24} onChange={(e) => set('name', e.target.value)} className="field text-xl font-bold" />}</Field>
       <fieldset>
         <legend className="mb-2 font-bold">Ikon</legend>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-1.5">
@@ -68,10 +68,10 @@ function CategoryForm({ category, justCreated }: { category: AdminCategory | nul
       </fieldset>
       <label className="flex min-h-11 cursor-pointer items-start gap-3">
         <input type="checkbox" checked={form.show_in_gallery} onChange={(e) => set('show_in_gallery', e.target.checked)} className="mt-1 size-5 accent-primary" />
-        <span><span className="font-bold">Tampil di galeri</span><span className="block text-sm text-muted">Catatan publik yang punya gambar sampul muncul di galeri beranda.</span></span>
+        <span><span className="font-bold">Tampil di galeri</span><span className="block text-sm text-muted">Catatan publik yang punya gambar cover muncul di galeri beranda.</span></span>
       </label>
-      <Field label="Urutan" hint="Angka kecil tampil lebih dulu." errors={details.position}>{(props) => <input {...props} value={form.position} inputMode="numeric" maxLength={3} onChange={(e) => set('position', e.target.value)} className="field max-w-32" />}</Field>
-      <SaveBar record={record} deleting={{ button: 'Hapus kategori', title: 'Hapus kategori ini?', text: `"${saved?.name}" akan hilang dari website. Kategori yang masih dipakai catatan tidak bisa dihapus.` }} />
+      <Field label="Urutan" hint="Angka kecil muncul duluan." errors={details.position}>{(props) => <input {...props} value={form.position} inputMode="numeric" maxLength={3} onChange={(e) => set('position', e.target.value)} className="field max-w-32" />}</Field>
+      <SaveBar record={record} deleting={{ button: 'Hapus kategori', title: 'Hapus kategori ini?', text: `"${saved?.name}" akan hilang dari website. Kategori yang masih dipakai catatan nggak bisa dihapus.` }} />
     </form>
   );
 }

@@ -71,7 +71,7 @@ function Home() {
         {recent.data.length > 0 ? (
           <EntryList entries={recent.data} heading="h3" />
         ) : (
-          <p className="panel p-8 text-lead sm:p-12">Belum ada catatan. Sementara itu, <Link to="/tentang" className="link">lihat proyek dan pengalamanku</Link>.</p>
+          <p className="panel p-8 text-lead sm:p-12">Belum ada catatan. Sambil nunggu, <Link to="/tentang" className="link">lihat proyek dan pengalamanku</Link>.</p>
         )}
       </section>
 

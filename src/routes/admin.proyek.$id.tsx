@@ -51,7 +51,7 @@ function ProjectForm({ project, justCreated }: { project: ProjectDetail | null; 
         <div className="min-w-0 space-y-6">
           <h1 className="text-4xl">{saved ? 'Edit proyek' : 'Proyek baru'}</h1>
           <Field label="Nama proyek" errors={details.title}>{(props) => <input {...props} {...text('title')} maxLength={120} className="field text-xl font-bold" />}</Field>
-          <Field label="Ringkasan" hint="Satu atau dua kalimat. Tampil di beranda dan hasil pencarian Google." errors={details.summary}>
+          <Field label="Ringkasan" hint="Satu atau dua kalimat. Muncul di daftar proyek dan hasil pencarian Google." errors={details.summary}>
             {(props) => <textarea {...props} {...text('summary')} rows={2} maxLength={300} className="field" />}
           </Field>
           <BodyField label="Cerita proyek" value={form.body_md} onChange={(value) => set('body_md', value)} errors={details.body_md} />
@@ -61,10 +61,10 @@ function ProjectForm({ project, justCreated }: { project: ProjectDetail | null; 
           <PictureField label="Gambar proyek" noun="gambar" value={form.cover} errors={details.cover_id} onOpen={cover.open} onClear={() => set('cover', null)} />
           <Field label="Peran" hint="Misalnya: Frontend, dari desain sampai rilis." errors={details.role}>{(props) => <input {...props} {...text('role')} maxLength={80} className="field" />}</Field>
           <Field label="Tahun" errors={details.year}>{(props) => <input {...props} {...text('year')} inputMode="numeric" maxLength={4} className="field" />}</Field>
-          <Field label="Teknologi" hint="Pisahkan dengan koma." errors={errorsOf(details, 'stack')}>{(props) => <input {...props} {...text('stack')} className="field" />}</Field>
-          <Field label="Alamat website" errors={details.url}>{(props) => <input {...props} {...text('url')} type="url" placeholder="https://" className="field" />}</Field>
-          <Field label="Alamat kode sumber" errors={details.repo_url}>{(props) => <input {...props} {...text('repo_url')} type="url" placeholder="https://" className="field" />}</Field>
-          <Field label="Urutan" hint="Angka kecil tampil lebih dulu." errors={details.position}>{(props) => <input {...props} {...text('position')} inputMode="numeric" maxLength={3} className="field" />}</Field>
+          <Field label="Teknologi" hint="Pisahkan pakai koma." errors={errorsOf(details, 'stack')}>{(props) => <input {...props} {...text('stack')} className="field" />}</Field>
+          <Field label="Link website" errors={details.url}>{(props) => <input {...props} {...text('url')} type="url" placeholder="https://" className="field" />}</Field>
+          <Field label="Link source code" errors={details.repo_url}>{(props) => <input {...props} {...text('repo_url')} type="url" placeholder="https://" className="field" />}</Field>
+          <Field label="Urutan" hint="Angka kecil muncul duluan." errors={details.position}>{(props) => <input {...props} {...text('position')} inputMode="numeric" maxLength={3} className="field" />}</Field>
         </div>
         <SaveBar record={record} publicUrl={saved?.status === 'publik' && `/proyek/${saved.slug}`}
           deleting={{ button: 'Hapus proyek', title: 'Hapus proyek ini?', text: `"${saved?.title}" akan hilang dari website dan dari daftar admin.` }} />

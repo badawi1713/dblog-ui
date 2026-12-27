@@ -45,7 +45,7 @@ export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDe
     },
   });
   const { form, set, saved, details } = record;
-  const cover = usePicture('Gambar sampul', (image) => set('cover', image));
+  const cover = usePicture('Gambar cover', (image) => set('cover', image));
   return (
     <>
       <form onSubmit={record.submit} noValidate className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -58,7 +58,7 @@ export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDe
         </div>
         <div className="space-y-6 lg:pt-[60px]">
           <StatusField value={form.status} onChange={(status) => set('status', status)} />
-          <Field label="Kategori" hint="Daftarnya diatur di tab Kategori." errors={details.category}>
+          <Field label="Kategori" hint="Daftarnya bisa diatur di tab Kategori." errors={details.category}>
             {(props) => (
               <select {...props} value={form.category} onChange={(e) => set('category', e.target.value)} className="field">
                 {categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}
@@ -68,13 +68,13 @@ export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDe
           <Field label="Tanggal" errors={details.entry_date}>
             {(props) => <input {...props} type="date" value={form.entry_date} onChange={(e) => set('entry_date', e.target.value)} className="field" />}
           </Field>
-          <Field label="Tag" hint="Pisahkan dengan koma, paling banyak 10." errors={errorsOf(details, 'tags')}>
+          <Field label="Tag" hint="Pisahkan pakai koma, maksimal 10." errors={errorsOf(details, 'tags')}>
             {(props) => <input {...props} value={form.tags} onChange={(e) => set('tags', e.target.value)} className="field" />}
           </Field>
-          <Field label="Cuplikan" hint="Tampil di daftar dan hasil pencarian Google." errors={details.excerpt}>
+          <Field label="Cuplikan" hint="Muncul di daftar catatan dan hasil pencarian Google." errors={details.excerpt}>
             {(props) => <textarea {...props} rows={3} maxLength={300} value={form.excerpt} onChange={(e) => set('excerpt', e.target.value)} className="field" />}
           </Field>
-          <PictureField label="Gambar sampul" noun="sampul" value={form.cover} errors={details.cover_id} onOpen={cover.open} onClear={() => set('cover', null)} />
+          <PictureField label="Gambar cover" noun="cover" value={form.cover} errors={details.cover_id} onOpen={cover.open} onClear={() => set('cover', null)} />
         </div>
         <SaveBar record={record} publicUrl={saved?.status === 'publik' && `/catatan/${saved.slug}`}
           deleting={{ button: 'Hapus catatan', title: 'Hapus catatan ini?', text: `"${saved?.title}" akan hilang dari website dan dari daftar admin.` }} />

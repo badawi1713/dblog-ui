@@ -93,11 +93,11 @@ export function SaveBar({ record, publicUrl, deleting }: { record: RecordForm; p
           </div>
         </Dialog>
       )}
-      <Dialog open={leaving.status === 'blocked'} onClose={() => leaving.reset?.()} title="Perubahan belum disimpan">
-        <p className="mt-3 text-muted">Kalau keluar sekarang, tulisan terakhirmu hilang.</p>
+      <Dialog open={leaving.status === 'blocked'} onClose={() => leaving.reset?.()} title="Belum disimpan, nih">
+        <p className="mt-3 text-muted">Kalau keluar sekarang, perubahan terakhirmu hilang.</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
-          <button type="button" className="button button-quiet" onClick={() => leaving.proceed?.()}>Keluar tanpa menyimpan</button>
-          <button type="button" className="button button-primary" onClick={() => leaving.reset?.()}>Lanjut menulis</button>
+          <button type="button" className="button button-quiet" onClick={() => leaving.proceed?.()}>Keluar tanpa simpan</button>
+          <button type="button" className="button button-primary" onClick={() => leaving.reset?.()}>Lanjut edit</button>
         </div>
       </Dialog>
     </>
@@ -106,9 +106,9 @@ export function SaveBar({ record, publicUrl, deleting }: { record: RecordForm; p
 
 function SaveError({ error }: { error: ApiError }) {
   if (error.status === 401) {
-    return <>Sesimu habis, tetapi tulisanmu masih ada di sini. <a href="/admin/masuk" target="_blank" rel="noopener" className="link">Masuk lagi di tab baru</a>, lalu simpan ulang.</>;
+    return <>Login-mu sudah habis waktunya, tapi tulisanmu masih ada di sini. <a href="/admin/masuk" target="_blank" rel="noopener" className="link">Masuk lagi di tab baru</a>, lalu simpan ulang.</>;
   }
-  if (error.status === 409) return <>Data ini sudah diubah dari tab atau perangkat lain. Salin tulisanmu, muat ulang halaman, lalu gabungkan.</>;
+  if (error.status === 409) return <>Ini sudah diubah dari tab atau perangkat lain. Salin dulu tulisanmu, muat ulang halamannya, lalu gabungkan.</>;
   // Alasan yang tidak terkait satu isian, misalnya kategori yang masih dipakai.
   return <>{error.details.delete?.join(' ') ?? error.message}</>;
 }

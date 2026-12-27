@@ -54,7 +54,7 @@ function AdminLayout() {
           <ThemeToggle />
         </div>
       </header>
-      {failed && <p role="alert" className="shell text-danger">Gagal keluar. Periksa koneksi, lalu coba lagi.</p>}
+      {failed && <p role="alert" className="shell text-danger">Gagal keluar. Cek koneksimu, lalu coba lagi.</p>}
       <main className="shell pt-6"><Outlet /></main>
     </div>
   );

@@ -5,6 +5,6 @@ export const site = {
   /** Angka di belakang dinaikkan saat gambarnya berganti, supaya browser tidak memakai ikon lama. */
   icon: '/favicon.svg?v=2',
   owner: 'Dzaky Badawi',
-  description: 'Proyek frontend dan jurnal harian tentang gym, Pokemon, dan gambar.',
-  lead: 'Log harian yang diberi nomor satu per satu.',
+  description: 'Jurnal harianku soal gym, Pokémon, dan gambar, plus proyek frontend yang kukerjakan.',
+  lead: 'Log harianku, satu nomor buat tiap catatan.',
 };

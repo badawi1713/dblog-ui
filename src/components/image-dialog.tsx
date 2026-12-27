@@ -29,16 +29,16 @@ export function ImageDialog({ open, title, file, onClose, onUploaded }: { open: 
     <Dialog open={open} onClose={() => { setError(null); onClose(); }} title={title}>
       <form onSubmit={submit} className="mt-5 space-y-5">
         {error && !error.details.file && <p role="alert" className="text-danger">{error.message}</p>}
-        {file ? <p className="wrap-anywhere">{file.name || 'Gambar dari papan klip'}</p> : <Field label="Berkas gambar" hint="JPEG, PNG, atau WebP, paling besar 10 MB. Data lokasi foto dihapus." errors={error?.details.file}>
+        {file ? <p className="wrap-anywhere">{file.name || 'Gambar dari clipboard'}</p> : <Field label="File gambar" hint="JPEG, PNG, atau WebP, maksimal 10 MB. Data lokasi di foto otomatis dihapus." errors={error?.details.file}>
           {(props) => <input {...props} name="file" type="file" accept="image/jpeg,image/png,image/webp" required className="field file:mr-3 file:font-bold" />}
         </Field>}
         {file && error?.details.file && <p role="alert" className="text-danger">{error.details.file.join(' ')}</p>}
-        <Field label="Keterangan gambar" hint="Dibacakan untuk orang yang tidak bisa melihat gambarnya.">
+        <Field label="Keterangan gambar" hint="Dibacakan buat orang yang nggak bisa lihat gambarnya.">
           {(props) => <input {...props} name="alt" maxLength={300} required className="field" />}
         </Field>
         <div className="flex justify-end gap-3">
           <button type="button" className="button button-quiet" onClick={onClose}>Batal</button>
-          <button disabled={pending} className="button button-primary">{pending ? 'Mengunggah…' : 'Unggah gambar'}</button>
+          <button disabled={pending} className="button button-primary">{pending ? 'Lagi diupload…' : 'Upload gambar'}</button>
         </div>
       </form>
     </Dialog>

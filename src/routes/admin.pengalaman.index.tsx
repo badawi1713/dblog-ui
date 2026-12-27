@@ -22,7 +22,7 @@ export const Route = createFileRoute('/admin/pengalaman/')({
             ))}
           </ul>
         ) : (
-          <p className="mt-6 border-y-2 border-line py-10 text-lg text-muted">Belum ada pengalaman kerja. Mulai dari tempatmu bekerja sekarang.</p>
+          <p className="mt-6 border-y-2 border-line py-10 text-lg text-muted">Belum ada pengalaman kerja. Mulai dari tempat kerjamu sekarang.</p>
         )}
       </>
     );

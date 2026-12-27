@@ -42,7 +42,7 @@ function About() {
             <h1 id="judul-tentang" className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 rounded-panel bg-sign px-6 pt-3 pb-1.5 text-display text-tile-ink sm:ml-8 sm:px-8">Tentang</h1>
             <div className="-mt-5 rounded-[40px] bg-paper px-7 pt-14 pb-10 sm:px-12 sm:pt-16 sm:pb-12">
               {/* renderMarkdown mematikan HTML mentah, lihat lib/markdown.ts dan tesnya. */}
-              {story ? <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(story) }} /> : <p className="text-lead text-muted">Halaman ini belum diisi.</p>}
+              {story ? <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(story) }} /> : <p className="text-lead text-muted">Belum kuisi. Nanti mampir lagi, ya.</p>}
             </div>
           </div>
           <Passport profile={profile} projects={projects.length} entries={entryCount} />

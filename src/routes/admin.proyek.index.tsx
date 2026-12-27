@@ -25,7 +25,7 @@ export const Route = createFileRoute('/admin/proyek/')({
             ))}
           </ul>
         ) : (
-          <p className="mt-6 border-y-2 border-line py-10 text-lg text-muted">Belum ada proyek. Mulai dari satu karya yang paling kamu banggakan.</p>
+          <p className="mt-6 border-y-2 border-line py-10 text-lg text-muted">Belum ada proyek. Mulai dari yang paling kamu banggakan.</p>
         )}
       </>
     );

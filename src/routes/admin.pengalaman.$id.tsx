@@ -40,15 +40,15 @@ function ExperienceForm({ item, justCreated }: { item: Experience | null; justCr
   return (
     <form onSubmit={record.submit} noValidate className="max-w-2xl space-y-6">
       <h1 className="text-4xl">{saved ? 'Edit pengalaman' : 'Pengalaman baru'}</h1>
-      <p className="text-muted">Pengalaman langsung tampil di beranda setelah disimpan.</p>
+      <p className="text-muted">Begitu disimpan, langsung muncul di halaman Tentang.</p>
       <Field label="Posisi" errors={details.role}>{(props) => <input {...props} {...text('role')} maxLength={120} className="field" />}</Field>
       <Field label="Tempat" errors={details.company}>{(props) => <input {...props} {...text('company')} maxLength={120} className="field" />}</Field>
       <div className="grid gap-6 sm:grid-cols-2">
         <Field label="Mulai" hint="Tahun dan bulan, misalnya 2021-03." errors={details.started}>{(props) => <input {...props} {...text('started')} type="month" className="field" />}</Field>
-        <Field label="Selesai" hint="Kosongkan kalau masih bekerja di sana." errors={details.ended}>{(props) => <input {...props} {...text('ended')} type="month" className="field" />}</Field>
+        <Field label="Selesai" hint="Kosongkan kalau masih kerja di sana." errors={details.ended}>{(props) => <input {...props} {...text('ended')} type="month" className="field" />}</Field>
       </div>
       <Field label="Yang dikerjakan" errors={details.summary}>{(props) => <textarea {...props} {...text('summary')} rows={4} maxLength={600} className="field" />}</Field>
-      <SaveBar record={record} deleting={{ button: 'Hapus pengalaman', title: 'Hapus pengalaman ini?', text: `"${saved?.role}, ${saved?.company}" akan hilang dari beranda.` }} />
+      <SaveBar record={record} deleting={{ button: 'Hapus pengalaman', title: 'Hapus pengalaman ini?', text: `"${saved?.role}, ${saved?.company}" akan hilang dari halaman Tentang.` }} />
     </form>
   );
 }

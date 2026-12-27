@@ -72,11 +72,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       signal: init.signal ?? AbortSignal.timeout(30_000),
     });
   } catch {
-    throw new ApiError(0, 'Server tidak bisa dihubungi. Periksa koneksi, lalu coba lagi.');
+    throw new ApiError(0, 'Servernya nggak bisa dihubungi. Cek koneksimu, lalu coba lagi.');
   }
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, body?.error?.message ?? 'Terjadi kesalahan di server.', body?.error?.details);
+  if (!res.ok) throw new ApiError(res.status, body?.error?.message ?? 'Ada yang error di server. Coba lagi sebentar lagi.', body?.error?.details);
   return body as T;
 }
 

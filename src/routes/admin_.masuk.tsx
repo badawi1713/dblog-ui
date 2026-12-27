@@ -29,7 +29,7 @@ function Login() {
   }
 
   // Pesan 401 umum adalah "perlu masuk dulu", yang membingungkan di halaman masuk itu sendiri.
-  const message = error?.status === 401 ? 'Email, kata sandi, atau kodenya tidak cocok. Kode yang sudah dipakai harus ditunggu gantinya.' : error?.message;
+  const message = error?.status === 401 ? 'Email, password, atau kodenya nggak cocok. Kalau kodenya sudah dipakai, tunggu kode berikutnya.' : error?.message;
   return (
     <main className="shell flex min-h-dvh max-w-md flex-col justify-center py-10">
       <h1 className="text-4xl">Masuk ke admin</h1>
@@ -39,13 +39,13 @@ function Login() {
         <Field label="Email" errors={error?.details.email}>
           {(props) => <input {...props} name="email" type="email" autoComplete="username" required className="field" />}
         </Field>
-        <Field label="Kata sandi" errors={error?.details.password}>
+        <Field label="Password" errors={error?.details.password}>
           {(props) => <input {...props} name="password" type="password" autoComplete="current-password" required className="field" />}
         </Field>
         <Field label="Kode authenticator" hint="6 angka dari aplikasi authenticator." errors={error?.details.code}>
           {(props) => <input {...props} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required className="field tabular-nums" />}
         </Field>
-        <button disabled={pending} className="button button-primary w-full">{pending ? 'Memeriksa...' : 'Masuk'}</button>
+        <button disabled={pending} className="button button-primary w-full">{pending ? 'Sebentar...' : 'Masuk'}</button>
       </form>
     </main>
   );

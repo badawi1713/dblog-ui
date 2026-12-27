@@ -10,7 +10,7 @@ test('membuka catatan dari beranda, tag, dan arsip', async ({ page }) => {
   await page.getByRole('link', { name: 'tinta' }).click();
   await expect(page).toHaveURL('/arsip?tag=tinta');
   await expect(page.getByRole('status')).toHaveText('1 catatan');
-  await page.getByRole('link', { name: 'Hapus saringan' }).click();
+  await page.getByRole('link', { name: 'Hapus filter' }).click();
   await expect(page).toHaveURL('/arsip');
   await page.getByRole('link', { name: 'Gym', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Gym', exact: true })).toHaveAttribute('aria-current', 'page');
@@ -18,7 +18,7 @@ test('membuka catatan dari beranda, tag, dan arsip', async ({ page }) => {
   await page.getByLabel('Cari catatan').fill('deadlift');
   await page.getByRole('button', { name: 'Cari' }).click();
   await expect(page.getByRole('link', { name: 'Contoh: deadlift ringan' })).toBeVisible();
-  await page.getByText('Saring menurut bulan atau tag').click();
+  await page.getByText('Filter bulan atau tag').click();
   await page.getByRole('link', { name: 'Desember 2026' }).click();
   await expect(page).toHaveURL('/arsip?bulan=2026-12');
   await page.getByRole('navigation', { name: 'Utama' }).getByRole('link', { name: 'Tentang' }).click();
@@ -50,7 +50,7 @@ test('bisa dipakai dengan keyboard', async ({ page }) => {
 
 test('menjawab 404 untuk catatan dan halaman yang tidak ada', async ({ page }) => {
   expect((await page.goto('/catatan/tidak-ada'))!.status()).toBe(404);
-  await expect(page.getByRole('link', { name: 'Buka arsip' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Buka jurnal' })).toBeVisible();
   expect((await page.goto('/ngawur'))!.status()).toBe(404);
 });
 

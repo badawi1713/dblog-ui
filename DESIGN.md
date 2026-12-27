@@ -15,7 +15,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Ikon batang kayu dengan tunas | "Log" berarti catatan dan batang kayu, silindernya mirip ikon basis data (DB, inisial pemilik), dan cocok dengan tema desa |
 | Portofolio di halaman Tentang, dengan kartu paspor | Permintaan owner 27 Desember 2026. Beranda berubah tiap hari, portofolio jarang berubah |
 | Proyek pertama selebar halaman, sisanya berpasangan | Owner menentukan mana yang utama lewat urutan di admin |
-| Pita bergelombang dan garis miring | Atap kios Story of Seasons. Hanya untuk pengalaman, jurnal, dan saringan |
+| Pita bergelombang dan garis miring | Atap kios Story of Seasons. Hanya untuk pengalaman, jurnal, dan filter |
 | Satu warna dan ikon per kategori | Isi kalender terbaca tanpa membuka catatan. Tulisan kategori selalu ikut, jadi arti tidak bergantung pada warna |
 | Delapan warna ubin, melebihi batas 3 warna antislop | Pemilik memilih warna dan ikon tiap kategori di admin. Pilihannya dibatasi supaya ikon gelapnya selalu terbaca, dan warnanya hanya dipakai di ubin dan kalender |
 | Galeri masonry | Gambar tegak dan melebar tampil dalam bentuk aslinya. Yang sangat memanjang dipotong |
@@ -27,6 +27,6 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Tombol kembali ke atas berwarna papan nama | Beranda panjang. Muncul setelah satu layar, dan bingkai kremnya membuatnya terlihat di atas pita mana pun |
 | Scrollbar tipis berwarna tema | Permintaan owner |
 
-**Batas:** pemandangan di `src/components/scenery.tsx` digambar sendiri. Jangan memasang gambar, huruf, logo, atau musik dari Nintendo, Marvelous, atau Pokemon. Kit Figma yang dijadikan referensi memuat aset game, jadi hanya suasananya yang diambil.
+**Batas:** pemandangan di `src/components/scenery.tsx` digambar sendiri. Jangan memasang gambar, huruf, logo, atau musik dari Nintendo, Marvelous, atau Pokémon. Kit Figma yang dijadikan referensi memuat aset game, jadi hanya suasananya yang diambil.
 
 Tidak dipakai: glow, bayangan, emoji sebagai ikon, label huruf besar di atas judul, foto stok.

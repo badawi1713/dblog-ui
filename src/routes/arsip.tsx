@@ -33,8 +33,8 @@ export const Route = createFileRoute('/arsip')({
     return { entries, categories: categories.data, tags: tags.data, months: months.data };
   },
   head: ({ matches, match }) => {
-    const head = pageHead(siteUrlOf(matches), { title: 'Jurnal', description: 'Semua catatan, bisa dicari dan disaring menurut kategori, tag, dan bulan.', path: '/arsip' });
-    // Hasil saringan tidak perlu masuk Google, karena isinya sama dengan arsip utama.
+    const head = pageHead(siteUrlOf(matches), { title: 'Jurnal', description: 'Semua catatanku. Bisa dicari, atau difilter per kategori, tag, dan bulan.', path: '/arsip' });
+    // Hasil filter tidak perlu masuk Google, karena isinya sama dengan arsip utama.
     return Object.keys(match.search).length ? { ...head, meta: [...head.meta, { name: 'robots', content: 'noindex, follow' }] } : head;
   },
   component: Archive,
@@ -84,7 +84,7 @@ function Archive() {
           {(months.length > 0 || tags.length > 0) && (
             <details className="group mt-2" open={Boolean(search.tag || search.bulan)}>
               <summary className="flex min-h-11 w-fit list-none items-center gap-2 font-bold hover:text-primary [&::-webkit-details-marker]:hidden">
-                Saring menurut bulan atau tag
+                Filter bulan atau tag
                 <CaretDownIcon aria-hidden size={16} className="group-open:rotate-180" />
               </summary>
               <ul aria-label="Bulan" className="mt-3 flex flex-wrap gap-2">
@@ -100,9 +100,9 @@ function Archive() {
       <section aria-label="Hasil" className="shell mt-14">
         <div className="flex min-h-11 flex-wrap items-center gap-x-6">
           <p role="status" className="text-lg">{total} catatan{search.cari ? ` untuk "${search.cari}"` : ''}</p>
-          {filtered && <Link to="/arsip" className="link flex min-h-11 items-center">Hapus saringan</Link>}
+          {filtered && <Link to="/arsip" className="link flex min-h-11 items-center">Hapus filter</Link>}
         </div>
-        {entries.data.length === 0 && <p className="mt-6 border-y-2 border-line py-16 text-lead text-muted">{filtered ? 'Tidak ada yang cocok. Coba kata lain atau hapus saringan.' : 'Belum ada catatan yang diterbitkan.'}</p>}
+        {entries.data.length === 0 && <p className="mt-6 border-y-2 border-line py-16 text-lead text-muted">{search.cari ? 'Nggak ketemu. Coba kata lain, atau hapus filternya.' : filtered ? 'Belum ada catatan di sini.' : 'Belum ada catatan. Nanti mampir lagi, ya.'}</p>}
         {entries.data.length > 0 && groupByMonth(entries.data, Boolean(search.cari)).map(({ month, entries: own }) => (
           <div key={month} className={month ? 'mt-10 mb-20 grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]' : 'mt-6'}>
             {month && <h2 className="self-start text-section lg:sticky lg:top-10">{formatMonth(month)}</h2>}

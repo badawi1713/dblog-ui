@@ -23,11 +23,11 @@ const blocks = (askImage: () => void): Block[] => [
   { label: 'Judul', hint: 'Bagian besar', Icon: TextHOneIcon, run: (c) => c.toggleHeading({ level: 1 }).run(), active: (e) => e.isActive('heading', { level: 1 }) },
   { label: 'Subjudul', hint: 'Bagian di dalam judul', Icon: TextHTwoIcon, run: (c) => c.toggleHeading({ level: 2 }).run(), active: (e) => e.isActive('heading', { level: 2 }) },
   { label: 'Judul kecil', hint: 'Bagian paling kecil', Icon: TextHThreeIcon, run: (c) => c.toggleHeading({ level: 3 }).run(), active: (e) => e.isActive('heading', { level: 3 }) },
-  { label: 'Daftar butir', hint: 'Tanpa urutan', Icon: ListBulletsIcon, run: (c) => c.toggleBulletList().run(), active: (e) => e.isActive('bulletList') },
+  { label: 'Daftar poin', hint: 'Tanpa urutan', Icon: ListBulletsIcon, run: (c) => c.toggleBulletList().run(), active: (e) => e.isActive('bulletList') },
   { label: 'Daftar nomor', hint: 'Berurutan', Icon: ListNumbersIcon, run: (c) => c.toggleOrderedList().run(), active: (e) => e.isActive('orderedList') },
   { label: 'Kutipan', hint: 'Kalimat orang lain', Icon: QuotesIcon, run: (c) => c.toggleBlockquote().run(), active: (e) => e.isActive('blockquote') },
   { label: 'Blok kode', hint: 'Beberapa baris kode', Icon: CodeBlockIcon, run: (c) => c.toggleCodeBlock().run(), active: (e) => e.isActive('codeBlock') },
-  { label: 'Gambar', hint: 'Unggah dari perangkat', Icon: ImageIcon, run: (c) => { c.run(); askImage(); } },
+  { label: 'Gambar', hint: 'Upload dari perangkat', Icon: ImageIcon, run: (c) => { c.run(); askImage(); } },
   { label: 'Tabel', hint: 'Misalnya set dan beban', Icon: TableIcon, run: (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
   { label: 'Garis pemisah', hint: 'Memisahkan dua bagian', Icon: MinusIcon, run: (c) => c.setHorizontalRule().run() },
 ];
@@ -63,7 +63,7 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
     extensions: useMemo(() => [
       ...contentExtensions,
       Markdown,
-      Placeholder.configure({ placeholder: 'Mulai menulis, atau ketik / untuk menyisipkan judul, daftar, gambar, dan tabel' }),
+      Placeholder.configure({ placeholder: 'Mulai nulis, atau ketik / buat nambah judul, daftar, gambar, atau tabel' }),
       slashMenu(items, () => latest.current.slash, setSlash),
     ], [items]),
     content: value,
@@ -108,14 +108,14 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
   const markButtons = marks.map(({ label: name, Icon: MarkIcon, run }, i) => (
     <Tool key={name} label={name} pressed={state.marks[i]!} onClick={() => run(chain())}><MarkIcon aria-hidden size={20} /></Tool>
   ));
-  const linkButton = <Tool label="Tautan" pressed={state.link} onClick={() => setLinking(true)}><LinkIcon aria-hidden size={20} /></Tool>;
+  const linkButton = <Tool label="Link" pressed={state.link} onClick={() => setLinking(true)}><LinkIcon aria-hidden size={20} /></Tool>;
 
   return (
     <div className="rounded-image border-2 border-field bg-paper focus-within:border-primary">
       <div role="toolbar" aria-label="Format tulisan" className="sticky top-0 z-10 rounded-t-image border-b border-line bg-raised p-1.5">
         <div className="flex flex-wrap gap-0.5">
-          <Tool label="Urungkan" disabled={!state.undo} onClick={() => chain().undo().run()}><ArrowUUpLeftIcon aria-hidden size={20} /></Tool>
-          <Tool label="Ulangi" disabled={!state.redo} onClick={() => chain().redo().run()}><ArrowUUpRightIcon aria-hidden size={20} /></Tool>
+          <Tool label="Undo" disabled={!state.undo} onClick={() => chain().undo().run()}><ArrowUUpLeftIcon aria-hidden size={20} /></Tool>
+          <Tool label="Redo" disabled={!state.redo} onClick={() => chain().redo().run()}><ArrowUUpRightIcon aria-hidden size={20} /></Tool>
           {markButtons}
           {linkButton}
           {items.map(({ label: name, Icon: BlockIcon, run, active }, i) => (
@@ -174,12 +174,12 @@ function LinkBar({ editor, onClose }: { editor: Editor; onClose: () => void }) {
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-line p-1 pt-2">
       {/* Bukan <form>, karena editor ini berada di dalam form catatan. */}
-      <input autoFocus aria-label="Alamat tautan" aria-invalid={wrong} inputMode="url" placeholder="https://" value={url} onChange={(e) => { setUrl(e.target.value); setWrong(false); }}
+      <input autoFocus aria-label="Alamat link" aria-invalid={wrong} inputMode="url" placeholder="https://" value={url} onChange={(e) => { setUrl(e.target.value); setWrong(false); }}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } if (e.key === 'Escape') { e.preventDefault(); onClose(); } }} className="field min-w-0 flex-1 basis-52" />
       <button type="button" className="button button-primary" onClick={apply}>Pasang</button>
       {editor.isActive('link') && <button type="button" className="button button-quiet" onClick={() => { editor.chain().focus().extendMarkRange('link').unsetLink().run(); onClose(); }}>Lepas</button>}
       <button type="button" className="button button-quiet" onClick={onClose}>Batal</button>
-      {wrong && <p role="alert" className="basis-full text-danger">Tulis alamat yang diawali https://, mailto:, atau / untuk halaman di website ini.</p>}
+      {wrong && <p role="alert" className="basis-full text-danger">Alamatnya harus diawali https://, mailto:, atau / buat halaman di website ini.</p>}
     </div>
   );
 }

@@ -14,7 +14,7 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
   await page.getByRole('link', { name: 'Tulis catatan' }).click();
   await expect(page.getByRole('radio', { name: /Privat/ })).toBeChecked();
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page.getByText('Judul wajib diisi.')).toBeVisible();
+  await expect(page.getByText('Judulnya belum diisi.')).toBeVisible();
 
   await page.getByRole('textbox', { name: 'Judul' }).fill(title);
   await page.getByRole('button', { name: 'Markdown', exact: true }).click();
@@ -24,15 +24,15 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
 
   await page.getByRole('button', { name: 'Sisipkan gambar' }).click();
   const dialog = page.getByRole('dialog', { name: 'Sisipkan gambar' });
-  await dialog.getByLabel('Berkas gambar').setInputFiles({ name: 'palsu.png', mimeType: 'image/png', buffer: Buffer.from('bukan gambar') });
+  await dialog.getByLabel('File gambar').setInputFiles({ name: 'palsu.png', mimeType: 'image/png', buffer: Buffer.from('bukan gambar') });
   await dialog.getByLabel('Keterangan gambar').fill('Titik [merah]');
-  await dialog.getByRole('button', { name: 'Unggah gambar' }).click();
+  await dialog.getByRole('button', { name: 'Upload gambar' }).click();
   await expect(dialog.getByText(/harus JPEG, PNG, atau WebP/)).toBeVisible();
-  await dialog.getByLabel('Berkas gambar').setInputFiles({ name: 'titik.png', mimeType: 'image/png', buffer: PNG });
-  await dialog.getByRole('button', { name: 'Unggah gambar' }).click();
+  await dialog.getByLabel('File gambar').setInputFiles({ name: 'titik.png', mimeType: 'image/png', buffer: PNG });
+  await dialog.getByRole('button', { name: 'Upload gambar' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('textbox', { name: 'Isi' })).toHaveValue(/!\[Titik merah\]\(\/api\/v1\/media\/[0-9a-f-]{36}#1x1\)/);
-  await page.getByRole('button', { name: 'Pratinjau' }).click();
+  await page.getByRole('button', { name: 'Preview' }).click();
   await expect(page.getByRole('heading', { name: 'Set', exact: true })).toBeVisible();
   await expect(page.getByAltText('Titik merah')).toBeVisible();
 
@@ -57,7 +57,7 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
 
   await page.getByLabel('Cuplikan').fill('belum disimpan');
   await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Profil' }).click();
-  const leave = page.getByRole('dialog', { name: 'Perubahan belum disimpan' });
+  const leave = page.getByRole('dialog', { name: 'Belum disimpan, nih' });
   await expect(leave).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(leave).toBeHidden();
@@ -91,7 +91,7 @@ test('memperingatkan saat catatan berubah di tab lain dan saat sesi habis', asyn
   await expect(other).toHaveURL('/admin');
   await page.context().clearCookies();
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page.getByRole('alert')).toContainText('Sesimu habis');
+  await expect(page.getByRole('alert')).toContainText('Login-mu sudah habis');
   await expect(page.getByLabel('Cuplikan')).toHaveValue('dari tab ini');
 });
 
@@ -103,7 +103,7 @@ test('menyaring daftar admin', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Semua' })).not.toHaveAttribute('aria-current', 'page');
   await page.getByRole('searchbox').fill('tidakadakata');
   await page.getByRole('button', { name: 'Cari' }).click();
-  await expect(page.getByText('Tidak ada catatan yang cocok.')).toBeVisible();
+  await expect(page.getByText('Nggak ada catatan yang cocok.')).toBeVisible();
 });
 
 test('editor visual menulis format, gambar, dan menu garis miring', async ({ page }) => {
@@ -121,11 +121,11 @@ test('editor visual menulis format, gambar, dan menu garis miring', async ({ pag
   await page.keyboard.type('latihan');
   await editor.getByText('latihan').dblclick();
   const toolbar = page.getByRole('toolbar', { name: 'Format tulisan' });
-  await toolbar.getByRole('button', { name: 'Tautan' }).click();
-  await page.getByLabel('Alamat tautan').fill('javascript:alert(1)');
+  await toolbar.getByRole('button', { name: 'Link' }).click();
+  await page.getByLabel('Alamat link').fill('javascript:alert(1)');
   await page.getByRole('button', { name: 'Pasang' }).click();
-  await expect(page.getByRole('alert')).toContainText('Tulis alamat yang diawali');
-  await page.getByLabel('Alamat tautan').fill('contoh.com/latihan');
+  await expect(page.getByRole('alert')).toContainText('Alamatnya harus diawali');
+  await page.getByLabel('Alamat link').fill('contoh.com/latihan');
   await page.getByRole('button', { name: 'Pasang' }).click();
 
   // Gambar yang ditempel membuka dialog dengan berkasnya sudah terisi.
@@ -137,7 +137,7 @@ test('editor visual menulis format, gambar, dan menu garis miring', async ({ pag
   const dialog = page.getByRole('dialog', { name: 'Sisipkan gambar' });
   await expect(dialog.getByText('tempel.png')).toBeVisible();
   await dialog.getByLabel('Keterangan gambar').fill('Titik');
-  await dialog.getByRole('button', { name: 'Unggah gambar' }).click();
+  await dialog.getByRole('button', { name: 'Upload gambar' }).click();
   await expect(dialog).toBeHidden();
   await expect(editor.getByAltText('Titik')).toBeVisible();
   await expect(editor).toContainText('latihan');
@@ -165,7 +165,7 @@ test('tempelan berbahaya tidak ikut masuk ke editor', async ({ page }) => {
   // HTML yang diketik di mode Markdown tampil sebagai teks biasa.
   await page.getByRole('button', { name: 'Markdown', exact: true }).click();
   await editor.fill('<iframe src="https://example.com"></iframe>\n\n<form action="https://example.com"><input></form>');
-  await page.getByRole('button', { name: 'Pratinjau' }).click();
+  await page.getByRole('button', { name: 'Preview' }).click();
   const preview = page.locator('.prose');
   await expect(preview).toContainText('<iframe');
   await expect(preview.locator('iframe, form, input')).toHaveCount(0);
@@ -177,11 +177,11 @@ test('mengelola proyek dan pengalaman sampai tampil di website', async ({ page, 
   await page.goto('/admin/proyek');
   await page.getByRole('link', { name: 'Tambah proyek' }).click();
   await page.getByLabel('Nama proyek').fill(`Proyek ${stamp}`);
-  await page.getByLabel('Alamat website').fill('javascript:alert(1)');
+  await page.getByLabel('Link website').fill('javascript:alert(1)');
   await page.getByRole('radio', { name: /Publik/ }).check();
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
-  await page.getByLabel('Alamat website').fill('https://example.com');
+  await page.getByLabel('Link website').fill('https://example.com');
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page).toHaveURL(/\/admin\/proyek\/[0-9a-f-]{36}/);
   const url = await page.getByRole('link', { name: 'Buka di website' }).getAttribute('href');
@@ -213,13 +213,13 @@ test('profil tersimpan dan menolak tautan yang bukan https atau mailto', async (
   // Hanya ada satu profil, jadi dua proyek tes yang berjalan bersamaan akan saling bentrok.
   test.skip(info.project.name !== 'desktop');
   await page.goto('/admin/profil');
-  await page.getByRole('button', { name: 'Tambah tautan' }).click();
-  const last = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Hapus tautan' }) }).last();
-  await last.getByLabel(/Nama tautan/).fill('Jahat');
-  await last.getByLabel(/Alamat tautan/).fill('javascript:alert(1)');
+  await page.getByRole('button', { name: 'Tambah link' }).click();
+  const last = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Hapus link' }) }).last();
+  await last.getByLabel(/Nama link/).fill('Jahat');
+  await last.getByLabel(/Alamat link/).fill('javascript:alert(1)');
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
-  await last.getByRole('button', { name: 'Hapus tautan' }).click();
+  await last.getByRole('button', { name: 'Hapus link' }).click();
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByRole('status')).toHaveText('Tersimpan.');
 });
@@ -229,7 +229,7 @@ test('kategori baru langsung dipakai catatan dan tampil di website', async ({ pa
   await page.goto('/admin/kategori');
   await page.getByRole('link', { name: 'Tambah kategori' }).click();
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page.getByText('Nama wajib diisi.')).toBeVisible();
+  await expect(page.getByText('Namanya belum diisi.')).toBeVisible();
   await page.getByLabel('Nama').fill(name);
   await page.getByRole('radio', { name: 'Kopi' }).check();
   // Pilihan ikon juga harus bisa diganti dengan tombol panah.

@@ -43,21 +43,21 @@ function ProfileForm({ profile }: { profile: Profile | null }) {
         </div>
         <div className="space-y-6 lg:pt-[60px]">
           <PictureField label="Foto" noun="foto" value={form.photo} errors={details.photo_id} onOpen={photo.open} onClear={() => set('photo', null)} />
-          <Field label="Keahlian" hint="Pisahkan dengan koma." errors={errorsOf(details, 'skills')}>{(props) => <textarea {...props} {...text('skills')} rows={3} className="field" />}</Field>
+          <Field label="Keahlian" hint="Pisahkan pakai koma." errors={errorsOf(details, 'skills')}>{(props) => <textarea {...props} {...text('skills')} rows={3} className="field" />}</Field>
           <fieldset>
-            <legend className="mb-1.5 font-bold">Tautan dan kontak</legend>
-            <p className="mb-3 text-sm text-muted">Untuk email, tulis mailto:nama@contoh.com. Alamat ini terlihat semua orang.</p>
+            <legend className="mb-1.5 font-bold">Link dan kontak</legend>
+            <p className="mb-3 text-sm text-muted">Buat email, tulis mailto:nama@contoh.com. Semua orang bisa lihat link ini.</p>
             <ul className="space-y-4">
               {form.links.map((link, i) => (
                 <li key={i} className="space-y-2 rounded-image bg-raised p-3">
-                  <input aria-label={`Nama tautan ${i + 1}`} placeholder="GitHub" maxLength={30} value={link.label} onChange={(e) => setLink(i, { label: e.target.value })} className="field" />
-                  <input aria-label={`Alamat tautan ${i + 1}`} placeholder="https://" value={link.url} onChange={(e) => setLink(i, { url: e.target.value })} className="field" />
+                  <input aria-label={`Nama link ${i + 1}`} placeholder="GitHub" maxLength={30} value={link.label} onChange={(e) => setLink(i, { label: e.target.value })} className="field" />
+                  <input aria-label={`Alamat link ${i + 1}`} placeholder="https://" value={link.url} onChange={(e) => setLink(i, { url: e.target.value })} className="field" />
                   {errorsOf(details, `links.${i}`) && <p className="text-danger">{errorsOf(details, `links.${i}`)!.join(' ')}</p>}
-                  <button type="button" className="min-h-11 px-2 font-semibold text-danger" onClick={() => set('links', form.links.filter((_, j) => j !== i))}>Hapus tautan</button>
+                  <button type="button" className="min-h-11 px-2 font-semibold text-danger" onClick={() => set('links', form.links.filter((_, j) => j !== i))}>Hapus link</button>
                 </li>
               ))}
             </ul>
-            {form.links.length < 6 && <button type="button" className="button button-quiet mt-3" onClick={() => set('links', [...form.links, { label: '', url: '' }])}>Tambah tautan</button>}
+            {form.links.length < 6 && <button type="button" className="button button-quiet mt-3" onClick={() => set('links', [...form.links, { label: '', url: '' }])}>Tambah link</button>}
           </fieldset>
         </div>
         <SaveBar record={record} publicUrl={record.saved ? '/' : undefined} />
