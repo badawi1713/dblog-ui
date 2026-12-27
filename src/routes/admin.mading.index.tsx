@@ -2,11 +2,13 @@ import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Dialog, Field } from '~/components/form';
 import { MadingTabs } from '~/components/mading-tabs';
-import { type NoteDraft, NoteForm } from '~/components/note-form';
+import { NoteForm } from '~/components/note-form';
 import { AdminSkeleton } from '~/components/skeletons';
+import { By } from '~/components/stamps';
 import { StickyNote } from '~/components/sticky-note';
 import { type AdminNote, ApiError, apiFetch, type NoteLog, type NoteStatus, type Page, query } from '~/lib/api';
 import { formatStamp } from '~/lib/format';
+import { type NoteDraft, noteBody } from '~/lib/mading';
 
 const filters = { menunggu: 'Menunggu', tampil: 'Tampil', ditolak: 'Ditolak', dihapus: 'Dihapus' } as const;
 type Filter = keyof typeof filters;
@@ -33,8 +35,8 @@ function AdminBoard() {
   const { status = 'menunggu' } = Route.useSearch();
   const router = useRouter();
   const [writing, setWriting] = useState(false);
-  async function create(draft: NoteDraft) {
-    await apiFetch('/admin/board/notes', { method: 'POST', body: JSON.stringify(draft) });
+  async function create(draft: NoteDraft, photo: File | null) {
+    await apiFetch('/admin/board/notes', { method: 'POST', body: noteBody(draft, photo), signal: AbortSignal.timeout(120_000) });
     setWriting(false);
     await router.navigate({ to: '/admin/mading', search: { status: 'tampil' } });
     await router.invalidate();
@@ -100,6 +102,7 @@ function Review({ note }: { note: AdminNote }) {
   return (
     <div className="min-w-0 space-y-4">
       <p>Alamat IP: <span className="font-code">{note.by_admin ? 'ditulis dari admin' : note.ip ?? 'sudah dihapus (lewat 90 hari)'}</span>{note.deleted_at && <span className="block text-muted">Dihapus {formatStamp(note.deleted_at)}</span>}</p>
+      {note.reviewed_at && <p className="text-sm text-muted">Direview <time dateTime={note.reviewed_at}>{formatStamp(note.reviewed_at)}</time><By who={note.reviewed_by} /></p>}
       {!gone && (
         <>
           <div>
@@ -145,9 +148,9 @@ function History({ id }: { id: string }) {
         <ol className="divide-y-2 divide-line border-y-2 border-line">
           {rows.map((row) => (
             <li key={row.id} className="py-3">
-              <p><span className="font-bold">{actions[row.action]}</span> oleh {row.by_admin ? 'admin' : 'pengunjung'}, {formatStamp(row.created_at)}</p>
+              <p><span className="font-bold">{actions[row.action]}</span> oleh {row.actor ?? 'pengunjung'}, {formatStamp(row.created_at)}</p>
               <p className="font-code text-sm text-muted wrap-anywhere">{row.ip ?? 'IP sudah dihapus'}</p>
-              {row.action === 'reviewed' ? <p>{filters[row.new_values?.status ?? 'menunggu']} {row.new_values?.reply}</p> : <p className="wrap-anywhere whitespace-pre-wrap">{row.new_values?.body ?? row.old_values?.body}</p>}
+              {row.action === 'reviewed' ? <p>{filters[row.new_values?.status ?? 'menunggu']} {row.new_values?.reply}</p> : <p className="wrap-anywhere whitespace-pre-wrap">{row.new_values?.body ?? row.old_values?.body}{(row.new_values ?? row.old_values)?.image && ' (bergambar)'}</p>}
             </li>
           ))}
         </ol>

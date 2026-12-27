@@ -3,7 +3,7 @@ import { getRequestHeader } from '@tanstack/react-start/server';
 
 export interface CategoryRef { slug: string; name: string; icon: string; color: string }
 export interface Category extends CategoryRef { show_in_gallery: boolean }
-export interface AdminCategory extends Category { id: string; position: number; entry_count: number; updated_at: string }
+export interface AdminCategory extends Category { id: string; position: number; entry_count: number; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 export type Status = 'draft' | 'privat' | 'publik';
 export interface Tag { name: string; slug: string }
 export interface Cover { id: string; width: number; height: number; alt: string }
@@ -22,7 +22,10 @@ export interface EntrySummary {
   /** Perkiraan kkal yang terbakar. */
   calories: number | null;
   published_at: string | null;
+  created_at: string;
   updated_at: string;
+  created_by: string | null;
+  updated_by: string | null;
   tags: Tag[];
   cover: Cover | null;
 }
@@ -30,17 +33,17 @@ export interface EntryDetail extends EntrySummary { body_md: string }
 export interface ProfileLink { label: string; url: string }
 export interface Profile {
   name: string; headline: string; intro: string; about_md: string; skills: string[];
-  links: ProfileLink[]; photo: Cover | null; age: number | null; greeting: string; favorite: string; updated_at: string;
+  links: ProfileLink[]; photo: Cover | null; age: number | null; greeting: string; favorite: string; created_at: string; updated_at: string; updated_by: string | null;
 }
 /** Tanggal lahir hanya ada di jawaban admin. Pengunjung cukup menerima umurnya. */
 export interface AdminProfile extends Profile { birth_date: string | null }
 export interface ProjectSummary {
   id: string; title: string; slug: string; summary: string; role: string; year: number; stack: string[];
-  url: string; repo_url: string; status: Status; position: number; published_at: string | null; updated_at: string; cover: Cover | null;
+  url: string; repo_url: string; status: Status; position: number; published_at: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null; cover: Cover | null;
 }
 export interface ProjectDetail extends ProjectSummary { body_md: string }
 /** Bulan ditulis YYYY-MM. `ended` null berarti masih bekerja di sana. */
-export interface Experience { id: string; company: string; role: string; started: string; ended: string | null; summary: string; updated_at: string }
+export interface Experience { id: string; company: string; role: string; started: string; ended: string | null; summary: string; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 export interface Weather {
   place: string; kind: 'cerah' | 'cerah-berawan' | 'berawan' | 'kabut' | 'gerimis' | 'hujan' | 'petir' | 'badai-angin'; is_day: boolean;
   temperature: number; humidity: number;
@@ -54,12 +57,12 @@ export interface CalendarEvent {
   /** Jam WIB, JJ:MM. */
   start_time: string | null; note: string;
 }
-export interface AdminEvent extends CalendarEvent { updated_at: string }
+export interface AdminEvent extends CalendarEvent { created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 export type NoteStatus = 'menunggu' | 'tampil' | 'ditolak';
 export interface BoardNote {
   id: string; name: string; body: string; color: string;
   /** Balasan admin: satu sampai tiga emoji, atau kosong. */
-  reply: string; by_admin: boolean;
+  reply: string; by_admin: boolean; image: Cover | null;
   created_at: string;
   /** Hanya berubah saat isinya diedit. */
   updated_at: string;
@@ -67,10 +70,17 @@ export interface BoardNote {
   /** Hanya ada di catatan milik sendiri dan di admin. */
   status?: NoteStatus;
 }
-export interface AdminNote extends BoardNote { status: NoteStatus; ip: string | null; deleted_at: string | null }
+export interface AdminNote extends BoardNote { status: NoteStatus; reviewed_by: string | null; ip: string | null; deleted_at: string | null }
 export interface NoteLog {
-  id: string; action: 'created' | 'updated' | 'reviewed' | 'deleted'; by_admin: boolean; ip: string | null; created_at: string;
-  old_values: { body?: string; status?: NoteStatus; reply?: string } | null; new_values: { body?: string; status?: NoteStatus; reply?: string } | null;
+  id: string; action: 'created' | 'updated' | 'reviewed' | 'deleted'; by_admin: boolean; actor: string | null; ip: string | null; created_at: string;
+  old_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean } | null; new_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean } | null;
+}
+export interface Activity {
+  id: string; action: 'created' | 'updated' | 'deleted' | 'reviewed' | 'login' | 'logout' | 'login_failed';
+  type: 'entry' | 'category' | 'project' | 'experience' | 'profile' | 'media' | 'event' | 'board_note' | 'user';
+  /** Nama datanya sekarang, juga setelah dihapus. */
+  subject: string | null; by_admin: boolean; actor: string | null; ip: string | null; created_at: string;
+  old_values: Record<string, unknown> | null; new_values: Record<string, unknown> | null;
 }
 export interface Page<T> {
   data: T[];

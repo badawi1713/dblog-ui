@@ -10,6 +10,17 @@ export const noteColors: Record<string, { className: string; label: string }> = 
   persik: { className: 'bg-note-peach', label: 'Persik' },
 };
 
+export interface NoteDraft { name: string; body: string; color: string; website: string; image?: 'lepas' }
+
+/** Catatan bergambar dikirim sebagai formulir, yang tanpa gambar cukup JSON. */
+export function noteBody(draft: NoteDraft, photo: File | null): string | FormData {
+  if (!photo) return JSON.stringify(draft);
+  const form = new FormData();
+  for (const [key, value] of Object.entries(draft)) form.set(key, value);
+  form.set('file', photo);
+  return form;
+}
+
 export const eventKinds = {
   libur: { label: 'Libur nasional', className: 'bg-tile-coral' },
   cuti: { label: 'Cuti bersama', className: 'bg-tile-yellow' },

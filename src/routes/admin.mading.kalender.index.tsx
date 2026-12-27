@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { MadingTabs } from '~/components/mading-tabs';
 import { AdminSkeleton } from '~/components/skeletons';
+import { Stamps } from '~/components/stamps';
 import { type AdminEvent, apiFetch } from '~/lib/api';
 import { formatDay, todayInJakarta } from '~/lib/format';
 import { eventKinds } from '~/lib/mading';
@@ -38,6 +39,7 @@ export const Route = createFileRoute('/admin/mading/kalender/')({
               <div className="min-w-0">
                 <Link to="/admin/mading/kalender/$id" params={{ id: event.id }} className="text-lg font-bold wrap-anywhere after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{event.title}</Link>
                 <p className="text-muted">{eventKinds[event.kind].label}, {formatDay(event.starts_on)}{event.ends_on === event.starts_on ? '' : ` sampai ${formatDay(event.ends_on)}`}{event.start_time ? `, ${event.start_time.replace(':', '.')}` : ''}</p>
+                <Stamps record={event} />
               </div>
             </li>
           ))}

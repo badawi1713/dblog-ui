@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { AdminSkeleton } from '~/components/skeletons';
+import { Stamps } from '~/components/stamps';
 import { apiFetch, type ProjectSummary } from '~/lib/api';
 import { statusLabel } from '~/lib/format';
 
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/admin/proyek/')({
                 <div className="min-w-0">
                   <Link to="/admin/proyek/$id" params={{ id: project.id }} className="text-lg font-bold wrap-anywhere after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{project.title}</Link>
                   <p className="flex flex-wrap gap-x-3 text-muted"><span>{project.year}</span><span>Urutan {project.position}</span></p>
+                  <Stamps record={project} />
                 </div>
                 <span className={project.status === 'publik' ? 'font-bold' : 'text-muted'}>{statusLabel[project.status]}</span>
               </li>

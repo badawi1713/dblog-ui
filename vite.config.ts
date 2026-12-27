@@ -8,7 +8,8 @@ export default defineConfig(({ command, mode }) => ({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { '/api': process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:4000' },
+    // xfwd meneruskan alamat pengunjung, supaya HP dan laptop tidak berbagi satu jatah catatan Mading.
+    proxy: { '/api': { target: process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:4000', xfwd: true } },
   },
   resolve: { tsconfigPaths: true },
   // Nitro membungkus hasil build untuk Node. Saat dev ia mendahului proxy /api, jadi tidak dipasang.

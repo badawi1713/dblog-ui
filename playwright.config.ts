@@ -1,8 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
 const { hostname } = new URL(process.env.E2E_BASE_URL ?? 'http://localhost:5173');
-// Layar pembuka dianggap sudah pernah tampil, supaya tidak menunda setiap tes. Tesnya sendiri memakai cookie kosong.
-const seen = { cookies: [{ name: 'pembuka', value: '1', domain: hostname, path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' as const }], origins: [] };
+// Layar pembuka dan panduan Mading dianggap sudah pernah tampil, supaya tidak menunda setiap tes. Tesnya sendiri memakai cookie kosong.
+const seen = { cookies: ['pembuka', 'panduan-mading'].map((name) => ({ name, value: '1', domain: hostname, path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' as const })), origins: [] };
 
 // Butuh API dan website yang sedang berjalan, dengan database khusus uji. Lihat README.
 export default defineConfig({

@@ -6,6 +6,7 @@ export const THEME_COOKIE = 'tema';
 export const MOTION_COOKIE = 'gerak';
 /** Tanpa masa berlaku, jadi hilang saat browser ditutup. */
 export const SPLASH_COOKIE = 'pembuka';
+export const GUIDE_COOKIE = 'panduan-mading';
 
 /** Dibaca saat server berjalan, bukan saat build, jadi satu image bisa dipakai di domain mana pun. */
 export const getConfig = createServerFn({ method: 'GET' }).handler(() => {

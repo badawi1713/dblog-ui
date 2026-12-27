@@ -2,12 +2,13 @@ import { useBlocker } from '@tanstack/react-router';
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { type ApiError, apiFetch, type Cover, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { Dialog } from './form';
+import { type Stamped, Stamps } from './stamps';
 import { ImageDialog } from './image-dialog';
 
 const KEEP_ALIVE_MS = 5 * 60_000;
 
 /** Aturan yang sama untuk semua form admin: simpan, bentrok versi, sesi habis, dan perubahan yang belum disimpan. */
-export function useRecordForm<F extends object, R>({ initial, record, justCreated = false, save, onCreated, remove }: {
+export function useRecordForm<F extends object, R extends Stamped>({ initial, record, justCreated = false, save, onCreated, remove }: {
   initial: F; record: R | null; justCreated?: boolean;
   save: (form: F, saved: R | null) => Promise<R>; onCreated?: (saved: R) => Promise<void>; remove?: (saved: R) => Promise<void>;
 }) {
@@ -70,13 +71,14 @@ export function useRecordForm<F extends object, R>({ initial, record, justCreate
   return { form, set, saved, error, pending, notice, submit, leaving, details: error?.details ?? {}, remove: () => run(() => remove!(saved!)) };
 }
 
-type RecordForm = Pick<ReturnType<typeof useRecordForm<object, unknown>>, 'saved' | 'error' | 'pending' | 'notice' | 'remove'> & { leaving: ReturnType<typeof useRecordForm<object, unknown>>['leaving'] };
+type RecordForm = Pick<ReturnType<typeof useRecordForm<object, Stamped>>, 'saved' | 'error' | 'pending' | 'notice' | 'remove'> & { leaving: ReturnType<typeof useRecordForm<object, Stamped>>['leaving'] };
 
 export function SaveBar({ record, publicUrl, deleting }: { record: RecordForm; publicUrl?: string | false | undefined; deleting?: { button: string; title: string; text: string } }) {
   const [asking, setAsking] = useState(false);
   const { saved, error, pending, notice, leaving } = record;
   return (
     <>
+      {saved && <Stamps record={saved} className="lg:col-span-2" />}
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-2 gap-y-3 border-t-2 border-line bg-paper pt-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:gap-x-3 lg:col-span-2">
         <button disabled={pending} className="button button-primary">{pending ? 'Menyimpan…' : 'Simpan'}</button>
         {publicUrl && <a href={publicUrl} target="_blank" rel="noopener" className="button button-quiet px-4">Buka di Website</a>}

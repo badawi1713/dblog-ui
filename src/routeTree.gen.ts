@@ -19,6 +19,7 @@ import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TentangRouteImport } from './routes/tentang'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAktivitasRouteImport } from './routes/admin.aktivitas'
 import { Route as AdminProfilRouteImport } from './routes/admin.profil'
 import { Route as AdminMasukRouteImport } from './routes/admin_.masuk'
 import { Route as CatatanSlugRouteImport } from './routes/catatan.$slug'
@@ -83,6 +84,11 @@ const TentangRoute = TentangRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAktivitasRoute = AdminAktivitasRouteImport.update({
+  id: '/aktivitas',
+  path: '/aktivitas',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminProfilRoute = AdminProfilRouteImport.update({
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/admin/aktivitas': typeof AdminAktivitasRoute
   '/admin/profil': typeof AdminProfilRoute
   '/admin/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/admin/aktivitas': typeof AdminAktivitasRoute
   '/admin/profil': typeof AdminProfilRoute
   '/admin/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
@@ -226,6 +234,7 @@ export interface FileRoutesById {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/admin/aktivitas': typeof AdminAktivitasRoute
   '/admin/profil': typeof AdminProfilRoute
   '/admin_/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
@@ -255,6 +264,7 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/admin/aktivitas'
     | '/admin/profil'
     | '/admin/masuk'
     | '/catatan/$slug'
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/admin/aktivitas'
     | '/admin/profil'
     | '/admin/masuk'
     | '/catatan/$slug'
@@ -308,6 +319,7 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/admin/aktivitas'
     | '/admin/profil'
     | '/admin_/masuk'
     | '/catatan/$slug'
@@ -412,6 +424,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/aktivitas': {
+      id: '/admin/aktivitas'
+      path: '/aktivitas'
+      fullPath: '/admin/aktivitas'
+      preLoaderRoute: typeof AdminAktivitasRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/profil': {
@@ -523,6 +542,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAktivitasRoute: typeof AdminAktivitasRoute
   AdminProfilRoute: typeof AdminProfilRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminCatatanIdRoute: typeof AdminCatatanIdRoute
@@ -538,6 +558,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAktivitasRoute: AdminAktivitasRoute,
   AdminProfilRoute: AdminProfilRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminCatatanIdRoute: AdminCatatanIdRoute,

@@ -106,3 +106,104 @@ test('Mading muat di layar 320 piksel', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Mading' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('catatan baru ditempel dengan animasi, dan hilang dengan kepulan saat dihapus', async ({ browser }, info) => {
+  const page = await visitorPage(browser);
+  const text = `Gerak ${info.project.name} ${Date.now()}`;
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  // Yang sudah ada di papan tidak ikut bergerak.
+  await expect(page.locator('.animate-stick')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Tempel Catatan' }).click();
+  await page.getByRole('dialog').getByLabel('Catatan', { exact: true }).fill(text);
+  await page.getByRole('dialog').getByRole('button', { name: 'Kirim' }).click();
+  await expect(page.locator('.animate-stick')).toHaveText(new RegExp(text));
+  await expect(page.locator('.animate-stick')).toHaveCount(1);
+  await noteOf(page, text).getByRole('button', { name: 'Hapus' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Hapus Catatan' }).click();
+  await expect(page.locator('.animate-poof')).toHaveCount(1);
+  await expect(noteOf(page, text)).toHaveCount(0);
+  await expect(page.locator('.animate-poof')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Tempel Catatan' })).toBeFocused();
+});
+
+test('gambar ikut ditempel, dikecilkan, dan orang lain baru melihatnya setelah direview', async ({ browser }, info) => {
+  const page = await visitorPage(browser);
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const text = `Foto ${info.project.name} ${Date.now()}`;
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  // Foto berbintik sebesar kamera, dibuat di browser supaya tidak perlu berkas contoh.
+  const big = Buffer.from(await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(3000, 2000);
+    const draw = canvas.getContext('2d')!;
+    for (let i = 0; i < 40_000; i++) { draw.fillStyle = `hsl(${i % 360} 60% 60%)`; draw.fillRect((i * 97) % 3000, (i * 53) % 2000, 24, 24); }
+    const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/jpeg', quality: 1 })).arrayBuffer());
+    let out = '';
+    for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(out);
+  }), 'base64');
+  await page.getByRole('button', { name: 'Tempel Catatan' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Catatan', { exact: true }).fill(text);
+  await form.getByLabel('Gambar', { exact: true }).setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: big });
+  await expect(form.getByText(/Dikecilkan dari/)).toBeVisible();
+  await form.getByRole('button', { name: 'Lepas' }).click();
+  await expect(form.getByRole('img')).toHaveCount(0);
+  await form.getByLabel('Gambar', { exact: true }).setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: big });
+  await expect(form.getByRole('img')).toBeVisible();
+  await form.getByRole('button', { name: 'Kirim' }).click();
+  const image = noteOf(page, text).getByRole('img', { name: 'Gambar dari Tamu' });
+  await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  const src = (await image.getAttribute('src'))!;
+  const saved = await page.request.get(src);
+  expect(saved.headers()['content-type']).toBe('image/webp');
+  expect((await saved.body()).length).toBeLessThan(big.length / 4);
+  expect((await (await visitorPage(browser)).request.get(src)).status()).toBe(404);
+
+  await noteOf(page, text).getByRole('button', { name: 'Edit' }).click();
+  await form.getByRole('button', { name: 'Lepas' }).click();
+  await form.getByRole('button', { name: 'Simpan' }).click();
+  await expect(noteOf(page, text)).toBeVisible();
+  await expect(image).toHaveCount(0);
+  await noteOf(page, text).getByRole('button', { name: 'Hapus' }).click();
+  await form.getByRole('button', { name: 'Hapus Catatan' }).click();
+  await expect(noteOf(page, text)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('panduan muncul sekali, bisa diulang, dan berakhir di dialog menulis', async ({ browser }) => {
+  const page = await visitorPage(browser);
+  await page.context().clearCookies({ name: 'panduan-mading' });
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  const guide = page.getByRole('dialog', { name: 'Cara Pakai Mading' });
+  await expect(guide).toContainText('Langkah 1 dari 3');
+  await expect(guide.getByRole('button', { name: 'Langkah berikutnya' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(guide).toBeHidden();
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(guide).toBeHidden();
+
+  await page.getByRole('button', { name: 'Cara pakai Mading' }).click();
+  await guide.getByRole('button', { name: 'Langkah berikutnya' }).click();
+  await expect(guide).toContainText('Aku Cek Dulu');
+  await guide.getByRole('button', { name: 'Langkah sebelumnya' }).click();
+  await expect(guide).toContainText('Langkah 1 dari 3');
+  await guide.getByRole('button', { name: 'Lewati' }).click();
+  await expect(guide).toBeHidden();
+  await page.getByRole('button', { name: 'Cara pakai Mading' }).click();
+  await guide.getByRole('button', { name: 'Langkah berikutnya' }).click();
+  await guide.getByRole('button', { name: 'Langkah berikutnya' }).click();
+  expect(await guide.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  await guide.getByRole('button', { name: 'Tulis Catatan' }).click();
+  await expect(guide).toBeHidden();
+  await expect(page.getByRole('dialog', { name: 'Tempel Catatan' }).getByLabel('Catatan', { exact: true })).toBeVisible();
+});
+
+test('panduan menunggu layar pembuka selesai', async ({ browser }) => {
+  const page = await visitorPage(browser);
+  await page.context().clearCookies();
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  const guide = page.getByRole('dialog', { name: 'Cara Pakai Mading' });
+  await expect(guide).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.splash')).toHaveCount(0);
+});

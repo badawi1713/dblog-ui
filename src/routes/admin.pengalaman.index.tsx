@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { AdminSkeleton } from '~/components/skeletons';
+import { Stamps } from '~/components/stamps';
 import { apiFetch, type Experience } from '~/lib/api';
 import { formatPeriod } from '~/lib/format';
 
 export const Route = createFileRoute('/admin/pengalaman/')({
-  loader: async () => (await apiFetch<{ data: Experience[] }>('/experiences')).data,
+  loader: async () => (await apiFetch<{ data: Experience[] }>('/admin/experiences')).data,
   pendingComponent: AdminSkeleton,
   component: function AdminExperiences() {
     const experiences = Route.useLoaderData();
@@ -20,6 +21,7 @@ export const Route = createFileRoute('/admin/pengalaman/')({
               <li key={item.id} className="group relative py-4">
                 <Link to="/admin/pengalaman/$id" params={{ id: item.id }} className="text-lg font-bold wrap-anywhere after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{item.role}, {item.company}</Link>
                 <p className="text-muted">{formatPeriod(item.started, item.ended)}</p>
+                <Stamps record={item} />
               </li>
             ))}
           </ul>

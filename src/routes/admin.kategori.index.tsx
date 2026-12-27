@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { AdminSkeleton } from '~/components/skeletons';
 import { CategoryTile } from '~/components/category';
+import { Stamps } from '~/components/stamps';
 import { type AdminCategory, apiFetch } from '~/lib/api';
 
 export const Route = createFileRoute('/admin/kategori/')({
@@ -20,6 +21,7 @@ export const Route = createFileRoute('/admin/kategori/')({
               <div className="min-w-0">
                 <Link to="/admin/kategori/$id" params={{ id: category.id }} className="text-lg font-bold wrap-anywhere after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{category.name}</Link>
                 <p className="text-muted">{category.entry_count} catatan{category.show_in_gallery ? ', tampil di galeri' : ''}</p>
+                <Stamps record={category} />
               </div>
             </li>
           ))}

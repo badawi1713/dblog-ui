@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { AdminSkeleton } from '~/components/skeletons';
+import { Stamps } from '~/components/stamps';
 import { apiFetch, type EntrySummary, type Page, query, type Status } from '~/lib/api';
 import { formatDay, formatNumber, statuses, statusLabel } from '~/lib/format';
 
@@ -54,6 +55,7 @@ function AdminList() {
                   <span>{entry.category.name}</span>
                   <time dateTime={entry.entry_date}>{formatDay(entry.entry_date)}</time>
                 </p>
+                <Stamps record={entry} />
               </div>
               <span className={entry.status === 'publik' ? 'font-bold' : 'text-muted'}>{statusLabel[entry.status]}</span>
             </li>

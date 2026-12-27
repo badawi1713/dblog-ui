@@ -27,6 +27,7 @@ const menu = [
   { to: '/admin/pengalaman', label: 'Pengalaman', exact: false },
   { to: '/admin/mading', label: 'Mading', exact: false },
   { to: '/admin/profil', label: 'Profil', exact: false },
+  { to: '/admin/aktivitas', label: 'Aktivitas', exact: false },
 ] as const;
 
 function AdminLayout() {

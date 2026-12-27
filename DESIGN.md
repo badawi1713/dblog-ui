@@ -46,6 +46,8 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Ubin miring, kartu terangkat, tombol mengecil saat ditekan | Tanda bahwa bagian itu bisa dipakai |
 | Layar pembuka: batang kayu tergambar, tunas tumbuh, layar terbuka dari tengah (sekitar 3,6 detik, bisa dilewati) | Mengenalkan logo. Sekali sampai browser ditutup, tidak ada di admin, dan bisa dilewati dengan klik atau tombol apa pun. |
 | Kalender naik pelan, lalu tanggal dan kategorinya muncul menyerong (sekitar 1 detik) | Kalender adalah isi utama beranda. Bersama papan nama dan polaroid, geraknya menunggu layar pembuka terbuka. |
+| Catatan baru ditempel lalu pinnya menancap (sekitar 0,5 detik), dan catatan yang dihapus hilang di balik kepulan debu | Permintaan owner. Menunjukkan catatannya sudah masuk papan atau sudah hilang. Hanya catatan itu yang bergerak |
+| Panduan tiga langkah di Mading, sekali di kunjungan pertama dan bisa diulang dari ikon tanda tanya | Permintaan owner. Hanya di Mading, karena cuma di sini pengunjung bisa mengisi sesuatu |
 | Kerangka halaman memudar pelan | Tanda halaman sedang dimuat. Baru muncul setelah 300 ms. |
 
 Semua gerakan mati kalau perangkat meminta gerak dikurangi.

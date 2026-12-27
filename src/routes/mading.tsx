@@ -1,15 +1,17 @@
-import { CaretLeftIcon, CaretRightIcon, PushPinIcon } from '@phosphor-icons/react';
+import { CaretLeftIcon, CaretRightIcon, PushPinIcon, QuestionIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { EventCalendar, UpcomingEvents } from '~/components/event-calendar';
 import { Dialog } from '~/components/form';
-import { type NoteDraft, NoteForm } from '~/components/note-form';
+import { MadingGuide, useFirstVisit } from '~/components/mading-guide';
+import { NoteForm } from '~/components/note-form';
+import { Poof } from '~/components/poof';
 import { MadingSkeleton } from '~/components/skeletons';
 import { StickyNote } from '~/components/sticky-note';
 import { WoodBoard } from '~/components/wood-board';
 import { ApiError, apiFetch, type BoardNote, type CalendarEvent, type Page, query } from '~/lib/api';
 import { todayInJakarta } from '~/lib/format';
-import { arrangeNotes, monthRange } from '~/lib/mading';
+import { arrangeNotes, monthRange, type NoteDraft, noteBody } from '~/lib/mading';
 import { pageHead, siteUrlOf } from '~/lib/seo';
 
 interface Search { bulan?: string | undefined; halaman?: number | undefined }
@@ -45,11 +47,21 @@ export const Route = createFileRoute('/mading')({
 const jump = 'flex min-h-11 items-center rounded-pill px-5 font-bold hover:bg-moss';
 const HINT = 'Catatanmu aku cek dulu sebelum tampil. Maksimal satu catatan per hari dari jaringan internet yang sama. Alamat IP-mu disimpan 90 hari untuk mencegah spam, dan cuma aku yang bisa lihat.';
 
+/** Sama dengan lama --animate-poof di styles.css. */
+const POOF_MS = 460;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function Mading() {
   const { today, month, notes, own, events, upcoming } = Route.useLoaderData();
   const router = useRouter();
   const [editing, setEditing] = useState<BoardNote | 'baru' | null>(null);
   const [removing, setRemoving] = useState<BoardNote | null>(null);
+  // Catatan yang baru ditempel atau sedang dicabut, supaya hanya itu yang bergerak.
+  const [moving, setMoving] = useState<{ id: string; motion: 'tempel' | 'cabut' } | null>(null);
+  const [guide, setGuide] = useState(false);
+  // Yang sudah pernah menempel tidak perlu diajari lagi.
+  useFirstVisit(own.length > 0, () => setGuide(true));
+  const addButton = useRef<HTMLButtonElement>(null);
   const [notice, setNotice] = useState('');
   const [failed, setFailed] = useState('');
   const { current_page: page, last_page: last } = notes.meta;
@@ -57,9 +69,10 @@ function Mading() {
   const shown = arrangeNotes(notes.data, own, page);
   const note = editing === 'baru' || editing === null ? undefined : editing;
 
-  async function save(draft: NoteDraft) {
-    await apiFetch(note ? `/board/notes/${note.id}` : '/board/notes', { method: note ? 'PUT' : 'POST', body: JSON.stringify(draft) });
+  async function save(draft: NoteDraft, photo: File | null) {
+    const { data } = await apiFetch<{ data: BoardNote }>(note ? `/board/notes/${note.id}` : '/board/notes', { method: note ? 'PUT' : 'POST', body: noteBody(draft, photo), signal: AbortSignal.timeout(120_000) });
     setEditing(null);
+    setMoving(note ? null : { id: data.id, motion: 'tempel' });
     setNotice(note ? 'Tersimpan. Kalau isinya berubah, catatanmu aku cek lagi sebelum tampil.' : 'Terkirim, makasih! Catatanmu tampil di papan setelah aku cek.');
     await router.invalidate();
   }
@@ -71,20 +84,28 @@ function Mading() {
       return setFailed(error instanceof ApiError ? error.message : 'Belum terhapus. Coba lagi, ya.');
     }
     setRemoving(null);
-    setNotice('Catatanmu sudah dihapus.');
+    setMoving({ id: target.id, motion: 'cabut' });
+    if (!calm()) await new Promise((done) => setTimeout(done, POOF_MS));
     await router.invalidate();
+    setMoving(null);
+    setNotice('Catatanmu sudah dihapus.');
+    // Tombol Hapus tadi ikut hilang, jadi fokus keyboard dipindahkan ke tempat yang masih ada.
+    addButton.current?.focus({ preventScroll: true });
   }
 
   return (
     <div className="shell pt-8 pb-24 sm:pt-16">
-      <h1 className="text-display">Mading</h1>
+      <div className="flex items-center gap-2">
+        <h1 className="text-display">Mading</h1>
+        <button type="button" aria-label="Cara pakai Mading" title="Cara pakai Mading" onClick={() => setGuide(true)} className="grid size-11 place-items-center rounded-control text-muted hover:bg-raised hover:text-ink active:translate-y-px"><QuestionIcon aria-hidden size={28} weight="bold" /></button>
+      </div>
       <p className="mt-3 max-w-[48ch] text-lead">Tempel catatan di papan, atau intip tanggal merah berikutnya.</p>
       <nav aria-label="Bagian Mading" className="-mx-2 mt-5 flex gap-1 lg:hidden"><a href="#papan" className={jump}>Papan Kayu</a><a href="#kalender" className={jump}>Kalender</a></nav>
       <div className="mt-6 grid items-start gap-x-12 gap-y-14 lg:mt-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
         <section id="papan" aria-labelledby="judul-papan" className="min-w-0 scroll-mt-4">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
             <h2 id="judul-papan" className="text-section">Papan Kayu</h2>
-            <button type="button" className="button button-primary" onClick={() => { setNotice(''); setEditing('baru'); }}><PushPinIcon aria-hidden size={20} weight="fill" />Tempel Catatan</button>
+            <button ref={addButton} type="button" className="button button-primary" onClick={() => { setNotice(''); setEditing('baru'); }}><PushPinIcon aria-hidden size={20} weight="fill" />Tempel Catatan</button>
           </div>
           <p role="status" className={notice ? 'mb-4 rounded-control bg-moss px-4 py-3 font-bold' : 'sr-only'}>{notice}</p>
           <WoodBoard>
@@ -93,8 +114,8 @@ function Mading() {
             ) : (
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] items-start gap-x-5 gap-y-11 px-4 pt-7 pb-9 sm:px-6 sm:pt-9 sm:pb-11">
                 {shown.map((item, index) => (
-                  <li key={item.id}>
-                    <StickyNote note={item} index={index}>
+                  <li key={item.id} className="relative" inert={moving?.id === item.id && moving.motion === 'cabut'}>
+                    <StickyNote note={item} index={index} motion={moving?.id === item.id ? moving.motion : undefined}>
                       {mine.has(item.id) && (
                         <div className={`-mx-2 mt-2 flex gap-1 ${item.reply ? '' : '-mb-2'}`}>
                           <button type="button" className="min-h-11 px-2 font-bold underline underline-offset-4 focus-visible:outline-tile-ink" onClick={() => { setNotice(''); setEditing(item); }}>Edit</button>
@@ -102,6 +123,7 @@ function Mading() {
                         </div>
                       )}
                     </StickyNote>
+                    {moving?.id === item.id && moving.motion === 'cabut' && <Poof />}
                   </li>
                 ))}
               </ul>
@@ -120,6 +142,7 @@ function Mading() {
           <EventCalendar month={month} events={events} today={today} />
         </div>
       </div>
+      <MadingGuide open={guide} onClose={() => setGuide(false)} onWrite={() => { setGuide(false); setNotice(''); setEditing('baru'); }} />
       <Dialog open={editing !== null} onClose={() => setEditing(null)} title={note ? 'Edit Catatan' : 'Tempel Catatan'}>
         <NoteForm note={note} hint={note ? 'Kalau isinya berubah, catatannya turun dulu dari papan sampai aku cek lagi.' : HINT} submitLabel={note ? 'Simpan' : 'Kirim'} onSave={save} onCancel={() => setEditing(null)} />
       </Dialog>
