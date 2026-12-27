@@ -1,0 +1,40 @@
+{
+  "name": "jurnal-frontend",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src tests",
+    "test": "vitest run src",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/literata": "^6.0.0",
+    "@fontsource-variable/rubik": "^6.0.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
+    "markdown-it": "^15.2.1",
+    "nitro": "3.0.26122300",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "oxlint": "^1.99.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

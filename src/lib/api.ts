@@ -1,0 +1,76 @@
+import { createIsomorphicFn } from '@tanstack/react-start';
+import { getRequestHeader } from '@tanstack/react-start/server';
+
+export type Category = 'gym' | 'pokemon' | 'gambar' | 'kode' | 'harian';
+export type Status = 'draft' | 'privat' | 'publik';
+export interface Tag { name: string; slug: string }
+export interface Cover { id: string; width: number; height: number; alt: string }
+export interface EntrySummary {
+  id: string;
+  number: number;
+  title: string;
+  slug: string;
+  excerpt: string;
+  category: Category;
+  status: Status;
+  entry_date: string;
+  published_at: string | null;
+  updated_at: string;
+  tags: Tag[];
+  cover: Cover | null;
+}
+export interface EntryDetail extends EntrySummary { body_md: string }
+export interface Page<T> {
+  data: T[];
+  meta: { current_page: number; per_page: number; total: number; last_page: number };
+}
+
+export class ApiError extends Error {
+  constructor(readonly status: number, message: string, readonly details: Record<string, string[]> = {}) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+/** Saat SSR, API dihubungi langsung. IP dan cookie pengunjung diteruskan supaya batas akses dihitung per orang. */
+const target = createIsomorphicFn()
+  .server(() => {
+    const headers: Record<string, string> = {};
+    const ip = getRequestHeader('x-forwarded-for')?.split(',').at(-1)?.trim();
+    const cookie = getRequestHeader('cookie');
+    if (ip) headers['x-forwarded-for'] = ip;
+    if (cookie) headers.cookie = cookie;
+    return { base: process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:4000', headers };
+  })
+  .client(() => ({ base: '', headers: {} as Record<string, string> }));
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const { base, headers } = target();
+  let res: Response;
+  try {
+    res = await fetch(`${base}/api/v1${path}`, {
+      ...init,
+      headers: {
+        ...headers,
+        ...(typeof init.body === 'string' ? { 'content-type': 'application/json' } : {}),
+        ...init.headers,
+      },
+      signal: init.signal ?? AbortSignal.timeout(30_000),
+    });
+  } catch {
+    throw new ApiError(0, 'Server tidak bisa dihubungi. Periksa koneksi, lalu coba lagi.');
+  }
+  if (res.status === 204) return undefined as T;
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, body?.error?.message ?? 'Terjadi kesalahan di server.', body?.error?.details);
+  return body as T;
+}
+
+export function query(params: Record<string, string | number | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== '') search.set(key, String(value));
+  const text = search.toString();
+  return text ? `?${text}` : '';
+}
+
+export const mediaUrl = (id: string) => `/api/v1/media/${id}`;
