@@ -256,3 +256,39 @@ test('tanggal dengan banyak catatan menampilkan daftarnya', async ({ page, isMob
   await list.getByRole('link').first().click();
   await expect(page).toHaveURL(/\/catatan\//);
 });
+
+test('nomor halaman ada di atas dan bawah daftar, sampai halaman terakhir', async ({ page }) => {
+  await page.goto('/arsip', { waitUntil: 'networkidle' });
+  const upper = page.getByRole('navigation', { name: 'Halaman, atas' });
+  const lower = page.getByRole('navigation', { name: 'Halaman, bawah' });
+  await expect(lower.getByRole('link', { name: 'Halaman berikutnya' })).toBeVisible();
+  await upper.getByRole('link', { name: /, terakhir$/ }).click();
+  await expect(page).toHaveURL(/halaman=\d+#hasil$/);
+  await expect(upper.getByRole('link', { name: 'Halaman berikutnya' })).toHaveCount(0);
+  await expect(upper).toBeInViewport();
+  await lower.getByRole('link', { name: 'Halaman 1, pertama' }).click();
+  await expect(page).toHaveURL(/\/arsip#hasil$/);
+  await expect(upper).toBeInViewport();
+});
+
+test('beranda menandai hari ini dan menampilkan jam ngoding per hari dan per jam', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('td[aria-current=date]')).toContainText('hari ini');
+  const days = page.getByRole('group', { name: 'Pilih hari' }).getByRole('button');
+  await expect(days).toHaveCount(7);
+  await days.nth(3).click();
+  await expect(days.nth(3)).toHaveAttribute('aria-pressed', 'true');
+  const date = (await days.nth(3).getAttribute('aria-label'))!.split(':')[0]!;
+  await expect(page.getByRole('region', { name: date })).toBeVisible();
+  await page.getByText('Lihat angkanya').click();
+  await expect(page.getByRole('columnheader', { name: 'Layar laptop' })).toBeVisible();
+});
+
+test('cuaca tampil kalau sumbernya menjawab', async ({ page, request }) => {
+  const { data } = await (await request.get('/api/v1/weather')).json() as { data: { humidity: number } | null };
+  await page.goto('/');
+  const weather = page.getByRole('region', { name: 'Cuaca Sukodono, Sidoarjo' });
+  if (!data) return expect(weather).toHaveCount(0);
+  await expect(weather).toContainText(/Lembap\d+%/);
+  await expect(weather).toContainText(/Terbit\d\d\.\d\d/);
+});

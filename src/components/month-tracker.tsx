@@ -8,7 +8,7 @@ import { countDays, monthWeeks, type TrackedDay } from '~/lib/tracker';
 const weekdays = [['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']] as const;
 
 /** Kalender satu bulan. Hari yang punya catatan memakai warna dan ikon kategorinya, dan membuka catatan itu. Kalau isinya lebih dari satu, daftarnya muncul dulu. */
-export function MonthTracker({ month, entries }: { month: string; entries: EntrySummary[] }) {
+export function MonthTracker({ month, entries, today }: { month: string; entries: EntrySummary[]; today: string }) {
   return (
     <table className="w-full table-fixed border-separate border-spacing-1 sm:border-spacing-1.5">
       <caption className="mb-4 text-left">
@@ -23,7 +23,7 @@ export function MonthTracker({ month, entries }: { month: string; entries: Entry
       <tbody>
         {monthWeeks(month, entries).map((week, index) => (
           <tr key={index}>
-            {week.map((cell, column) => <td key={column} className="h-12 p-0 sm:h-16">{cell && <Day cell={cell} />}</td>)}
+            {week.map((cell, column) => <td key={column} aria-current={cell?.date === today ? 'date' : undefined} className="h-12 p-0 sm:h-16">{cell && <Day cell={cell} isToday={cell.date === today} />}</td>)}
           </tr>
         ))}
       </tbody>
@@ -31,26 +31,27 @@ export function MonthTracker({ month, entries }: { month: string; entries: Entry
   );
 }
 
-function Day({ cell }: { cell: TrackedDay }) {
+function Day({ cell, isToday }: { cell: TrackedDay; isToday: boolean }) {
   const [latest] = cell.entries;
-  const day = 'relative isolate flex h-full flex-col justify-between overflow-hidden rounded-control px-1.5 py-1 sm:px-2 sm:py-1.5';
-  const figure = <span className="font-display text-lg leading-none font-bold sm:text-xl">{cell.day}</span>;
+  const day = `${isToday ? 'outline-3 outline-primary' : ''} relative isolate flex h-full flex-col justify-between overflow-hidden rounded-control px-1.5 py-1 sm:px-2 sm:py-1.5`;
+  const figure = <span className={`w-fit font-display text-lg leading-none font-bold sm:text-xl ${isToday ? '-ml-1 rounded-pill bg-primary px-1 pt-1 sm:-ml-0.5 sm:px-1.5 pb-0.5 text-on-primary' : ''}`}>{cell.day}{isToday && <span className="sr-only">, hari ini</span>}</span>;
   if (!latest) return <span className={`${day} bg-paper text-muted`}>{figure}</span>;
   const kinds = [...new Map(cell.entries.map(({ category }) => [category.slug, category])).values()].toSorted((a, b) => a.slug.localeCompare(b.slug));
   const [first, second] = kinds;
+  const date = `${formatShortDay(cell.date)}${isToday ? ' (hari ini)' : ''}`;
   const names = kinds.map(({ name }) => name).join(', ');
-  const look = `${day} ${categoryColor(first!)} text-tile-ink outline-ink transition-[translate] duration-150 ease-out hover:-translate-y-0.5 hover:outline-2 active:translate-y-px`;
+  const look = `${day} ${categoryColor(first!)} text-tile-ink ${isToday ? '' : 'outline-ink hover:outline-2'} transition-[translate] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-px`;
   const content = (
     <>
       {/* Dua kategori berbagi ubin secara diagonal. Kategori ketiga dan seterusnya ditulis sebagai angka. */}
       {second && <span aria-hidden className={`absolute inset-0 -z-10 [clip-path:polygon(100%_0,100%_100%,0_100%)] ${categoryColor(second)}`} />}
       {figure}
-      <span className="flex items-center gap-0.5 self-end sm:gap-1">
+      <span className={`flex items-center self-end sm:mx-0 sm:gap-1 ${second ? '-mx-1 max-sm:[&>svg]:size-3' : ''}`}>
         {kinds.slice(0, kinds.length > 2 ? 1 : 2).map((kind) => <CategoryIcon key={kind.slug} category={kind} size={second ? 15 : 18} />)}
         {kinds.length > 2 && <span aria-hidden className="text-xs leading-none font-bold">+{kinds.length - 1}</span>}
       </span>
     </>
   );
-  if (cell.entries.length > 1) return <DayPopover cell={cell} label={`${formatShortDay(cell.date)}, ${cell.entries.length} catatan, ${names}`} className={look}>{content}</DayPopover>;
-  return <Link to="/catatan/$slug" params={{ slug: latest.slug }} aria-label={`${formatShortDay(cell.date)}, ${formatNumber(latest.number)}, ${names}`} className={look}>{content}</Link>;
+  if (cell.entries.length > 1) return <DayPopover cell={cell} label={`${date}, ${cell.entries.length} catatan, ${names}`} className={look}>{content}</DayPopover>;
+  return <Link to="/catatan/$slug" params={{ slug: latest.slug }} aria-label={`${date}, ${formatNumber(latest.number)}, ${names}`} className={look}>{content}</Link>;
 }

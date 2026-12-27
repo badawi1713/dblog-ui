@@ -32,6 +32,9 @@
   /* Ubin kategori sama di kedua tema, jadi ikonnya selalu memakai tinta gelap. */
   --color-tile-ink: #3c2e22;
   --color-flame: light-dark(#c2500f, #ff9d57);
+  /* Warna grafik. Lolos cek buta warna dan kontras 3:1 di atas --color-raised, di kedua tema. */
+  --color-chart-coding: light-dark(#008a6e, #2fa89c);
+  --color-chart-screen: light-dark(#c8621a, #d9772b);
   --color-sign: #ffd154;
   --color-tile-coral: #f8a78f;
   --color-tile-yellow: #ffd154;

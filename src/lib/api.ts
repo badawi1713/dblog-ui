@@ -38,6 +38,14 @@ export interface ProjectSummary {
 export interface ProjectDetail extends ProjectSummary { body_md: string }
 /** Bulan ditulis YYYY-MM. `ended` null berarti masih bekerja di sana. */
 export interface Experience { id: string; company: string; role: string; started: string; ended: string | null; summary: string; updated_at: string }
+export interface Weather {
+  place: string; kind: 'cerah' | 'cerah-berawan' | 'berawan' | 'kabut' | 'gerimis' | 'hujan' | 'petir'; is_day: boolean;
+  temperature: number; humidity: number;
+  /** Jam WIB, JJ:MM. */
+  sunrise: string; sunset: string; observed_at: string;
+}
+/** Menit di tiap jam, 24 angka dari jam 00. Null berarti belum tercatat. */
+export interface DailyHours { date: string; coding: number[] | null; screen: number[] | null }
 export interface Page<T> {
   data: T[];
   meta: { current_page: number; per_page: number; total: number; last_page: number };

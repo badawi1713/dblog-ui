@@ -2,26 +2,32 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { CategoryTile } from '~/components/category';
 import { Gallery } from '~/components/gallery';
 import { EntryList } from '~/components/entry-list';
+import { HoursChart } from '~/components/hours-chart';
 import { MonthTracker } from '~/components/month-tracker';
 import { Clouds, Scenery } from '~/components/scenery';
-import { apiFetch, type Category, type EntrySummary, mediaUrl, type Page, type Profile } from '~/lib/api';
-import { formatMonth, today } from '~/lib/format';
+import { WeatherStrip } from '~/components/weather-strip';
+import { apiFetch, type Category, type DailyHours, type EntrySummary, mediaUrl, type Page, type Profile, type Weather } from '~/lib/api';
+import { formatMonth, todayInJakarta } from '~/lib/format';
 import { pageHead, personJsonLd, siteUrlOf } from '~/lib/seo';
 import { site } from '~/lib/site';
 import { categoryTotals } from '~/lib/tracker';
 
 export const Route = createFileRoute('/')({
   loader: async () => {
-    const [profile, categories, gallery, recent] = await Promise.all([
+    const [profile, categories, gallery, recent, weather, hours] = await Promise.all([
       apiFetch<{ data: Profile | null }>('/profile'),
       apiFetch<{ data: Category[] }>('/categories'),
       apiFetch<Page<EntrySummary>>('/entries?gallery=true&per_page=12'),
       apiFetch<Page<EntrySummary>>('/entries?per_page=6'),
+      // Pelengkap saja. Kalau gagal, beranda tetap tampil tanpa bagian ini.
+      apiFetch<{ data: Weather | null }>('/weather').catch(() => ({ data: null })),
+      apiFetch<{ data: DailyHours[] }>('/daily-hours').catch(() => ({ data: [] })),
     ]);
+    const now = todayInJakarta();
     // Kalender mengikuti bulan catatan terbaru, supaya tidak kosong di awal bulan.
-    const month = (recent.data[0]?.entry_date ?? today()).slice(0, 7);
+    const month = (recent.data[0]?.entry_date ?? now).slice(0, 7);
     const tracked = recent.data.length > 0 ? (await apiFetch<Page<EntrySummary>>(`/entries?per_page=100&month=${month}`)).data : [];
-    return { profile: profile.data, categories: categories.data, gallery: gallery.data, recent, month, tracked };
+    return { profile: profile.data, categories: categories.data, gallery: gallery.data, recent, month, tracked, weather: weather.data, hours: hours.data, now };
   },
   head: ({ matches, loaderData }) => {
     const profile = loaderData?.profile;
@@ -38,7 +44,7 @@ export const Route = createFileRoute('/')({
 });
 
 function Home() {
-  const { profile, categories, gallery, recent, month, tracked } = Route.useLoaderData();
+  const { profile, categories, gallery, recent, month, tracked, weather, hours, now } = Route.useLoaderData();
   const galleries = categories.filter((category) => category.show_in_gallery);
   const allEntries = recent.meta.total > recent.data.length && <Link to="/arsip" className="button button-quiet">Buka semua {recent.meta.total} catatan</Link>;
   return (
@@ -48,7 +54,8 @@ function Home() {
         <div className="shell relative z-1 grid items-center gap-x-16 gap-y-10 pt-8 pb-10 lg:grid-cols-2 lg:pt-4">
           <Greeting profile={profile} />
           <div className="panel min-w-0 p-5 sm:p-7">
-            <MonthTracker month={month} entries={tracked} />
+            {weather && <WeatherStrip weather={weather} />}
+            <MonthTracker month={month} entries={tracked} today={now} />
                 <ul aria-label={`Catatan ${formatMonth(month)} per kategori`} className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-2 gap-y-5 border-t-2 border-line pt-5">
                   {categoryTotals(categories, tracked).map(({ category, count }) => (
                     <li key={category.slug}>
@@ -63,6 +70,13 @@ function Home() {
         </div>
         <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
       </section>
+
+      {hours.some((day) => day.coding || day.screen) && (
+        <section aria-labelledby="judul-jam" className="shell mt-(--section-gap-s)">
+          <h2 id="judul-jam" className="mb-10 text-section">Jam ngoding 7 hari terakhir</h2>
+          <HoursChart days={hours} today={now} />
+        </section>
+      )}
 
       <section aria-labelledby="judul-jurnal" className="shell mt-(--section-gap-s)">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">

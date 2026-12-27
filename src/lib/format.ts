@@ -21,6 +21,10 @@ export function today(now = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+const jakarta = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' });
+/** Tanggal hari ini di tempat pemilik. Server produksi memakai UTC, jadi jam perangkat tidak bisa dipakai di sana. */
+export const todayInJakarta = (now = new Date()) => jakarta.format(now);
+
 export function clock(now = new Date()): string {
   return [now.getHours(), now.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':');
 }
