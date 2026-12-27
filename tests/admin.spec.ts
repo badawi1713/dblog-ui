@@ -225,12 +225,16 @@ test('profil tersimpan dan menolak tautan yang bukan https atau mailto', async (
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
   await last.getByRole('button', { name: 'Hapus link' }).click();
+  await page.getByLabel('Sapaan').fill('Halo dari tes');
+  await page.getByLabel('Makanan atau minuman favorit').fill('☕ Kopi Susu');
   await page.getByLabel('Tanggal lahir').fill('2000-01-01');
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByRole('status')).toHaveText('Tersimpan.');
   // Umurnya tampil, tetapi tanggal lahirnya tidak boleh ikut terkirim ke pengunjung.
   const html = await (await page.request.get('/profil')).text();
   expect(html).toMatch(/\d+ Tahun/);
+  expect(html).toContain('Halo dari tes');
+  expect(html).toContain('☕ Kopi Susu');
   expect(html).not.toContain('2000-01-01');
 });
 

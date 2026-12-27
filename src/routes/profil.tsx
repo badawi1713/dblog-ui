@@ -112,13 +112,23 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
             ) : (
               <span aria-hidden className="grid aspect-4/5 w-full place-items-center rounded-panel border-6 border-on-band bg-hill text-ink"><LeafIcon size={80} weight="fill" /></span>
             )}
-            <p className="absolute -bottom-3 left-1/2 flex w-max -translate-x-1/2 -rotate-4 items-center gap-1.5 rounded-lg border-2 border-tile-ink bg-on-band px-2 py-1 text-sm font-bold text-tile-ink outline-2 sm:px-2.5 sm:text-base outline-on-band"><LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />Warga db-log</p>
+            <p className="absolute -bottom-3 left-1/2 flex w-max -translate-x-1/2 -rotate-4 items-center gap-1.5 rounded-lg border-2 border-tile-ink bg-on-band px-2 py-1 text-sm font-bold max-[22rem]:gap-1 max-[22rem]:px-1.5 max-[22rem]:text-xs text-tile-ink outline-2 sm:px-2.5 sm:text-base outline-on-band"><LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />Warga db-log</p>
           </div>
-          <dl className="relative divide-y-2 divide-ink/15">
-            {profile?.headline && <div className="pb-3"><dt className="sr-only">Pekerjaan</dt><dd className="text-lg leading-snug font-bold">{profile.headline}</dd></div>}
-            <div className="py-3"><dt className="sr-only">Nama</dt><dd className="font-display text-title leading-tight font-bold wrap-break-word">{profile?.name || site.owner}</dd></div>
-            {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className="flex items-center gap-2 text-lg font-bold"><span className="text-primary"><PiscesIcon size={24} /></span><span className="sr-only">Pisces, </span>{`${profile.age} Tahun`}</dd></div>}
-          </dl>
+          <div className="relative min-w-0">
+            {profile?.greeting && (
+              <p className="relative mb-3 w-fit max-w-full rounded-image bg-raised px-3.5 py-2 text-lg leading-snug font-bold wrap-break-word">
+                {/* Ekor balon, mengarah ke foto. */}
+                <svg aria-hidden viewBox="0 0 16 14" className="absolute -bottom-2 -left-1.5 w-4 fill-raised"><path d="M5 0Q5 9 0 14Q11 13 16 4Z" /></svg>
+                <span className="relative">{profile.greeting}</span>
+              </p>
+            )}
+            <dl className="divide-y-2 divide-ink/15">
+              {profile?.favorite && <div className="pb-3"><dt className="sr-only">Makanan atau minuman favorit</dt><dd className="text-lg leading-snug font-bold wrap-break-word">{profile.favorite}</dd></div>}
+              {profile?.headline && <div className="py-3 first:pt-0"><dt className="sr-only">Pekerjaan</dt><dd className="text-lg leading-snug font-bold">{profile.headline}</dd></div>}
+              <div className="py-3"><dt className="sr-only">Nama</dt><dd className="font-display text-title leading-tight font-bold wrap-break-word">{profile?.name || site.owner}</dd></div>
+              {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className="flex items-center gap-2 text-lg font-bold"><span className="text-primary"><PiscesIcon size={24} /></span><span className="sr-only">Pisces, </span>{`${profile.age} Tahun`}</dd></div>}
+            </dl>
+          </div>
         </div>
         {profile && profile.skills.length > 0 && <div className="px-4 py-5 sm:px-5"><TagRow names={profile.skills.slice(0, 8)} label="Keahlian" /></div>}
         <p className="flex items-center gap-4 border-t-2 border-dashed border-line px-4 py-3 text-muted sm:px-5">

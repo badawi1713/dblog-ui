@@ -16,7 +16,7 @@ export const Route = createFileRoute('/admin/profil')({
 });
 
 const toForm = (p: AdminProfile | null) => ({
-  name: p?.name ?? '', headline: p?.headline ?? '', intro: p?.intro ?? '', about_md: p?.about_md ?? '',
+  name: p?.name ?? '', headline: p?.headline ?? '', greeting: p?.greeting ?? '', favorite: p?.favorite ?? '', intro: p?.intro ?? '', about_md: p?.about_md ?? '',
   skills: p?.skills.join(', ') ?? '', links: p?.links ?? [], photo: p?.photo ?? null, birth_date: p?.birth_date ?? '',
 });
 
@@ -31,7 +31,7 @@ function ProfileForm({ profile }: { profile: AdminProfile | null }) {
   });
   const { form, set, details } = record;
   const photo = usePicture('Foto profil', (image) => set('photo', image));
-  const text = (key: 'name' | 'headline' | 'intro' | 'skills' | 'birth_date') => ({ value: form[key], onChange: (e: { target: { value: string } }) => set(key, e.target.value) });
+  const text = (key: 'name' | 'headline' | 'greeting' | 'favorite' | 'intro' | 'skills' | 'birth_date') => ({ value: form[key], onChange: (e: { target: { value: string } }) => set(key, e.target.value) });
   const setLink = (index: number, change: Partial<ProfileLink>) => set('links', form.links.map((link, i) => (i === index ? { ...link, ...change } : link)));
   return (
     <>
@@ -40,6 +40,8 @@ function ProfileForm({ profile }: { profile: AdminProfile | null }) {
           <h1 className="text-4xl">Profil</h1>
           <Field label="Nama" errors={details.name}>{(props) => <input {...props} {...text('name')} maxLength={80} className="field text-xl font-bold" />}</Field>
           <Field label="Pekerjaan" hint="Tampil di bawah nama, misalnya: Frontend developer." errors={details.headline}>{(props) => <input {...props} {...text('headline')} maxLength={120} className="field" />}</Field>
+          <Field label="Sapaan" hint="Tampil di balon paspor, misalnya: Hello! Kosongkan kalau nggak mau ada balonnya." errors={details.greeting}>{(props) => <input {...props} {...text('greeting')} maxLength={60} className="field" />}</Field>
+          <Field label="Makanan atau minuman favorit" hint="Boleh pakai emoji di depan, misalnya: ☕ Kopi Susu." errors={details.favorite}>{(props) => <input {...props} {...text('favorite')} maxLength={40} className="field" />}</Field>
           <Field label="Perkenalan" hint="Dua atau tiga kalimat. Tampil di beranda dan hasil pencarian Google." errors={details.intro}>{(props) => <textarea {...props} {...text('intro')} rows={3} maxLength={400} className="field" />}</Field>
           <BodyField label="Tentang" value={form.about_md} onChange={(value) => set('about_md', value)} errors={details.about_md} />
         </div>

@@ -30,7 +30,7 @@ export interface EntryDetail extends EntrySummary { body_md: string }
 export interface ProfileLink { label: string; url: string }
 export interface Profile {
   name: string; headline: string; intro: string; about_md: string; skills: string[];
-  links: ProfileLink[]; photo: Cover | null; age: number | null; updated_at: string;
+  links: ProfileLink[]; photo: Cover | null; age: number | null; greeting: string; favorite: string; updated_at: string;
 }
 /** Tanggal lahir hanya ada di jawaban admin. Pengunjung cukup menerima umurnya. */
 export interface AdminProfile extends Profile { birth_date: string | null }
