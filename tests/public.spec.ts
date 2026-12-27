@@ -154,7 +154,7 @@ test.describe('layar pembuka', () => {
 });
 
 test('setiap halaman punya awan yang bisa dijeda', async ({ page }) => {
-  for (const path of ['/', '/arsip', '/mading', '/profil', '/proyek', '/ngawur']) {
+  for (const path of ['/', '/arsip', '/mading', '/profil', '/proyek', '/versi', '/ngawur']) {
     await page.goto(path);
     await expect(page.locator('.sky-cloud:visible, .header-clouds:visible').first(), path).toBeVisible();
   }
@@ -330,6 +330,17 @@ test('isi polaroid kecil tidak miring sendiri saat disorot', async ({ page }) =>
   const tilts = () => row.locator('.polaroid-mini *').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node)).filter((s) => !['none', '0deg'].includes(s.rotate) || s.transform !== 'none').length);
   await page.waitForTimeout(400);
   expect(await tilts()).toBe(0);
+});
+
+test('riwayat versi terbuka dari footer', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const link = page.getByRole('contentinfo').getByRole('link', { name: /^Riwayat Versi \(\d+\.\d+\.\d+\)$/ });
+  const version = (await link.innerText()).match(/[\d.]+/)![0];
+  await link.click();
+  await expect(page).toHaveURL('/versi');
+  await expect(page.getByRole('heading', { level: 1, name: 'Riwayat Versi' })).toBeVisible();
+  await expect(page.locator('main ol > li').first()).toContainText(version);
+  await expect(page.locator('main ol > li').first()).toContainText('Versi sekarang');
 });
 
 test('footer memuat tautan dari profil dan RSS di setiap halaman', async ({ page, request }) => {

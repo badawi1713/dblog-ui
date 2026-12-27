@@ -5,6 +5,7 @@ import {
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import type { ProfileLink } from '~/lib/api';
+import { currentVersion } from '~/lib/changelog';
 import { todayInJakarta } from '~/lib/format';
 import { site } from '~/lib/site';
 import { BackToTop } from './back-to-top';
@@ -73,6 +74,7 @@ export function SiteShell({ children, profileLinks }: { children: ReactNode; pro
               {/* Lisensi CC BY 4.0 mewajibkan sumber data cuaca disebut. */}
               <p className="mt-3 text-sm">Data cuaca: <a href="https://open-meteo.com/" rel="noopener" className="underline underline-offset-4 hover:decoration-2 focus-visible:outline-on-band">Open-Meteo</a></p>
               <p className="mt-1 text-sm">&copy; {todayInJakarta().slice(0, 4)} {site.name}</p>
+              <Link to="/versi" className="flex min-h-11 w-fit items-center text-sm underline underline-offset-4 hover:decoration-2 focus-visible:outline-on-band">Riwayat Versi ({currentVersion})</Link>
             </div>
             <FooterLinks links={profileLinks} />
           </div>

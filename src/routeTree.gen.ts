@@ -18,6 +18,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TentangRouteImport } from './routes/tentang'
+import { Route as VersiRouteImport } from './routes/versi'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAktivitasRouteImport } from './routes/admin.aktivitas'
 import { Route as AdminProfilRouteImport } from './routes/admin.profil'
@@ -79,6 +80,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TentangRoute = TentangRouteImport.update({
   id: '/tentang',
   path: '/tentang',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VersiRoute = VersiRouteImport.update({
+  id: '/versi',
+  path: '/versi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/versi': typeof VersiRoute
   '/admin/aktivitas': typeof AdminAktivitasRoute
   '/admin/profil': typeof AdminProfilRoute
   '/admin/masuk': typeof AdminMasukRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/versi': typeof VersiRoute
   '/admin/aktivitas': typeof AdminAktivitasRoute
   '/admin/profil': typeof AdminProfilRoute
   '/admin/masuk': typeof AdminMasukRoute
@@ -234,6 +242,7 @@ export interface FileRoutesById {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/versi': typeof VersiRoute
   '/admin/aktivitas': typeof AdminAktivitasRoute
   '/admin/profil': typeof AdminProfilRoute
   '/admin_/masuk': typeof AdminMasukRoute
@@ -264,6 +273,7 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/versi'
     | '/admin/aktivitas'
     | '/admin/profil'
     | '/admin/masuk'
@@ -291,6 +301,7 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/versi'
     | '/admin/aktivitas'
     | '/admin/profil'
     | '/admin/masuk'
@@ -319,6 +330,7 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/versi'
     | '/admin/aktivitas'
     | '/admin/profil'
     | '/admin_/masuk'
@@ -348,6 +360,7 @@ export interface RootRouteChildren {
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TentangRoute: typeof TentangRoute
+  VersiRoute: typeof VersiRoute
   AdminMasukRoute: typeof AdminMasukRoute
   CatatanSlugRoute: typeof CatatanSlugRoute
   ProyekSlugRoute: typeof ProyekSlugRoute
@@ -417,6 +430,13 @@ declare module '@tanstack/react-router' {
       path: '/tentang'
       fullPath: '/tentang'
       preLoaderRoute: typeof TentangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/versi': {
+      id: '/versi'
+      path: '/versi'
+      fullPath: '/versi'
+      preLoaderRoute: typeof VersiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -585,6 +605,7 @@ const rootRouteChildren: RootRouteChildren = {
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TentangRoute: TentangRoute,
+  VersiRoute: VersiRoute,
   AdminMasukRoute: AdminMasukRoute,
   CatatanSlugRoute: CatatanSlugRoute,
   ProyekSlugRoute: ProyekSlugRoute,
