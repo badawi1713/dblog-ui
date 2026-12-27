@@ -103,8 +103,8 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
       <div className="overflow-hidden rounded-[22px] bg-raised text-ink">
         <div className="relative grid grid-cols-[minmax(0,6fr)_minmax(0,6fr)] items-center gap-4 bg-moss p-4 pb-6 sm:gap-6 sm:p-5 sm:pb-7">
           <svg aria-hidden viewBox="0 0 200 110" className="absolute right-0 bottom-0 w-3/5 fill-raised opacity-45">
-            <path d="M0 110Q60 66 120 84T200 72V110Z" /><rect x="151" y="40" width="10" height="44" rx="4" />
-            <circle cx="156" cy="26" r="24" /><circle cx="138" cy="42" r="16" /><circle cx="174" cy="42" r="16" />
+            <path d="M0 110Q60 66 120 84T200 72V110Z" /><rect x="169" y="74" width="6" height="20" rx="3" />
+            <circle cx="172" cy="68" r="11" /><circle cx="163.5" cy="75" r="7.5" /><circle cx="180.5" cy="75" r="7.5" />
           </svg>
           <div className="relative">
             {profile?.photo ? (
@@ -116,9 +116,9 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
           </div>
           <div className="relative min-w-0">
             {profile?.greeting && (
-              <p className="relative mb-3 w-fit max-w-full rounded-image bg-raised px-3.5 py-2 text-lg leading-snug font-bold wrap-break-word">
-                {/* Ekor balon, mengarah ke foto. */}
-                <svg aria-hidden viewBox="0 0 16 14" className="absolute -bottom-2 -left-1.5 w-4 fill-raised"><path d="M5 0Q5 9 0 14Q11 13 16 4Z" /></svg>
+              <p className="relative mb-4 w-fit max-w-full rounded-image bg-raised px-3.5 py-2 text-lg leading-snug font-bold wrap-break-word">
+                {/* Ekornya mengisi sudut kiri bawah balon, lalu meruncing ke arah foto. */}
+                <svg aria-hidden viewBox="0 0 26 27" className="absolute -bottom-1.5 -left-1.5 w-6.5 fill-raised"><path d="M6 0Q6 18 0 26Q13 27 22 21H26V0Z" /></svg>
                 <span className="relative">{profile.greeting}</span>
               </p>
             )}
