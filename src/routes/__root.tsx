@@ -1,6 +1,7 @@
-import '@fontsource-variable/literata/wght.css';
-import '@fontsource-variable/literata/wght-italic.css';
-import '@fontsource-variable/rubik/wght.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import '@fontsource-variable/newsreader/wght.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource-variable/vollkorn/wght.css';
 import { createRootRoute, HeadContent, Outlet, Scripts, useLocation } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { SiteShell } from '~/components/site-shell';
@@ -16,8 +17,8 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: site.name },
-      { name: 'theme-color', content: '#faf8f3', media: '(prefers-color-scheme: light)' },
-      { name: 'theme-color', content: '#151814', media: '(prefers-color-scheme: dark)' },
+      { name: 'theme-color', content: '#f6f1e2', media: '(prefers-color-scheme: light)' },
+      { name: 'theme-color', content: '#0b1a11', media: '(prefers-color-scheme: dark)' },
     ],
     links: [
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },

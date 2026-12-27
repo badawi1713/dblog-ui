@@ -6,6 +6,7 @@ export const categoryLabel: Record<Category, string> = {
 export const categories = Object.keys(categoryLabel) as Category[];
 
 const day = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
+const shortDay = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const month = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** Tanggal catatan tidak punya jam, jadi selalu dibaca sebagai UTC supaya tidak bergeser sehari. */
@@ -21,3 +22,6 @@ export function today(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+export const formatShortDay = (date: string) => shortDay.format(new Date(`${date}T00:00:00Z`));
+export const padNumber = (n: number) => String(n).padStart(3, '0');

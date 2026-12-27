@@ -38,7 +38,18 @@ export const Route = createFileRoute('/arsip')({
   component: Archive,
 });
 
-const chip = 'flex min-h-11 items-center rounded-control border border-line px-3 hover:border-field aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-primary';
+const chip = 'flex min-h-11 items-center rounded-control border border-line px-3 hover:border-field hover:bg-moss aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-primary';
+
+/** Catatan berurutan per bulan. Hasil pencarian diurutkan menurut kecocokan, jadi tidak dikelompokkan. */
+function groupByMonth(entries: EntrySummary[], searching: boolean): { month: string | null; entries: EntrySummary[] }[] {
+  if (searching) return [{ month: null, entries }];
+  const groups = new Map<string, EntrySummary[]>();
+  for (const entry of entries) {
+    const month = entry.entry_date.slice(0, 7);
+    groups.set(month, [...(groups.get(month) ?? []), entry]);
+  }
+  return [...groups].map(([month, own]) => ({ month, entries: own }));
+}
 
 function Archive() {
   const { entries, tags, months } = Route.useLoaderData();
@@ -46,44 +57,56 @@ function Archive() {
   const filtered = Boolean(search.cari || search.kategori || search.tag || search.bulan);
   const { current_page: page, last_page: last, total } = entries.meta;
   return (
-    <div className="shell grid gap-10 pt-6 sm:pt-10 lg:grid-cols-[320px_1fr] lg:gap-16">
-      <div className="space-y-8">
-        <h1 className="text-4xl font-semibold">Arsip</h1>
+    <div className="pb-24">
+      <div className="shell grid items-end gap-x-16 gap-y-10 pt-8 pb-12 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <h1 className="text-display">Arsip</h1>
         <form action="/arsip" role="search">
           <label htmlFor="cari" className="mb-2 block font-medium">Cari catatan</label>
-          <div className="flex gap-2">
-            <input key={search.cari} id="cari" name="cari" type="search" maxLength={80} defaultValue={search.cari} className="field" />
-            <button className="button button-primary">Cari</button>
+          <div className="flex gap-3">
+            <input key={search.cari} id="cari" name="cari" type="search" maxLength={80} defaultValue={search.cari} className="field h-13" />
+            <button className="button button-primary h-13">Cari</button>
           </div>
         </form>
-        <nav aria-label="Kategori">
-          <h2 className="mb-2 font-medium">Kategori</h2>
-          <ul className="flex flex-wrap gap-2">
-            {categories.map((category) => <li key={category}><Link to="/arsip" search={{ kategori: category }} className={chip}>{categoryLabel[category]}</Link></li>)}
-          </ul>
-        </nav>
-        {(months.length > 0 || tags.length > 0) && (
-          <details className="group" open={Boolean(search.tag || search.bulan)}>
-            <summary className="flex min-h-11 list-none items-center gap-2 font-medium hover:text-primary [&::-webkit-details-marker]:hidden">
-              Saring menurut bulan atau tag
-              <CaretDownIcon aria-hidden size={16} className="group-open:rotate-180" />
-            </summary>
-            <ul aria-label="Bulan" className="mt-2 flex flex-wrap gap-2">
-              {months.map(({ month, count }) => <li key={month}><Link to="/arsip" search={{ bulan: month }} className={chip}>{formatMonth(month)} ({count})</Link></li>)}
-            </ul>
-            <ul aria-label="Tag" className="mt-4 flex flex-wrap gap-2">
-              {tags.map((tag) => <li key={tag.slug}><Link to="/arsip" search={{ tag: tag.slug }} className={chip}>{tag.name} ({tag.count})</Link></li>)}
-            </ul>
-          </details>
-        )}
       </div>
-      <section aria-label="Hasil">
-        <div className="mb-4 flex min-h-11 flex-wrap items-center gap-x-4">
-          <p role="status">{total} catatan{search.cari ? ` untuk "${search.cari}"` : ''}</p>
+      <div className="bg-moss">
+        <div className="shell py-6">
+          <nav aria-label="Kategori">
+            <ul className="-mx-3 flex flex-wrap gap-x-2 sm:gap-x-6">
+              {categories.map((category) => (
+                <li key={category}>
+                  <Link to="/arsip" search={{ kategori: category }} className="flex min-h-13 items-center px-3 font-display text-title font-semibold decoration-2 underline-offset-8 hover:underline aria-[current=page]:text-primary aria-[current=page]:underline">{categoryLabel[category]}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {(months.length > 0 || tags.length > 0) && (
+            <details className="group mt-2" open={Boolean(search.tag || search.bulan)}>
+              <summary className="flex min-h-11 w-fit list-none items-center gap-2 font-medium hover:text-primary [&::-webkit-details-marker]:hidden">
+                Saring menurut bulan atau tag
+                <CaretDownIcon aria-hidden size={16} className="group-open:rotate-180" />
+              </summary>
+              <ul aria-label="Bulan" className="mt-3 flex flex-wrap gap-2">
+                {months.map(({ month, count }) => <li key={month}><Link to="/arsip" search={{ bulan: month }} className={chip}>{formatMonth(month)} ({count})</Link></li>)}
+              </ul>
+              <ul aria-label="Tag" className="mt-4 mb-2 flex flex-wrap gap-2">
+                {tags.map((tag) => <li key={tag.slug}><Link to="/arsip" search={{ tag: tag.slug }} className={chip}>{tag.name} ({tag.count})</Link></li>)}
+              </ul>
+            </details>
+          )}
+        </div>
+      </div>
+      <section aria-label="Hasil" className="shell mt-10">
+        <div className="flex min-h-11 flex-wrap items-center gap-x-6">
+          <p role="status" className="text-lg">{total} catatan{search.cari ? ` untuk "${search.cari}"` : ''}</p>
           {filtered && <Link to="/arsip" className="link flex min-h-11 items-center">Hapus saringan</Link>}
         </div>
-        {entries.data.length > 0 ? <EntryList entries={entries.data} />
-          : <p className="border-y border-line py-10 text-lg text-muted">{filtered ? 'Tidak ada yang cocok. Coba kata lain atau hapus saringan.' : 'Belum ada catatan yang diterbitkan.'}</p>}
+        {entries.data.length === 0 && <p className="mt-6 border-y border-line py-16 text-lead text-muted">{filtered ? 'Tidak ada yang cocok. Coba kata lain atau hapus saringan.' : 'Belum ada catatan yang diterbitkan.'}</p>}
+        {entries.data.length > 0 && groupByMonth(entries.data, Boolean(search.cari)).map(({ month, entries: own }) => (
+          <div key={month} className={month ? 'mt-10 mb-20 grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]' : 'mt-6'}>
+            {month && <h2 className="self-start text-section lg:sticky lg:top-10">{formatMonth(month)}</h2>}
+            <EntryList entries={own} heading={month ? 'h3' : 'h2'} />
+          </div>
+        ))}
         {last > 1 && (
           <nav aria-label="Halaman" className="mt-6 flex items-center justify-between gap-4">
             {page > 1 ? <Link to="/arsip" search={{ ...search, halaman: page - 1 }} className="button button-quiet">Lebih baru</Link> : <span />}

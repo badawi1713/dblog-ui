@@ -8,10 +8,13 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/literata':
+      '@fontsource-variable/hanken-grotesk':
         specifier: ^6.0.0
         version: 6.0.0
-      '@fontsource-variable/rubik':
+      '@fontsource-variable/newsreader':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource-variable/vollkorn':
         specifier: ^6.0.0
         version: 6.0.0
       '@phosphor-icons/react':
@@ -146,11 +149,14 @@ packages:
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
 
-  '@fontsource-variable/literata@6.0.0':
-    resolution: {integrity: sha512-GZLyM7sfIe+nwH+hKUim6o6TrlaDVdOoXqdJLbMOYLi6aLzV6SvFVOkQMytdIui5lWvKa4OLf80+NEwdkGkdZw==}
+  '@fontsource-variable/hanken-grotesk@6.0.0':
+    resolution: {integrity: sha512-sVO95FnG5UXGia0PJbsV6Gcu5UDbvlSMWw9kBfS2QLZinXQUIdTikhVhK9xZMR7yU61C+nTSFd62bDMJvKbYQg==}
 
-  '@fontsource-variable/rubik@6.0.0':
-    resolution: {integrity: sha512-qw1Pky8ivv3Gj7Uf3XXAyboB9T10JE6oG7SmRKGv9ry1TJsEjzOqAf/ZX0t+rCp85Gqav1WvhhPtHtLXGSxwNA==}
+  '@fontsource-variable/newsreader@6.0.0':
+    resolution: {integrity: sha512-53a46pzbL3PY1V5Rnt/XktWfhitOuTCPwz/4nK8LOdGt5F+D1ttG3a9mA77YkqdTWnjiG6sYWvDFhYzJQTkVYw==}
+
+  '@fontsource-variable/vollkorn@6.0.0':
+    resolution: {integrity: sha512-3NDMAECcZLWdJzoGXbOmhKQQ2xFuchiJLTIovswVzjT87CrvBlJjL9SluimdmbcasEZWugWMGQqbRhTaAfPTAA==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1402,9 +1408,11 @@ snapshots:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
 
-  '@fontsource-variable/literata@6.0.0': {}
+  '@fontsource-variable/hanken-grotesk@6.0.0': {}
 
-  '@fontsource-variable/rubik@6.0.0': {}
+  '@fontsource-variable/newsreader@6.0.0': {}
+
+  '@fontsource-variable/vollkorn@6.0.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

@@ -178,10 +178,10 @@ export function EntryEditor({ entry, justCreated }: { entry: EntryDetail | null;
             {details.cover_id && <p className="mt-1.5 text-danger">{details.cover_id.join(' ')}</p>}
           </div>
         </div>
-        <div className="sticky bottom-0 -mx-5 flex flex-wrap items-center gap-3 border-t border-line bg-paper px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] lg:col-span-2">
+        <div className="sticky bottom-0 flex flex-wrap items-center gap-x-2 gap-y-3 border-t border-line bg-paper sm:gap-x-3 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] lg:col-span-2">
           <button disabled={pending} className="button button-primary">{pending ? 'Menyimpan...' : 'Simpan'}</button>
           {saved?.status === 'publik' && <a href={`/catatan/${saved.slug}`} target="_blank" rel="noopener" className="button button-quiet">Buka di website</a>}
-          {saved && <button type="button" onClick={() => setDeleting(true)} className="button text-danger hover:bg-raised">Hapus</button>}
+          {saved && <button type="button" onClick={() => setDeleting(true)} className="button px-3 text-danger hover:bg-raised">Hapus</button>}
           <p role="status" className="text-muted">{notice}</p>
           {error && <p role="alert" className="basis-full text-danger"><SaveError error={error} /></p>}
         </div>

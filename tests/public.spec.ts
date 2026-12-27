@@ -29,9 +29,9 @@ test('membuka catatan dari beranda, tag, dan arsip', async ({ page }) => {
 test('mengingat pilihan tema setelah dimuat ulang', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   const paper = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-  expect(await paper()).toBe('rgb(250, 248, 243)');
+  expect(await paper()).toBe('oklch(0.958 0.024 90)');
   await page.getByRole('button', { name: 'Ganti tema terang atau gelap' }).click();
-  expect(await paper()).toBe('rgb(21, 24, 20)');
+  expect(await paper()).toBe('oklch(0.2 0.026 155)');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'gelap');
 });
@@ -56,4 +56,16 @@ test('tidak menaruh isi admin di HTML dari server', async ({ request }) => {
   const html = await (await request.get('/admin')).text();
   expect(html).toContain('noindex, nofollow');
   expect(html).not.toContain('Tulis catatan');
+});
+
+test('kalender di beranda membuka catatan hari itu', async ({ page }) => {
+  await page.goto('/');
+  const calendar = page.getByRole('table');
+  await expect(calendar.getByRole('columnheader')).toHaveCount(7);
+  const day = calendar.getByRole('link').first();
+  const number = (await day.getAttribute('aria-label'))?.match(/No\. \d+/)?.[0];
+  expect(number).toBeTruthy();
+  await day.click();
+  await expect(page).toHaveURL(/\/catatan\//);
+  await expect(page.locator('article header')).toContainText(number!);
 });
