@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { TagRow } from '~/components/project-list';
-import { ApiError, apiFetch, mediaUrl, type ProjectDetail } from '~/lib/api';
+import { ApiError, apiFetch, mediaSrcSet, mediaUrl, type ProjectDetail } from '~/lib/api';
 import { plainText, renderMarkdown } from '~/lib/markdown';
 import { pageHead, siteUrlOf } from '~/lib/seo';
 import { site } from '~/lib/site';
@@ -33,7 +33,7 @@ function ProjectPage() {
         <h1 className="text-display">{project.title}</h1>
         {project.summary && <p className="mt-6 max-w-[50ch] text-lead text-muted">{project.summary}</p>}
       </header>
-      {project.cover && <img src={mediaUrl(project.cover.id)} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} fetchPriority="high" className="mt-10 h-auto max-h-[80dvh] w-full rounded-panel object-cover sm:mt-14" />}
+      {project.cover && <img src={mediaUrl(project.cover.id)} srcSet={mediaSrcSet(project.cover)} sizes="(min-width: 90rem) 1232px, 100vw" alt={project.cover.alt} width={project.cover.width} height={project.cover.height} fetchPriority="high" className="mt-10 h-auto max-h-[80dvh] w-full rounded-panel object-cover sm:mt-14" />}
       <div className="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
         <aside aria-label="Tentang proyek" className="panel h-fit p-6 sm:p-8 lg:order-last">
           <dl className="space-y-4">

@@ -265,3 +265,31 @@ test('kategori baru langsung dipakai catatan dan tampil di website', async ({ pa
   await remove('kategori');
   await expect(page).toHaveURL('/admin/kategori');
 });
+
+test('foto kamera yang besar dikecilkan sebelum dikirim', async ({ page }) => {
+  await page.goto('/admin/catatan/baru', { waitUntil: 'networkidle' });
+  // Foto berbintik 4000x3000, lebih besar dari batas 10 MB server.
+  const base64 = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(4000, 3000);
+    const context = canvas.getContext('2d')!;
+    const image = context.createImageData(4000, 3000);
+    for (let i = 0; i < image.data.length; i += 65_536) crypto.getRandomValues(image.data.subarray(i, i + 65_536));
+    for (let i = 3; i < image.data.length; i += 4) image.data[i] = 255;
+    context.putImageData(image, 0, 0);
+    const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.95 });
+    return new Promise<string>((done) => { const reader = new FileReader(); reader.onload = () => done(String(reader.result).split(',')[1]!); reader.readAsDataURL(blob); });
+  });
+  const buffer = Buffer.from(base64, 'base64');
+  expect(buffer.length).toBeGreaterThan(10 * 1024 * 1024);
+  await page.getByRole('button', { name: 'Pilih cover' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Gambar cover' });
+  await dialog.getByLabel('File gambar').setInputFiles({ name: 'kamera.jpg', mimeType: 'image/jpeg', buffer });
+  await expect(dialog.getByText(/Dikecilkan dari .* MB jadi/)).toBeVisible();
+  await expect(dialog.getByAltText('Preview gambar yang dipilih')).toBeVisible();
+  await dialog.getByLabel('Keterangan gambar').fill('Foto uji');
+  await dialog.getByRole('button', { name: 'Upload gambar' }).click();
+  await expect(dialog).toBeHidden();
+  const cover = page.getByAltText('Foto uji');
+  await expect(cover).toHaveAttribute('width', '1600');
+  await expect(cover).toHaveAttribute('srcset', /\?w=480 480w, .*\?w=960 960w, .* 1600w/);
+});

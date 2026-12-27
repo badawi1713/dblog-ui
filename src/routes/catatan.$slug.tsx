@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { EntryMeta, EntryNumber } from '~/components/entry-list';
-import { ApiError, apiFetch, type EntryDetail, mediaUrl } from '~/lib/api';
+import { ApiError, apiFetch, type EntryDetail, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { formatDay } from '~/lib/format';
 import { renderMarkdown } from '~/lib/markdown';
 import { entryHead, siteUrlOf } from '~/lib/seo';
@@ -30,11 +30,12 @@ function Entry() {
           <div className="mt-6"><EntryMeta entry={entry} /></div>
         </div>
       </header>
+      {/* Lebar foto mengikuti `sizes`, jadi dibatasi lebar aslinya supaya foto kecil tidak ditarik sampai pecah. */}
       {/* Gambar ditampilkan utuh, karena memotong gambar atau foto latihan bisa menghilangkan bagian pentingnya. */}
       {entry.cover && (
         <div className="stripes mt-12 overflow-hidden rounded-panel bg-moss px-5 py-12 sm:mt-16 sm:py-16">
           <figure className="polaroid animate-hang" style={{ viewTransitionName: `foto-${entry.id}`, viewTransitionClass: 'foto' }}>
-            <img src={mediaUrl(entry.cover.id)} alt={entry.cover.alt} width={entry.cover.width} height={entry.cover.height} fetchPriority="high" className="h-auto max-h-[75dvh] w-auto max-w-full" />
+            <img src={mediaUrl(entry.cover.id)} srcSet={mediaSrcSet(entry.cover)} sizes={`min(${entry.cover.width}px, 860px, 90vw)`} alt={entry.cover.alt} width={entry.cover.width} height={entry.cover.height} fetchPriority="high" className="h-auto max-h-[75dvh] w-auto max-w-full" />
             <figcaption className="pt-2 text-center font-display text-lg font-bold sm:pt-3 sm:text-2xl">{formatDay(entry.entry_date)}</figcaption>
           </figure>
         </div>

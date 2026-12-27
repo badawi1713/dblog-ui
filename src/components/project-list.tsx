@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Scenery } from './scenery';
-import { mediaUrl, type ProjectSummary } from '~/lib/api';
+import { mediaSrcSet, mediaUrl, type ProjectSummary } from '~/lib/api';
 
 export const TagRow = ({ names, label }: { names: string[]; label: string }) => (
   <ul aria-label={label} className="flex flex-wrap gap-2">
@@ -17,7 +17,7 @@ export function ProjectList({ projects, heading: Heading = 'h3' }: { projects: P
         return (
           <li key={project.id} className={`panel group relative overflow-hidden hover:border-primary ${wide ? 'grid md:col-span-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : ''}`}>
             {project.cover ? (
-              <img src={mediaUrl(project.cover.id)} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} loading={index === 0 ? undefined : 'lazy'} className={`aspect-16/10 w-full object-cover ${wide ? 'h-full' : ''}`} />
+              <img src={mediaUrl(project.cover.id)} srcSet={mediaSrcSet(project.cover)} sizes={wide ? '(min-width: 64rem) 720px, 100vw' : '(min-width: 48rem) 50vw, 100vw'} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} loading={index === 0 ? undefined : 'lazy'} className={`aspect-16/10 w-full object-cover ${wide ? 'h-full' : ''}`} />
             ) : (
               // Tanpa gambar, proyek memakai papan huruf di atas bukit, bukan tangkapan layar karangan.
               <span aria-hidden className={`relative block aspect-16/10 w-full overflow-hidden bg-sky ${wide ? 'h-full' : ''}`}>

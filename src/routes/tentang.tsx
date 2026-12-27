@@ -2,7 +2,7 @@ import { LeafIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ProjectList, TagRow } from '~/components/project-list';
 import { Clouds, Scenery } from '~/components/scenery';
-import { apiFetch, type EntrySummary, type Experience, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
+import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
 import { formatPeriod } from '~/lib/format';
 import { plainText, renderMarkdown } from '~/lib/markdown';
 import { pageHead, siteUrlOf } from '~/lib/seo';
@@ -98,7 +98,7 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
       <p className="stripes flex items-center gap-2 bg-primary px-6 py-3 font-display text-xl font-bold text-on-primary"><LeafIcon aria-hidden size={24} weight="fill" />Paspor</p>
       <div className="p-6">
         {profile?.photo ? (
-          <img src={mediaUrl(profile.photo.id)} alt={profile.photo.alt} width={profile.photo.width} height={profile.photo.height} fetchPriority="high" className="aspect-5/4 w-full rounded-image object-cover" />
+          <img src={mediaUrl(profile.photo.id)} srcSet={mediaSrcSet(profile.photo)} sizes="(min-width: 30rem) 400px, 90vw" alt={profile.photo.alt} width={profile.photo.width} height={profile.photo.height} fetchPriority="high" className="aspect-5/4 w-full rounded-image object-cover" />
         ) : (
           <span aria-hidden className="grid aspect-5/4 w-full place-items-center rounded-image bg-hill text-ink"><LeafIcon size={112} weight="fill" /></span>
         )}

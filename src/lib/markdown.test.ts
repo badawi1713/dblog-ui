@@ -29,7 +29,7 @@ describe('renderMarkdown', () => {
 
   it('memberi ukuran pada gambar sendiri', () => {
     expect(renderMarkdown(`![Sketsa](/api/v1/media/${ID}#1600x900)`))
-      .toContain(`<img src="/api/v1/media/${ID}" alt="Sketsa" width="1600" height="900" loading="lazy"`);
+      .toContain(`<img src="/api/v1/media/${ID}" alt="Sketsa" width="1600" height="900" srcset="/api/v1/media/${ID}?w=480 480w, /api/v1/media/${ID}?w=960 960w, /api/v1/media/${ID} 1600w" sizes="(min-width: 64rem) 800px, 90vw" loading="lazy"`);
   });
 
   it('mengubah gambar luar menjadi tautan', () => {

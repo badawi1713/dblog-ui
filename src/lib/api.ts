@@ -88,3 +88,9 @@ export function query(params: Record<string, string | number | undefined>): stri
 }
 
 export const mediaUrl = (id: string) => `/api/v1/media/${id}`;
+
+/** Browser memilih ukuran yang pas dengan tempat tampil dan ketajaman layarnya. Lebarnya sama dengan VARIANT_WIDTHS di backend. Gambar kecil hanya punya satu ukuran. */
+export function mediaSrcSet({ id, width }: Pick<Cover, 'id' | 'width'>): string | undefined {
+  const smaller = [480, 960].filter((w) => w < width).map((w) => `${mediaUrl(id)}?w=${w} ${w}w`);
+  return smaller.length > 0 ? [...smaller, `${mediaUrl(id)} ${width}w`].join(', ') : undefined;
+}

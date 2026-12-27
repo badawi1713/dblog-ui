@@ -1,4 +1,5 @@
 import MarkdownIt from 'markdown-it';
+import { mediaSrcSet } from './api';
 
 // html: false membuat semua tag HTML di catatan tampil sebagai teks, jadi script tidak pernah berjalan.
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
@@ -16,8 +17,11 @@ md.renderer.rules.image = (tokens, index) => {
   const alt = md.utils.escapeHtml(token.content);
   const match = OWN_IMAGE.exec(src);
   if (!match) return `<a href="${md.utils.escapeHtml(src)}" rel="noopener nofollow">${alt || 'Lihat gambar'}</a>`;
+  const id = src.split('#')[0]!.split('/').at(-1)!;
   const size = match[1] ? ` width="${match[1]}" height="${match[2]}"` : '';
-  return `<img src="${md.utils.escapeHtml(src.split('#')[0]!)}" alt="${alt}"${size} loading="lazy" decoding="async">`;
+  const srcSet = match[1] && mediaSrcSet({ id, width: Number(match[1]) });
+  const sources = srcSet ? ` srcset="${srcSet}" sizes="(min-width: 64rem) 800px, 90vw"` : '';
+  return `<img src="${md.utils.escapeHtml(src.split('#')[0]!)}" alt="${alt}"${size}${sources} loading="lazy" decoding="async">`;
 };
 
 // Judul halaman sudah memakai h1, jadi judul di dalam catatan turun satu tingkat.

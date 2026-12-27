@@ -1,6 +1,6 @@
 import { useBlocker } from '@tanstack/react-router';
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
-import { type ApiError, apiFetch, type Cover, mediaUrl } from '~/lib/api';
+import { type ApiError, apiFetch, type Cover, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { Dialog } from './form';
 import { ImageDialog } from './image-dialog';
 
@@ -123,7 +123,7 @@ export function PictureField({ label, noun, value, errors, onOpen, onClear }: { 
   return (
     <div>
       <p className="mb-1.5 font-bold">{label}</p>
-      {value && <img src={mediaUrl(value.id)} alt={value.alt} width={value.width} height={value.height} className="mb-3 h-auto w-full rounded-image" />}
+      {value && <img src={mediaUrl(value.id)} srcSet={mediaSrcSet(value)} sizes="(min-width: 64rem) 400px, 100vw" alt={value.alt} width={value.width} height={value.height} className="mb-3 h-auto w-full rounded-image" />}
       <div className="flex flex-wrap gap-3">
         <button type="button" className="button button-quiet" onClick={onOpen}>{value ? `Ganti ${noun}` : `Pilih ${noun}`}</button>
         {value && <button type="button" className="button button-quiet" onClick={onClear}>Lepas {noun}</button>}
