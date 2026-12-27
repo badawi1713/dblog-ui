@@ -71,7 +71,7 @@ function Row({ row }: { row: Activity }) {
   return (
     <li className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[minmax(0,1fr)_15rem]">
       <div className="min-w-0">
-        <p className="text-lg wrap-anywhere"><span className={row.action === 'deleted' || row.action === 'login_failed' ? 'text-danger' : ''}>{headline(row)}</span>{row.subject && <> <strong>{row.subject}</strong></>}</p>
+        <p className="text-lg wrap-anywhere"><span className={row.action === 'deleted' || row.action.endsWith('_failed') ? 'text-danger' : ''}>{headline(row)}</span>{row.subject && <> <strong>{row.subject}</strong></>}</p>
         {changes.length > 0 && (
           <dl className="mt-1 space-y-1">
             {changes.map(({ key, label, values }) => (

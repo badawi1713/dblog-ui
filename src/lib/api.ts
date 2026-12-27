@@ -76,7 +76,7 @@ export interface NoteLog {
   old_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean } | null; new_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean } | null;
 }
 export interface Activity {
-  id: string; action: 'created' | 'updated' | 'deleted' | 'reviewed' | 'login' | 'logout' | 'login_failed';
+  id: string; action: 'created' | 'updated' | 'deleted' | 'reviewed' | 'login' | 'logout' | 'login_failed' | 'password_changed' | 'password_change_failed';
   type: 'entry' | 'category' | 'project' | 'experience' | 'profile' | 'media' | 'event' | 'board_note' | 'user';
   /** Nama datanya sekarang, juga setelah dihapus. */
   subject: string | null; by_admin: boolean; actor: string | null; ip: string | null; created_at: string;

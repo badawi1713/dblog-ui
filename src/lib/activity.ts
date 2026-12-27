@@ -10,6 +10,7 @@ const nouns: Record<ActivityType, string> = {
 };
 const verbs: Record<Activity['action'], string> = {
   created: 'Menambah', updated: 'Mengubah', deleted: 'Menghapus', reviewed: 'Mereview', login: 'Login ke admin', logout: 'Keluar dari admin', login_failed: 'Gagal login ke admin',
+  password_changed: 'Mengganti password admin', password_change_failed: 'Gagal mengganti password admin',
 };
 export function headline({ action, type }: Pick<Activity, 'action' | 'type'>): string {
   if (type === 'user') return action === 'created' ? 'Membuat akun admin' : action === 'updated' ? 'Mengubah akun admin' : verbs[action];

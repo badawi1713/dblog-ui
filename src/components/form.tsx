@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 interface FieldProps {
   label: string;
@@ -20,6 +21,40 @@ export function Field({ label, hint, errors, children }: FieldProps) {
     </div>
   );
 }
+
+/** Password bisa dilihat sebentar untuk mengecek ketikan. Kembali tertutup saat formnya dikirim. */
+export function PasswordField({ label, name, autoComplete, hint, errors }: { label: string; name: string; autoComplete: 'current-password' | 'new-password'; hint?: string; errors?: string[] | undefined }) {
+  const [shown, setShown] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const form = input.current?.form;
+    const hide = () => setShown(false);
+    form?.addEventListener('submit', hide);
+    return () => form?.removeEventListener('submit', hide);
+  }, []);
+  const Icon = shown ? EyeSlashIcon : EyeIcon;
+  return (
+    <Field label={label} errors={errors} {...(hint ? { hint } : {})}>
+      {(props) => (
+        <div className="relative">
+          <input {...props} ref={input} name={name} type={shown ? 'text' : 'password'} autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} required className="field pr-14" />
+          <button type="button" aria-label={`${shown ? 'Sembunyikan' : 'Lihat'} ${label.toLowerCase()}`} aria-controls={props.id} onClick={() => setShown(!shown)}
+            className="absolute inset-y-0 right-1 my-auto grid size-11 place-items-center rounded-control text-muted hover:text-ink active:translate-y-px"><Icon aria-hidden size={22} /></button>
+        </div>
+      )}
+    </Field>
+  );
+}
+
+export const CodeField = ({ errors }: { errors?: string[] | undefined }) => (
+  <Field label="Kode authenticator" hint="6 angka dari aplikasi authenticator di HP-mu." errors={errors}>
+    {(props) => <input {...props} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required className="field tracking-widest tabular-nums" />}
+  </Field>
+);
+
+/** Dipanggil setelah galatnya tampil, supaya keyboard dan pembaca layar langsung ada di isian yang perlu dibetulkan. */
+export const focusInvalid = (form: HTMLFormElement | null) => form?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus();
+export const digits = (value: unknown) => String(value).replace(/\s/g, '');
 
 /** Memakai <dialog> bawaan browser: fokus terkurung di dalam dan Escape menutupnya. */
 export function Dialog({ open, onClose, title, low = false, children }: { open: boolean; onClose: () => void; title: string; /** Menempel di bawah layar, dekat jempol. */ low?: boolean; children: ReactNode }) {

@@ -231,7 +231,7 @@ test('profil tersimpan dan menolak tautan yang bukan https atau mailto', async (
   await page.getByLabel('Makanan atau minuman favorit').fill('☕ Kopi Susu');
   await page.getByLabel('Tanggal lahir').fill('2000-01-01');
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page.getByRole('status')).toHaveText('Tersimpan.');
+  await expect(page.locator('.save-bar').getByRole('status')).toHaveText('Tersimpan.');
   // Umurnya tampil, tetapi tanggal lahirnya tidak boleh ikut terkirim ke pengunjung.
   const html = await (await page.request.get('/profil')).text();
   expect(html).toMatch(/\d+ Tahun/);
@@ -308,4 +308,39 @@ test('foto kamera yang besar dikecilkan sebelum dikirim', async ({ page }) => {
   const cover = page.getByAltText('Foto uji');
   await expect(cover).toHaveAttribute('width', '1600');
   await expect(cover).toHaveAttribute('srcset', /\?w=480 480w, .*\?w=960 960w, .* 1600w/);
+});
+
+test('yang sudah login tidak diminta login lagi', async ({ page }) => {
+  await page.goto('/admin/masuk');
+  await expect(page).toHaveURL('/admin');
+  await page.goto('/admin/masuk?ke=%2Fadmin%2Fkategori');
+  await expect(page).toHaveURL('/admin/kategori');
+  await page.goto(`/admin/masuk?ke=${encodeURIComponent('//jahat.example')}`);
+  await expect(page).toHaveURL('/admin');
+});
+
+test('ganti password dari profil admin', async ({ page }) => {
+  // Jawabannya ditiru supaya akun demo tidak berubah. Aturannya diuji di backend.
+  const sent: unknown[] = [];
+  await page.route('**/api/v1/auth/password', (route) => {
+    sent.push(route.request().postDataJSON());
+    return sent.length === 1 ? route.fulfill({ status: 422, json: { error: { message: 'x', details: { current_password: ['Password lama atau kodenya nggak cocok.'] } } } }) : route.fulfill({ status: 204 });
+  });
+  await page.goto('/admin/profil', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Ganti Password' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Ganti Password' });
+  const old = dialog.getByLabel('Password lama', { exact: true });
+  await old.fill('lama-sekali-banget');
+  await dialog.getByLabel('Password baru', { exact: true }).fill('baru-sekali-banget');
+  await dialog.getByLabel('Kode authenticator').fill('123 456');
+  await dialog.getByRole('button', { name: 'Lihat password baru' }).click();
+  await expect(dialog.getByLabel('Password baru', { exact: true })).toHaveAttribute('type', 'text');
+  await dialog.getByRole('button', { name: 'Simpan Password' }).click();
+  await expect(dialog.getByText('nggak cocok')).toBeVisible();
+  await expect(old).toBeFocused();
+  await expect(dialog.getByLabel('Password baru', { exact: true })).toHaveAttribute('type', 'password');
+  await dialog.getByRole('button', { name: 'Simpan Password' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Password sudah diganti.')).toBeVisible();
+  expect(sent[1]).toEqual({ current_password: 'lama-sekali-banget', new_password: 'baru-sekali-banget', code: '123456' });
 });

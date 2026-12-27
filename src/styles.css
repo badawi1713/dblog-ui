@@ -171,7 +171,7 @@
 }
 @utility button-primary { background: var(--color-primary); color: var(--color-on-primary); &:hover:not(:disabled) { background: var(--color-primary-strong); } }
 @utility button-quiet { border: 2px solid var(--color-field); &:hover:not(:disabled) { background: var(--color-raised); } }
-@utility field { width: 100%; min-height: 44px; border: 2px solid var(--color-field); border-radius: var(--radius-control); background: var(--color-paper); padding: var(--space-xs) var(--space-sm); font-size: 1rem; &[aria-invalid='true'] { border-color: var(--color-danger); } }
+@utility field { width: 100%; min-height: 44px; border: 2px solid var(--color-field); border-radius: var(--radius-control); background: var(--color-paper); padding: var(--space-xs) var(--space-sm); font-size: 1rem; &[aria-invalid='true'] { border-color: var(--color-danger); } &:autofill { box-shadow: inset 0 0 0 100px var(--color-paper); -webkit-text-fill-color: var(--color-ink); caret-color: var(--color-ink); } }
 
 .prose {
   font-size: 1.1875rem; line-height: 1.7; overflow-wrap: break-word;

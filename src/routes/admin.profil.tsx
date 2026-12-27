@@ -2,16 +2,21 @@ import { createFileRoute } from '@tanstack/react-router';
 import { AdminSkeleton } from '~/components/skeletons';
 import { BodyField } from '~/components/body-field';
 import { Field } from '~/components/form';
+import { PasswordCard } from '~/components/password-card';
 import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from '~/components/record-form';
 import { apiFetch, type AdminProfile, type ProfileLink } from '~/lib/api';
 
 export const Route = createFileRoute('/admin/profil')({
-  loader: async () => (await apiFetch<{ data: AdminProfile | null }>('/admin/profile')).data,
+  loader: async () => {
+    const [profile, user] = await Promise.all([apiFetch<{ data: AdminProfile | null }>('/admin/profile'), apiFetch<{ data: { email: string } }>('/auth/me')]);
+    return { profile: profile.data, email: user.data.email };
+  },
   staleTime: Infinity,
   gcTime: 0,
   pendingComponent: AdminSkeleton,
   component: function ProfilePage() {
-    return <ProfileForm profile={Route.useLoaderData()} />;
+    const { profile, email } = Route.useLoaderData();
+    return <><ProfileForm profile={profile} /><PasswordCard email={email} /></>;
   },
 });
 
