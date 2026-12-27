@@ -56,7 +56,7 @@ export function entryHead(siteUrl: string, entry: EntryDetail) {
     dateModified: entry.updated_at,
     inLanguage: 'id',
     mainEntityOfPage: new URL(path, siteUrl).href,
-    author: { '@type': 'Person', name: site.name, url: siteUrl },
+    author: { '@type': 'Person', name: site.owner, url: siteUrl },
     ...(image ? { image: new URL(image, siteUrl).href } : {}),
   };
   return {

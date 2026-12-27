@@ -27,7 +27,7 @@ export const Route = createFileRoute('/')({
     const profile = loaderData?.profile;
     const siteUrl = siteUrlOf(matches);
     const head = pageHead(siteUrl, {
-      title: profile ? [profile.name, profile.headline].filter(Boolean).join(', ') : `${site.name}, proyek dan jurnal harian`,
+      title: `${site.name}, jurnal dan portofolio ${profile?.name ?? site.owner}`,
       description: profile?.intro || site.description,
       path: '/',
       ...(profile?.photo ? { image: mediaUrl(profile.photo.id) } : {}),
@@ -93,7 +93,7 @@ function Home() {
 function Greeting({ profile }: { profile: Profile | null }) {
   return (
     <div className="min-w-0">
-      <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 rounded-panel bg-sign px-6 pt-3 pb-1.5 text-display text-tile-ink sm:ml-8 sm:px-8">{profile?.name ?? site.name}</h1>
+      <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 rounded-panel bg-sign px-6 pt-3 pb-1.5 text-name leading-tight text-tile-ink sm:ml-8 sm:px-8">{profile?.name ?? site.owner}</h1>
       <div className="-mt-5 rounded-[40px] bg-paper px-7 pt-12 pb-8 sm:px-12 sm:pt-14 sm:pb-10">
         {profile?.headline && <p className="font-display text-title font-bold">{profile.headline}</p>}
         <p className="mt-2 max-w-[48ch] text-lead">{profile?.intro || (profile ? site.description : site.lead)}</p>
