@@ -38,7 +38,7 @@ export const Route = createFileRoute('/arsip')({
   component: Archive,
 });
 
-const chip = 'flex min-h-11 items-center rounded-control border border-line px-3 hover:border-field aria-[current=true]:border-primary aria-[current=true]:font-medium aria-[current=true]:text-primary';
+const chip = 'flex min-h-11 items-center rounded-control border border-line px-3 hover:border-field aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-primary';
 
 function Archive() {
   const { entries, tags, months } = Route.useLoaderData();
@@ -59,10 +59,7 @@ function Archive() {
         <nav aria-label="Kategori">
           <h2 className="mb-2 font-medium">Kategori</h2>
           <ul className="flex flex-wrap gap-2">
-            {categories.map((category) => {
-              const active = search.kategori === category;
-              return <li key={category}><Link to="/arsip" search={active ? {} : { kategori: category }} aria-current={active} className={chip}>{categoryLabel[category]}</Link></li>;
-            })}
+            {categories.map((category) => <li key={category}><Link to="/arsip" search={{ kategori: category }} className={chip}>{categoryLabel[category]}</Link></li>)}
           </ul>
         </nav>
         {(months.length > 0 || tags.length > 0) && (
@@ -72,10 +69,10 @@ function Archive() {
               <CaretDownIcon aria-hidden size={16} className="group-open:rotate-180" />
             </summary>
             <ul aria-label="Bulan" className="mt-2 flex flex-wrap gap-2">
-              {months.map(({ month, count }) => <li key={month}><Link to="/arsip" search={{ bulan: month }} aria-current={search.bulan === month} className={chip}>{formatMonth(month)} ({count})</Link></li>)}
+              {months.map(({ month, count }) => <li key={month}><Link to="/arsip" search={{ bulan: month }} className={chip}>{formatMonth(month)} ({count})</Link></li>)}
             </ul>
             <ul aria-label="Tag" className="mt-4 flex flex-wrap gap-2">
-              {tags.map((tag) => <li key={tag.slug}><Link to="/arsip" search={{ tag: tag.slug }} aria-current={search.tag === tag.slug} className={chip}>{tag.name} ({tag.count})</Link></li>)}
+              {tags.map((tag) => <li key={tag.slug}><Link to="/arsip" search={{ tag: tag.slug }} className={chip}>{tag.name} ({tag.count})</Link></li>)}
             </ul>
           </details>
         )}

@@ -10,16 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArsipRouteImport } from './routes/arsip'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TentangRouteImport } from './routes/tentang'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminMasukRouteImport } from './routes/admin_.masuk'
 import { Route as CatatanSlugRouteImport } from './routes/catatan.$slug'
+import { Route as AdminCatatanIdRouteImport } from './routes/admin.catatan.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArsipRoute = ArsipRouteImport.update({
@@ -47,20 +56,39 @@ const TentangRoute = TentangRouteImport.update({
   path: '/tentang',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMasukRoute = AdminMasukRouteImport.update({
+  id: '/admin_/masuk',
+  path: '/admin/masuk',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CatatanSlugRoute = CatatanSlugRouteImport.update({
   id: '/catatan/$slug',
   path: '/catatan/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCatatanIdRoute = AdminCatatanIdRouteImport.update({
+  id: '/catatan/$id',
+  path: '/catatan/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/arsip': typeof ArsipRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/admin/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/catatan/$id': typeof AdminCatatanIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,28 +97,39 @@ export interface FileRoutesByTo {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/admin/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/catatan/$id': typeof AdminCatatanIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/arsip': typeof ArsipRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tentang': typeof TentangRoute
+  '/admin_/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/catatan/$id': typeof AdminCatatanIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/arsip'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/admin/masuk'
     | '/catatan/$slug'
+    | '/admin/'
+    | '/admin/catatan/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -99,25 +138,34 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/admin/masuk'
     | '/catatan/$slug'
+    | '/admin'
+    | '/admin/catatan/$id'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/arsip'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/tentang'
+    | '/admin_/masuk'
     | '/catatan/$slug'
+    | '/admin/'
+    | '/admin/catatan/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ArsipRoute: typeof ArsipRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TentangRoute: typeof TentangRoute
+  AdminMasukRoute: typeof AdminMasukRoute
   CatatanSlugRoute: typeof CatatanSlugRoute
 }
 
@@ -128,6 +176,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/arsip': {
@@ -165,6 +220,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TentangRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin_/masuk': {
+      id: '/admin_/masuk'
+      path: '/admin/masuk'
+      fullPath: '/admin/masuk'
+      preLoaderRoute: typeof AdminMasukRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/catatan/$slug': {
       id: '/catatan/$slug'
       path: '/catatan/$slug'
@@ -172,16 +241,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CatatanSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/catatan/$id': {
+      id: '/admin/catatan/$id'
+      path: '/catatan/$id'
+      fullPath: '/admin/catatan/$id'
+      preLoaderRoute: typeof AdminCatatanIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminCatatanIdRoute: typeof AdminCatatanIdRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminIndexRoute: AdminIndexRoute,
+  AdminCatatanIdRoute: AdminCatatanIdRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   ArsipRoute: ArsipRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TentangRoute: TentangRoute,
+  AdminMasukRoute: AdminMasukRoute,
   CatatanSlugRoute: CatatanSlugRoute,
 }
 export const routeTree = rootRouteImport
