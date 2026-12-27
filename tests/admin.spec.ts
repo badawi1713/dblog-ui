@@ -13,6 +13,8 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
   await page.goto('/admin');
   await page.getByRole('link', { name: 'Tulis catatan' }).click();
   await expect(page.getByRole('radio', { name: /Privat/ })).toBeChecked();
+  await page.getByLabel('Kategori').selectOption('gym');
+  await page.getByLabel('Kalori').fill('1210');
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByText('Judulnya belum diisi.')).toBeVisible();
 
@@ -48,6 +50,7 @@ test('menulis, menerbitkan, menarik, dan menghapus catatan', async ({ page, brow
   expect((await visitor.goto(`/catatan/${slug}`))!.status()).toBe(200);
   await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(title);
   // Catatan baru otomatis memakai jam sekarang.
+  await expect(visitor.getByText('sekitar 1.210 kkal')).toBeVisible();
   await expect(visitor.locator('article time')).toHaveText(/ \d{4}, \d{2}\.\d{2}$/);
   await expect(visitor.getByAltText('Titik merah')).toHaveJSProperty('naturalWidth', 1);
 

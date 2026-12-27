@@ -8,7 +8,7 @@ import { StatusField } from './status-field';
 
 interface Form {
   title: string; excerpt: string; body_md: string; category: string; status: Status;
-  entry_date: string; entry_time: string; tags: string; cover: Cover | null;
+  entry_date: string; entry_time: string; calories: string; tags: string; cover: Cover | null;
 }
 
 const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
@@ -19,6 +19,7 @@ const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
   status: entry?.status ?? 'privat',
   entry_date: entry?.entry_date ?? today(),
   entry_time: entry ? entry.entry_time ?? '' : clock(),
+  calories: entry?.calories?.toString() ?? '',
   tags: entry?.tags.map((tag) => tag.name).join(', ') ?? '',
   cover: entry?.cover ?? null,
 });
@@ -26,6 +27,7 @@ const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
 const toPayload = ({ cover, tags, ...form }: Form) => ({
   ...form,
   entry_time: form.entry_time || null,
+  calories: form.calories.trim() ? Number(form.calories) : null,
   tags: splitNames(tags),
   cover_id: cover?.id ?? null,
 });
@@ -73,6 +75,11 @@ export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDe
           <Field label="Jam" hint="Boleh dikosongkan." errors={details.entry_time}>
             {(props) => <input {...props} type="time" value={form.entry_time} onChange={(e) => set('entry_time', e.target.value)} className="field" />}
           </Field>
+          {(form.category === 'gym' || form.calories || details.calories) && (
+            <Field label="Kalori" hint="Perkiraan dalam kkal. Terisi otomatis dari impor Hevy, boleh diganti atau dikosongkan." errors={details.calories}>
+              {(props) => <input {...props} type="number" inputMode="numeric" min={1} max={10_000} value={form.calories} onChange={(e) => set('calories', e.target.value)} className="field" />}
+            </Field>
+          )}
           <Field label="Tag" hint="Pisahkan pakai koma, maksimal 10." errors={errorsOf(details, 'tags')}>
             {(props) => <input {...props} value={form.tags} onChange={(e) => set('tags', e.target.value)} className="field" />}
           </Field>

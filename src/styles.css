@@ -31,6 +31,7 @@
   --color-scrim: #14262b99;
   /* Ubin kategori sama di kedua tema, jadi ikonnya selalu memakai tinta gelap. */
   --color-tile-ink: #3c2e22;
+  --color-flame: light-dark(#c2500f, #ff9d57);
   --color-sign: #ffd154;
   --color-tile-coral: #f8a78f;
   --color-tile-yellow: #ffd154;

@@ -18,6 +18,8 @@ export interface EntrySummary {
   entry_date: string;
   /** Jam setempat, JJ:MM. */
   entry_time: string | null;
+  /** Perkiraan kkal yang terbakar. */
+  calories: number | null;
   published_at: string | null;
   updated_at: string;
   tags: Tag[];
