@@ -30,8 +30,10 @@ export interface EntryDetail extends EntrySummary { body_md: string }
 export interface ProfileLink { label: string; url: string }
 export interface Profile {
   name: string; headline: string; intro: string; about_md: string; skills: string[];
-  links: ProfileLink[]; photo: Cover | null; updated_at: string;
+  links: ProfileLink[]; photo: Cover | null; age: number | null; updated_at: string;
 }
+/** Tanggal lahir hanya ada di jawaban admin. Pengunjung cukup menerima umurnya. */
+export interface AdminProfile extends Profile { birth_date: string | null }
 export interface ProjectSummary {
   id: string; title: string; slug: string; summary: string; role: string; year: number; stack: string[];
   url: string; repo_url: string; status: Status; position: number; published_at: string | null; updated_at: string; cover: Cover | null;

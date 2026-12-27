@@ -3,10 +3,10 @@ import { AdminSkeleton } from '~/components/skeletons';
 import { BodyField } from '~/components/body-field';
 import { Field } from '~/components/form';
 import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from '~/components/record-form';
-import { apiFetch, type Profile, type ProfileLink } from '~/lib/api';
+import { apiFetch, type AdminProfile, type ProfileLink } from '~/lib/api';
 
 export const Route = createFileRoute('/admin/profil')({
-  loader: async () => (await apiFetch<{ data: Profile | null }>('/admin/profile')).data,
+  loader: async () => (await apiFetch<{ data: AdminProfile | null }>('/admin/profile')).data,
   staleTime: Infinity,
   gcTime: 0,
   pendingComponent: AdminSkeleton,
@@ -15,23 +15,23 @@ export const Route = createFileRoute('/admin/profil')({
   },
 });
 
-const toForm = (p: Profile | null) => ({
+const toForm = (p: AdminProfile | null) => ({
   name: p?.name ?? '', headline: p?.headline ?? '', intro: p?.intro ?? '', about_md: p?.about_md ?? '',
-  skills: p?.skills.join(', ') ?? '', links: p?.links ?? [], photo: p?.photo ?? null,
+  skills: p?.skills.join(', ') ?? '', links: p?.links ?? [], photo: p?.photo ?? null, birth_date: p?.birth_date ?? '',
 });
 
-function ProfileForm({ profile }: { profile: Profile | null }) {
-  const record = useRecordForm<ReturnType<typeof toForm>, Profile>({
+function ProfileForm({ profile }: { profile: AdminProfile | null }) {
+  const record = useRecordForm<ReturnType<typeof toForm>, AdminProfile>({
     initial: toForm(profile),
     record: profile,
-    save: async ({ photo, skills, ...form }, saved) => (await apiFetch<{ data: Profile }>('/admin/profile', {
+    save: async ({ photo, skills, birth_date, ...form }, saved) => (await apiFetch<{ data: AdminProfile }>('/admin/profile', {
       method: 'PUT',
-      body: JSON.stringify({ ...form, links: form.links.map(({ label, url }) => ({ label, url: url.trim() })), skills: splitNames(skills), photo_id: photo?.id ?? null, updated_at: saved?.updated_at ?? null }),
+      body: JSON.stringify({ ...form, links: form.links.map(({ label, url }) => ({ label, url: url.trim() })), skills: splitNames(skills), photo_id: photo?.id ?? null, birth_date: birth_date || null, updated_at: saved?.updated_at ?? null }),
     })).data,
   });
   const { form, set, details } = record;
   const photo = usePicture('Foto profil', (image) => set('photo', image));
-  const text = (key: 'name' | 'headline' | 'intro' | 'skills') => ({ value: form[key], onChange: (e: { target: { value: string } }) => set(key, e.target.value) });
+  const text = (key: 'name' | 'headline' | 'intro' | 'skills' | 'birth_date') => ({ value: form[key], onChange: (e: { target: { value: string } }) => set(key, e.target.value) });
   const setLink = (index: number, change: Partial<ProfileLink>) => set('links', form.links.map((link, i) => (i === index ? { ...link, ...change } : link)));
   return (
     <>
@@ -45,6 +45,7 @@ function ProfileForm({ profile }: { profile: Profile | null }) {
         </div>
         <div className="space-y-6 lg:pt-[60px]">
           <PictureField label="Foto" noun="foto" value={form.photo} errors={details.photo_id} onOpen={photo.open} onClear={() => set('photo', null)} />
+          <Field label="Tanggal lahir" hint="Cuma buat menghitung umur di paspor. Tanggalnya nggak ditampilkan." errors={details.birth_date}>{(props) => <input {...props} {...text('birth_date')} type="date" className="field" />}</Field>
           <Field label="Keahlian" hint="Pisahkan pakai koma." errors={errorsOf(details, 'skills')}>{(props) => <textarea {...props} {...text('skills')} rows={3} className="field" />}</Field>
           <fieldset>
             <legend className="mb-1.5 font-bold">Link dan kontak</legend>

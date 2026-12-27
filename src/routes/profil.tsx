@@ -1,6 +1,7 @@
 import { LeafIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ProfileSkeleton } from '~/components/skeletons';
+import { PiscesIcon } from '~/components/pisces-icon';
 import { ProjectList, TagRow } from '~/components/project-list';
 import { Clouds, Scenery, Stars } from '~/components/scenery';
 import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
@@ -93,36 +94,37 @@ function About() {
   );
 }
 
-/** Baris kode seperti di halaman data paspor. Hiasan saja, isinya nama pemilik. */
-const passportCode = (name: string) => {
-  const letters = name.normalize('NFD').toUpperCase().replace(/[^A-Z ]/g, '').trim().replace(/ +/g, '<');
-  return `P<DBLOG<${letters}`.padEnd(60, '<');
-};
-
+/** Susunannya terinspirasi halaman paspor di gim desa: foto berlabel, data bergaris, dan pemandangan samar. Semua gambarnya digambar sendiri. */
 function Passport({ profile, projects, entries }: { profile: Profile | null; projects: number; entries: number }) {
-  const facts = [
-    ['Nama', profile?.name, 'text-xl'], ['Pekerjaan', profile?.headline, 'text-lg'],
-    ['Proyek', projects || null, 'text-2xl'], ['Catatan', entries || null, 'text-2xl'],
-  ].filter(([, value]) => value);
+  const counts = [projects && `${projects} proyek`, entries && `${entries} catatan`].filter(Boolean).join(', ');
   return (
     <div className="mx-auto w-full max-w-md min-w-0 rounded-panel bg-cover p-2.5 pt-0 text-on-band sm:p-3 sm:pt-0">
-      <p className="flex items-center justify-between px-4 py-3 font-display text-2xl font-bold"><span>Paspor</span><LeafIcon aria-hidden size={26} weight="fill" className="text-sign" /></p>
+      <p className="flex items-center gap-4 px-6 py-3 font-display text-2xl font-bold before:h-0.5 before:flex-1 before:rounded-pill before:bg-on-band/40 after:h-0.5 after:flex-1 after:rounded-pill after:bg-on-band/40"><span>Paspor</span></p>
       <div className="overflow-hidden rounded-[22px] bg-raised text-ink">
-        <div className="grid grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-4 p-4 sm:gap-5 sm:p-5">
-          <div className="relative self-start">
+        <div className="relative grid grid-cols-[minmax(0,6fr)_minmax(0,6fr)] items-center gap-4 bg-moss p-4 pb-6 sm:gap-6 sm:p-5 sm:pb-7">
+          <svg aria-hidden viewBox="0 0 200 110" className="absolute right-0 bottom-0 w-3/5 fill-raised opacity-45">
+            <path d="M0 110Q60 66 120 84T200 72V110Z" /><rect x="151" y="40" width="10" height="44" rx="4" />
+            <circle cx="156" cy="26" r="24" /><circle cx="138" cy="42" r="16" /><circle cx="174" cy="42" r="16" />
+          </svg>
+          <div className="relative">
             {profile?.photo ? (
-              <img src={mediaUrl(profile.photo.id)} srcSet={mediaSrcSet(profile.photo)} sizes="(min-width: 30rem) 320px, 75vw" alt={profile.photo.alt} width={profile.photo.width} height={profile.photo.height} fetchPriority="high" className="aspect-4/5 w-full rounded-control border-4 border-on-band object-cover" />
+              <img src={mediaUrl(profile.photo.id)} srcSet={mediaSrcSet(profile.photo)} sizes="(min-width: 30rem) 320px, 75vw" alt={profile.photo.alt} width={profile.photo.width} height={profile.photo.height} fetchPriority="high" className="aspect-4/5 w-full rounded-panel border-6 border-on-band object-cover" />
             ) : (
-              <span aria-hidden className="grid aspect-4/5 w-full place-items-center rounded-control border-4 border-on-band bg-hill text-ink"><LeafIcon size={80} weight="fill" /></span>
+              <span aria-hidden className="grid aspect-4/5 w-full place-items-center rounded-panel border-6 border-on-band bg-hill text-ink"><LeafIcon size={80} weight="fill" /></span>
             )}
-            <span aria-hidden className="absolute -right-3 -bottom-3 grid size-14 -rotate-12 place-items-center rounded-pill border-4 border-raised bg-sign text-tile-ink"><LeafIcon size={26} weight="fill" /></span>
+            <p className="absolute -bottom-3 left-1/2 flex w-max -translate-x-1/2 -rotate-4 items-center gap-1.5 rounded-lg border-2 border-tile-ink bg-on-band px-2 py-1 text-sm font-bold text-tile-ink outline-2 sm:px-2.5 sm:text-base outline-on-band"><LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />Warga db-log</p>
           </div>
-          <dl className="space-y-3 self-center">
-            {facts.map(([label, value, size]) => <div key={label}><dt className="text-muted">{label}</dt><dd className={`font-display leading-tight font-bold wrap-break-word ${size}`}>{value}</dd></div>)}
+          <dl className="relative divide-y-2 divide-ink/15">
+            {profile?.headline && <div className="pb-3"><dt className="sr-only">Pekerjaan</dt><dd className="text-lg leading-snug font-bold">{profile.headline}</dd></div>}
+            <div className="py-3"><dt className="sr-only">Nama</dt><dd className="font-display text-title leading-tight font-bold wrap-break-word">{profile?.name || site.owner}</dd></div>
+            {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className="flex items-center gap-2 text-lg font-bold"><span className="text-primary"><PiscesIcon size={24} /></span><span className="sr-only">Pisces, </span>{`${profile.age} Tahun`}</dd></div>}
           </dl>
         </div>
-        {profile && profile.skills.length > 0 && <div className="px-4 pt-2 pb-5 sm:px-5"><TagRow names={profile.skills.slice(0, 8)} label="Keahlian" /></div>}
-        <p aria-hidden className="border-t-2 border-dashed border-line bg-paper px-4 py-3 font-code text-sm tracking-widest text-muted sm:px-5"><span className="block overflow-hidden whitespace-nowrap">{passportCode(profile?.name || site.owner)}</span></p>
+        {profile && profile.skills.length > 0 && <div className="px-4 py-5 sm:px-5"><TagRow names={profile.skills.slice(0, 8)} label="Keahlian" /></div>}
+        <p className="flex items-center gap-4 border-t-2 border-dashed border-line px-4 py-3 text-muted sm:px-5">
+          <span className="shrink-0">{counts || site.name}</span>
+          <span aria-hidden className="h-6 min-w-0 flex-1 overflow-hidden text-right font-code tracking-[0.35em] break-all">{'<'.repeat(24)}</span>
+        </p>
       </div>
     </div>
   );

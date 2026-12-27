@@ -15,7 +15,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Istilah: "Log" untuk bagian dan menunya, "catatan" untuk tiap isinya | Pilihan pemilik, supaya kesannya tidak seperti buku harian. Kata "jurnal" tidak dipakai di website |
 | Ikon batang kayu dengan tunas | "Log" berarti catatan dan batang kayu, silindernya mirip ikon basis data (DB, inisial pemilik), dan cocok dengan tema desa |
 | Portofolio di halaman Profil, dengan kartu paspor | Permintaan owner 27 Desember 2026. Beranda berubah tiap hari, portofolio jarang berubah |
-| Paspor berupa halaman data di dalam sampul hijau, dengan foto tempel, segel daun, dan baris kode | Terbaca sebagai paspor tanpa meniru dokumen negara mana pun. Segel dan baris kodenya hiasan, jadi disembunyikan dari pembaca layar |
+| Paspor: judul bergaris, foto dengan label miring, data bergaris, lambang Pisces, dan siluet pohon | Permintaan owner, terinspirasi paspor di Animal Crossing. Susunannya saja yang ditiru, semua gambarnya buatan sendiri. Umurnya dihitung API, tanggal lahirnya tidak pernah dikirim ke pengunjung |
 | Proyek pertama selebar halaman, sisanya berpasangan | Owner menentukan mana yang utama lewat urutan di admin |
 | Pita bergelombang dan garis miring | Atap kios Story of Seasons. Hanya untuk pengalaman, jurnal, dan filter |
 | Satu warna dan ikon per kategori | Isi kalender terbaca tanpa membuka catatan. Tulisan kategori selalu ikut, jadi arti tidak bergantung pada warna |
