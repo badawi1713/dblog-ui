@@ -40,7 +40,7 @@ function AdminLayout() {
   return (
     <div className="min-h-dvh pb-16">
       <header className="shell flex min-h-16 flex-wrap items-center justify-between gap-x-4">
-        <nav aria-label="Admin" className="order-last -mx-2.5 w-full lg:order-none lg:mx-0 lg:w-auto">
+        <nav aria-label="Admin" className="order-last -mx-2.5 w-full lg:order-0 lg:mx-0 lg:w-auto">
           <ul className="flex flex-wrap">
             {menu.map(({ to, label, exact }) => (
               <li key={to}><Link to={to} activeOptions={{ exact, includeSearch: false }} className="flex min-h-11 items-center px-2.5 font-bold sm:px-3 sm:text-lg hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">{label}</Link></li>
@@ -48,7 +48,7 @@ function AdminLayout() {
           </ul>
         </nav>
         <div className="flex ml-auto items-center gap-1 lg:ml-0">
-          <Link to="/" className="flex min-h-11 items-center px-3 text-muted hover:text-ink">Lihat website</Link>
+          <Link to="/" className="flex min-h-11 items-center px-3 text-muted hover:text-ink">Lihat Website</Link>
           <button type="button" onClick={logout} className="min-h-11 px-3 text-muted hover:text-ink">Keluar</button>
           <ThemeToggle />
         </div>
