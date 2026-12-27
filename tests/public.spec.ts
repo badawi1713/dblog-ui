@@ -105,3 +105,26 @@ test('header keamanan menolak skrip sisipan dan iframe', async ({ page, request 
   await expect.poll(() => violations.length).toBeGreaterThan(1);
   expect(await page.evaluate(() => 'bocor' in window)).toBe(false);
 });
+
+test('tombol kembali ke atas memindahkan layar dan fokus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const button = page.getByRole('button', { name: 'Kembali ke atas' });
+  await expect(button).toHaveCount(0);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(button).toBeVisible();
+  // Tombol tidak boleh menutupi tautan footer atau navigasi bawah.
+  const box = (await button.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  for (const link of await page.locator('footer a, nav a').all()) {
+    const other = await link.boundingBox();
+    if (other) expect(other.x + other.width <= box.x || other.x >= box.x + box.width || other.y + other.height <= box.y || other.y >= box.y + box.height).toBe(true);
+  }
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.locator('#atas')).toBeFocused();
+  await expect(button).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('banner').getByRole('link').first()).toBeFocused();
+});

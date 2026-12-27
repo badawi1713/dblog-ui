@@ -21,6 +21,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Radius 14, 20, dan 32 | Tombol dan isian, gambar, lalu panel |
 | Bagian tanpa isi disembunyikan | Portofolio tidak menampilkan kotak kosong atau data karangan |
 | Navigasi bawah di HP | Terjangkau jempol |
+| Tombol kembali ke atas berwarna papan nama | Beranda panjang. Muncul setelah satu layar, dan bingkai kremnya membuatnya terlihat di atas pita mana pun |
 | Scrollbar tipis berwarna tema | Permintaan owner |
 
 **Batas:** pemandangan di `src/components/scenery.tsx` digambar sendiri. Jangan memasang gambar, huruf, logo, atau musik dari Nintendo, Marvelous, atau Pokemon. Kit Figma yang dijadikan referensi memuat aset game, jadi hanya suasananya yang diambil.

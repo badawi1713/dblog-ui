@@ -2,6 +2,7 @@ import { FolderOpenIcon, HouseIcon, NotebookIcon, UserIcon } from '@phosphor-ico
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { site } from '~/lib/site';
+import { BackToTop } from './back-to-top';
 import { Scenery } from './scenery';
 import { ThemeToggle } from './theme-toggle';
 
@@ -16,7 +17,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#isi" className="button button-primary fixed top-2 left-2 z-20 -translate-y-20 focus:translate-y-0">Langsung ke isi</a>
-      <header className="bg-sky"><div className="shell flex h-16 items-center justify-between gap-4 sm:h-24">
+      <header id="atas" tabIndex={-1} className="bg-sky outline-none"><div className="shell flex h-16 items-center justify-between gap-4 sm:h-24">
         <Link to="/" className="flex min-h-11 items-center font-display text-2xl font-bold hover:text-primary">{site.name}</Link>
         <div className="flex items-center gap-4">
           <nav aria-label="Utama" className="hidden sm:block">
@@ -35,7 +36,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <footer className="mt-(--section-gap)">
         <Scenery className="h-36 sm:h-52" />
         <div className="bg-band text-on-band">
-          <div className="shell flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pt-12 pb-28 sm:pb-14">
+          <div className="shell flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pt-12 pb-40 sm:pb-28">
             <div>
               <p className="font-display text-section leading-none font-bold">{site.name}</p>
               <p className="mt-3 max-w-[45ch]">{site.description}</p>
@@ -44,6 +45,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
+      <BackToTop targetId="atas" />
       <nav aria-label="Utama" className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-line bg-paper pb-[env(safe-area-inset-bottom)] sm:hidden">
         <ul className="grid grid-cols-4">
           {links.map(({ to, label, Icon }) => (
