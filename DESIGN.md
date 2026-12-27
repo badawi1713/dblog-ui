@@ -40,6 +40,6 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 
 Semua gerakan mati kalau perangkat meminta gerak dikurangi.
 
-**Batas:** pemandangan di `src/components/scenery.tsx` digambar sendiri. Jangan memasang gambar, huruf, logo, atau musik dari Nintendo, Marvelous, atau Pokémon. Kit Figma yang dijadikan referensi memuat aset game, jadi hanya suasananya yang diambil.
+**Batas:** pemandangan di `src/components/scenery.tsx` digambar sendiri. Jangan memasang gambar, huruf, logo, atau musik dari Nintendo, Marvelous, atau Pokémon. Kit Figma yang dijadikan referensi memuat aset game, jadi hanya suasananya yang diambil. Satu pengecualian atas permintaan pemilik: ikon Poké Ball untuk kategori Pokémon, digambar sendiri satu warna di `src/components/pokeball-icon.tsx`.
 
 Tidak dipakai: glow, bayangan, emoji sebagai ikon, label huruf besar di atas judul, foto stok.

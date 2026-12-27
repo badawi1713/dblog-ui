@@ -1,13 +1,15 @@
 import {
   AirplaneTiltIcon, BarbellIcon, BicycleIcon, BookOpenIcon, BriefcaseIcon, CameraIcon, CodeIcon, CoffeeIcon, FilmSlateIcon, FishIcon, FlowerIcon,
-  ForkKnifeIcon, GameControllerIcon, GraduationCapIcon, HeartIcon, HouseLineIcon, type Icon, LeafIcon, MountainsIcon, MusicNotesIcon, PaintBrushIcon,
+  ForkKnifeIcon, GameControllerIcon, GraduationCapIcon, HeartIcon, HouseLineIcon, type IconProps, LeafIcon, MountainsIcon, MusicNotesIcon, PaintBrushIcon,
   PawPrintIcon, PersonSimpleRunIcon, PuzzlePieceIcon, TreeIcon,
 } from '@phosphor-icons/react';
+import type { ComponentType } from 'react';
+import { PokeballIcon } from '~/components/pokeball-icon';
 
 /** Kuncinya harus sama dengan ICONS dan COLORS di backend/src/categories/categories.dto.ts. */
-export const categoryIcons: Record<string, { Icon: Icon; label: string }> = {
+export const categoryIcons: Record<string, { Icon: ComponentType<IconProps>; label: string }> = {
   barbell: { Icon: BarbellIcon, label: 'Barbel' }, run: { Icon: PersonSimpleRunIcon, label: 'Lari' }, bike: { Icon: BicycleIcon, label: 'Sepeda' },
-  mountain: { Icon: MountainsIcon, label: 'Gunung' }, paw: { Icon: PawPrintIcon, label: 'Tapak' }, fish: { Icon: FishIcon, label: 'Ikan' },
+  mountain: { Icon: MountainsIcon, label: 'Gunung' }, paw: { Icon: PawPrintIcon, label: 'Tapak' }, pokeball: { Icon: PokeballIcon, label: 'Poké Ball' }, fish: { Icon: FishIcon, label: 'Ikan' },
   leaf: { Icon: LeafIcon, label: 'Daun' }, flower: { Icon: FlowerIcon, label: 'Bunga' }, tree: { Icon: TreeIcon, label: 'Pohon' },
   brush: { Icon: PaintBrushIcon, label: 'Kuas' }, camera: { Icon: CameraIcon, label: 'Kamera' }, film: { Icon: FilmSlateIcon, label: 'Film' },
   music: { Icon: MusicNotesIcon, label: 'Musik' }, book: { Icon: BookOpenIcon, label: 'Buku' }, graduation: { Icon: GraduationCapIcon, label: 'Belajar' },
