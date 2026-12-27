@@ -1,5 +1,5 @@
 import {
-  EnvelopeSimpleIcon, FolderOpenIcon, GithubLogoIcon, HouseIcon, InstagramLogoIcon, LinkedinLogoIcon, LinkSimpleIcon, NotebookIcon,
+  EnvelopeSimpleIcon, GithubLogoIcon, HouseIcon, InstagramLogoIcon, LinkedinLogoIcon, LinkSimpleIcon, NotebookIcon,
   PersonSimpleRunIcon, RssIcon, UserIcon,
 } from '@phosphor-icons/react';
 import { Link } from '@tanstack/react-router';
@@ -13,9 +13,8 @@ import { ThemeToggle } from './theme-toggle';
 
 const links = [
   { to: '/', label: 'Beranda', Icon: HouseIcon },
-  { to: '/proyek', label: 'Proyek', Icon: FolderOpenIcon },
   { to: '/arsip', label: 'Log', Icon: NotebookIcon },
-  { to: '/tentang', label: 'Tentang', Icon: UserIcon },
+  { to: '/profil', label: 'Profil', Icon: UserIcon },
 ] as const;
 
 // Phosphor tidak punya logo Strava, jadi dipakai ikon lari. Alamat lain memakai ikon tautan biasa.
@@ -78,7 +77,7 @@ export function SiteShell({ children, profileLinks }: { children: ReactNode; pro
       </footer>
       <BackToTop targetId="atas" />
       <nav aria-label="Utama" className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-line bg-paper pb-[env(safe-area-inset-bottom)] sm:hidden">
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-3">
           {links.map(({ to, label, Icon }) => (
             <li key={to}>
               <Link to={to} activeOptions={{ includeSearch: false }} className="flex h-16 flex-col items-center justify-center gap-1 text-sm text-muted active:bg-raised aria-[current=page]:font-bold aria-[current=page]:text-primary">

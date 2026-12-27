@@ -207,7 +207,7 @@ test('mengelola proyek dan pengalaman sampai tampil di website', async ({ page, 
   await page.getByLabel('Selesai').fill('2020-01');
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page).toHaveURL(/tersimpan/);
-  await visitor.goto('/tentang');
+  await visitor.goto('/profil');
   await expect(visitor.getByRole('heading', { name: `Posisi ${stamp}` })).toBeVisible();
   await page.getByRole('button', { name: 'Hapus', exact: true }).click();
   await page.getByRole('button', { name: 'Hapus pengalaman' }).click();

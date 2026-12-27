@@ -12,7 +12,7 @@ export const Route = createFileRoute('/sitemap.xml')({
           `<url><loc>${escapeXml(new URL(path, base).href)}</loc>${modified ? `<lastmod>${modified}</lastmod>` : ''}</url>`;
         const [entries, projects] = await Promise.all([allPublicEntries(), apiFetch<{ data: ProjectSummary[] }>('/projects')]);
         return xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[
-          url('/'), url('/proyek'), url('/arsip'), url('/tentang'), ...projects.data.map((p) => url(`/proyek/${p.slug}`, p.updated_at)), ...entries.map((e) => url(`/catatan/${e.slug}`, e.updated_at)),
+          url('/'), url('/proyek'), url('/arsip'), url('/profil'), ...projects.data.map((p) => url(`/proyek/${p.slug}`, p.updated_at)), ...entries.map((e) => url(`/catatan/${e.slug}`, e.updated_at)),
         ].join('')}</urlset>`, 'application/xml');
       },
     },

@@ -1,0 +1,114 @@
+import { LeafIcon } from '@phosphor-icons/react';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ProjectList, TagRow } from '~/components/project-list';
+import { Clouds, Scenery } from '~/components/scenery';
+import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
+import { formatPeriod } from '~/lib/format';
+import { plainText, renderMarkdown } from '~/lib/markdown';
+import { pageHead, siteUrlOf } from '~/lib/seo';
+import { site } from '~/lib/site';
+
+export const Route = createFileRoute('/profil')({
+  loader: async () => {
+    const [profile, projects, experiences, entries] = await Promise.all([
+      apiFetch<{ data: Profile | null }>('/profile'),
+      apiFetch<{ data: ProjectSummary[] }>('/projects'),
+      apiFetch<{ data: Experience[] }>('/experiences'),
+      apiFetch<Page<EntrySummary>>('/entries?per_page=1'),
+    ]);
+    return { profile: profile.data, projects: projects.data, experiences: experiences.data, entryCount: entries.meta.total };
+  },
+  head: ({ matches, loaderData }) => {
+    const profile = loaderData?.profile;
+    return pageHead(siteUrlOf(matches), {
+      title: 'Profil',
+      description: profile?.intro || plainText(profile?.about_md ?? '') || site.description,
+      path: '/profil',
+      ...(profile?.photo ? { image: mediaUrl(profile.photo.id) } : {}),
+    });
+  },
+  component: About,
+});
+
+function About() {
+  const { profile, projects, experiences, entryCount } = Route.useLoaderData();
+  const story = profile?.about_md || profile?.intro;
+  return (
+    <>
+      <section aria-labelledby="judul-profil" className="relative overflow-hidden bg-sky">
+        <Clouds />
+        <div className="shell relative z-1 grid items-start gap-x-20 gap-y-12 pt-8 pb-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-6">
+          <div className="min-w-0">
+            <h1 id="judul-profil" className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 animate-sign rounded-panel bg-sign px-6 pt-3 pb-1.5 text-display text-tile-ink sm:ml-8 sm:px-8">Profil</h1>
+            <div className="-mt-5 rounded-[40px] bg-paper px-7 pt-14 pb-10 sm:px-12 sm:pt-16 sm:pb-12">
+              {/* renderMarkdown mematikan HTML mentah, lihat lib/markdown.ts dan tesnya. */}
+              {story ? <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(story) }} /> : <p className="text-lead text-muted">Belum kuisi. Nanti mampir lagi, ya.</p>}
+            </div>
+          </div>
+          <Passport profile={profile} projects={projects.length} entries={entryCount} />
+        </div>
+        <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
+      </section>
+
+      {projects.length > 0 && (
+        <section aria-labelledby="judul-proyek" className="shell mt-(--section-gap-s)">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+            <h2 id="judul-proyek" className="text-section">Proyek pilihan</h2>
+            {projects.length > 5 && <Link to="/proyek" className="button button-quiet">Lihat semua {projects.length} proyek</Link>}
+          </div>
+          <ProjectList projects={projects.slice(0, 5)} />
+        </section>
+      )}
+
+      {experiences.length > 0 && (
+        <section aria-labelledby="judul-pengalaman" className="scallop stripes mt-(--section-gap) [--edge:var(--color-sun)]">
+          <div className="shell grid gap-x-20 gap-y-10 py-16 sm:py-20 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+            <h2 id="judul-pengalaman" className="text-section">Pengalaman kerja</h2>
+            <ol className="space-y-4">
+              {experiences.map((item) => (
+                <li key={item.id} className="rounded-panel bg-paper px-6 py-5 sm:px-8 sm:py-6">
+                  <h3 className="text-title">{item.role}</h3>
+                  <p className="flex flex-wrap gap-x-4 text-lg"><span className="font-bold">{item.company}</span><span className="text-muted">{formatPeriod(item.started, item.ended)}</span></p>
+                  {item.summary && <p className="mt-3 max-w-[65ch] text-lg whitespace-pre-line">{item.summary}</p>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      {profile && profile.links.length > 0 && (
+        <section aria-labelledby="judul-kontak" className="shell mt-(--section-gap)">
+          <div className="panel flex flex-wrap items-center justify-between gap-8 p-8 sm:p-12">
+            <h2 id="judul-kontak" className="text-section">Hubungi {profile.name.split(' ')[0]}</h2>
+            <ul className="flex flex-wrap gap-3">
+              {profile.links.map((link) => <li key={link.url}><a href={link.url} rel="me noopener" className="button button-primary h-13">{link.label}</a></li>)}
+            </ul>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+function Passport({ profile, projects, entries }: { profile: Profile | null; projects: number; entries: number }) {
+  const facts = [['Proyek', projects], ['Catatan', entries]].filter(([, count]) => Number(count) > 0);
+  return (
+    <div className="mx-auto w-full max-w-md overflow-hidden rounded-panel border-4 border-paper bg-raised">
+      <p className="stripes flex items-center gap-2 bg-primary px-6 py-3 font-display text-xl font-bold text-on-primary"><LeafIcon aria-hidden size={24} weight="fill" />Paspor</p>
+      <div className="p-6">
+        {profile?.photo ? (
+          <img src={mediaUrl(profile.photo.id)} srcSet={mediaSrcSet(profile.photo)} sizes="(min-width: 30rem) 400px, 90vw" alt={profile.photo.alt} width={profile.photo.width} height={profile.photo.height} fetchPriority="high" className="aspect-5/4 w-full rounded-image object-cover" />
+        ) : (
+          <span aria-hidden className="grid aspect-5/4 w-full place-items-center rounded-image bg-hill text-ink"><LeafIcon size={112} weight="fill" /></span>
+        )}
+        {facts.length > 0 && (
+          <dl className="mt-5 grid grid-cols-2 gap-3">
+            {facts.map(([label, count]) => <div key={label} className="flex items-baseline justify-between rounded-control bg-paper px-4 py-2"><dt className="text-muted">{label}</dt><dd className="font-display text-2xl font-bold">{count}</dd></div>)}
+          </dl>
+        )}
+        {profile && profile.skills.length > 0 && <div className="mt-4"><TagRow names={profile.skills.slice(0, 8)} label="Keahlian" /></div>}
+      </div>
+    </div>
+  );
+}
