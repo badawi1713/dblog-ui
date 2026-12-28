@@ -33,9 +33,10 @@ export interface EntryDetail extends EntrySummary { body_md: string }
 export interface ProfileLink { label: string; url: string }
 export interface Profile {
   name: string; headline: string; intro: string; about_md: string; skills: string[];
-  links: ProfileLink[]; photo: Cover | null; age: number | null; greeting: string; favorite: string; created_at: string; updated_at: string; updated_by: string | null;
+  links: ProfileLink[]; photo: Cover | null; age: number | null; zodiac?: Zodiac | null; greeting: string; favorite: string; created_at: string; updated_at: string; updated_by: string | null;
 }
 /** Tanggal lahir hanya ada di jawaban admin. Pengunjung cukup menerima umurnya. */
+export type Zodiac = 'aries' | 'taurus' | 'gemini' | 'cancer' | 'leo' | 'virgo' | 'libra' | 'scorpio' | 'sagittarius' | 'capricorn' | 'aquarius' | 'pisces';
 export interface AdminProfile extends Profile { birth_date: string | null }
 export interface ProjectSummary {
   id: string; title: string; slug: string; summary: string; role: string; year: number; stack: string[];
@@ -53,7 +54,7 @@ export interface Weather {
 /** Menit di tiap jam, 24 angka dari jam 00. Null berarti belum tercatat. */
 export interface DailyHours { date: string; coding: number[] | null; screen: number[] | null }
 export interface CalendarEvent {
-  id: string; title: string; kind: 'libur' | 'cuti' | 'acara'; starts_on: string; ends_on: string;
+  id: string; title: string; kind: 'libur' | 'cuti' | 'ulang-tahun' | 'acara'; starts_on: string; ends_on: string;
   /** Jam WIB, JJ:MM. */
   start_time: string | null; note: string;
 }

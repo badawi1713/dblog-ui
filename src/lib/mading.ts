@@ -24,8 +24,11 @@ export function noteBody(draft: NoteDraft, photo: File | null): string | FormDat
 export const eventKinds = {
   libur: { label: 'Libur nasional', className: 'bg-tile-coral' },
   cuti: { label: 'Cuti bersama', className: 'bg-tile-yellow' },
+  'ulang-tahun': { label: 'Ulang tahun', className: 'bg-tile-pink' },
   acara: { label: 'Acara', className: 'bg-tile-teal' },
 } as const;
+/** Ulang tahun datang dari profil, jadi tidak bisa dipilih saat menambah acara. */
+export const editableKinds = ['libur', 'cuti', 'acara'] as const;
 const kindOrder = Object.keys(eventKinds);
 
 const DAY_MS = 86_400_000;

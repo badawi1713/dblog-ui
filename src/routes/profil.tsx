@@ -1,7 +1,7 @@
 import { LeafIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ProfileSkeleton } from '~/components/skeletons';
-import { PiscesIcon } from '~/components/pisces-icon';
+import { ZodiacIcon, zodiacs } from '~/components/zodiac-icon';
 import { ProjectList, TagRow } from '~/components/project-list';
 import { Clouds, Scenery, Stars } from '~/components/scenery';
 import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
@@ -126,7 +126,7 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
               {profile?.favorite && <div className="pb-3"><dt className="sr-only">Makanan atau minuman favorit</dt><dd className="text-lg leading-snug font-bold wrap-break-word">{profile.favorite}</dd></div>}
               {profile?.headline && <div className="py-3 first:pt-0"><dt className="sr-only">Pekerjaan</dt><dd className="text-lg leading-snug font-bold">{profile.headline}</dd></div>}
               <div className="py-3"><dt className="sr-only">Nama</dt><dd className="font-display text-title leading-tight font-bold wrap-break-word">{profile?.name || site.owner}</dd></div>
-              {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className="flex items-center gap-2 text-lg font-bold"><span className="text-primary"><PiscesIcon size={24} /></span><span className="sr-only">Pisces, </span>{`${profile.age} Tahun`}</dd></div>}
+              {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className="flex items-center gap-2 text-lg font-bold">{profile.zodiac && <span className="text-primary" title={zodiacs[profile.zodiac].name}><ZodiacIcon sign={profile.zodiac} size={24} /><span className="sr-only">{zodiacs[profile.zodiac].name}, </span></span>}{`${profile.age} Tahun`}</dd></div>}
             </dl>
           </div>
         </div>

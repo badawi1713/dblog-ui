@@ -52,7 +52,7 @@ function ProfileForm({ profile }: { profile: AdminProfile | null }) {
         </div>
         <div className="space-y-6 lg:pt-[60px]">
           <PictureField label="Foto" noun="foto" value={form.photo} errors={details.photo_id} onOpen={photo.open} onClear={() => set('photo', null)} />
-          <Field label="Tanggal lahir" hint="Cuma buat menghitung umur di paspor. Tanggalnya nggak ditampilkan." errors={details.birth_date}>{(props) => <input {...props} {...text('birth_date')} type="date" className="field" />}</Field>
+          <Field label="Tanggal lahir" hint="Dipakai buat umur dan zodiak di paspor, plus ulang tahun di kalender Mading. Tahun lahirnya nggak ditulis di website." errors={details.birth_date}>{(props) => <input {...props} {...text('birth_date')} type="date" className="field" />}</Field>
           <Field label="Keahlian" hint="Pisahkan pakai koma." errors={errorsOf(details, 'skills')}>{(props) => <textarea {...props} {...text('skills')} rows={3} className="field" />}</Field>
           <fieldset>
             <legend className="mb-1.5 font-bold">Link dan kontak</legend>

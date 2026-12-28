@@ -5,7 +5,7 @@ import { AdminSkeleton } from '~/components/skeletons';
 import { recordLoader, savedSearch } from '~/lib/admin-record';
 import { type AdminEvent, apiFetch } from '~/lib/api';
 import { todayInJakarta } from '~/lib/format';
-import { eventKinds } from '~/lib/mading';
+import { editableKinds, eventKinds } from '~/lib/mading';
 
 export const Route = createFileRoute('/admin/mading/kalender/$id')({
   validateSearch: savedSearch,
@@ -44,7 +44,7 @@ function EventForm({ event, justCreated }: { event: AdminEvent | null; justCreat
     <form onSubmit={record.submit} noValidate className="max-w-2xl space-y-6">
       <h1 className="text-4xl">{saved ? 'Edit Acara' : 'Acara Baru'}</h1>
       <Field label="Nama acara" errors={details.title}>{(props) => <input {...props} value={form.title} maxLength={120} onChange={(e) => set('title', e.target.value)} className="field text-xl font-bold" />}</Field>
-      <Field label="Jenis" errors={details.kind}>{(props) => <select {...props} value={form.kind} onChange={(e) => set('kind', e.target.value as AdminEvent['kind'])} className="field">{Object.entries(eventKinds).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}</select>}</Field>
+      <Field label="Jenis" errors={details.kind}>{(props) => <select {...props} value={form.kind} onChange={(e) => set('kind', e.target.value as AdminEvent['kind'])} className="field">{editableKinds.map((kind) => <option key={kind} value={kind}>{eventKinds[kind].label}</option>)}</select>}</Field>
       <div className="grid gap-6 sm:grid-cols-3">
         <Field label="Mulai" errors={details.starts_on}>{(props) => <input {...props} type="date" value={form.starts_on} onChange={(e) => set('starts_on', e.target.value)} className="field" />}</Field>
         <Field label="Selesai" hint="Kosongkan kalau cuma sehari." errors={details.ends_on}>{(props) => <input {...props} type="date" value={form.ends_on} onChange={(e) => set('ends_on', e.target.value)} className="field" />}</Field>
