@@ -6,5 +6,6 @@ export const MadingTabs = () => (
   <nav aria-label="Bagian Mading" className="flex gap-2">
     <Link to="/admin/mading" activeOptions={{ exact: true, includeSearch: false }} className={tab}>Papan</Link>
     <Link to="/admin/mading/kalender" className={tab}>Kalender</Link>
+    <Link to="/admin/mading/saran" activeOptions={{ includeSearch: false }} className={tab}>Saran</Link>
   </nav>
 );

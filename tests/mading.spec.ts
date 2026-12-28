@@ -223,3 +223,43 @@ test('panduan menunggu layar pembuka selesai', async ({ browser }) => {
   await expect(guide).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('.splash')).toHaveCount(0);
 });
+
+test('kritik dan saran terkirim anonim, lalu ditandai dan dihapus admin', async ({ browser }, info) => {
+  const ip = randomIp();
+  const visitor = await visitorPage(browser, ip);
+  const text = `Saran ${info.project.name} ${Date.now()} <b>tebal</b>`;
+  await visitor.goto('/mading', { waitUntil: 'networkidle' });
+  await expect(visitor.getByText('Share your thoughts!')).toBeVisible();
+  const opener = visitor.getByRole('button', { name: 'Kritik dan Saran' });
+  await opener.press('Enter');
+  const dialog = visitor.getByRole('dialog', { name: 'Kritik dan Saran' });
+  await dialog.getByRole('button', { name: 'Kirim Pesan' }).click();
+  await expect(dialog.getByText('Pesannya belum diisi.')).toBeVisible();
+  await expect(dialog.getByLabel('Pesan')).toBeFocused();
+  await dialog.getByLabel('Pesan').fill(text);
+  // Tertutup tanpa sengaja tidak menghilangkan tulisannya, dan fokusnya kembali ke tombol.
+  await visitor.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+  await opener.press('Enter');
+  await expect(dialog.getByLabel('Pesan')).toHaveValue(text);
+  await dialog.getByRole('button', { name: 'Kirim Pesan' }).click();
+  const thanks = visitor.getByRole('dialog', { name: 'Makasih, ya!' });
+  await expect(thanks.getByRole('button', { name: 'Tutup' })).toBeFocused();
+  await thanks.getByRole('button', { name: 'Tutup' }).click();
+  await opener.click();
+  await dialog.getByLabel('Pesan').fill('Kedua');
+  await dialog.getByRole('button', { name: 'Kirim Pesan' }).click();
+  await expect(dialog.getByText(/sudah ada satu pesan hari ini/)).toBeVisible();
+
+  const owner = await (await browser.newContext({ storageState: admin })).newPage();
+  await owner.goto('/admin/mading/saran', { waitUntil: 'networkidle' });
+  const message = owner.getByRole('main').getByRole('listitem').filter({ hasText: text });
+  await message.getByRole('button', { name: 'Tandai Sudah Dibaca' }).click();
+  await expect(message).toHaveCount(0);
+  await owner.getByRole('link', { name: /^Sudah Dibaca/ }).click();
+  await message.getByRole('button', { name: 'Hapus' }).click();
+  await owner.getByRole('dialog').getByRole('button', { name: 'Hapus Pesan' }).click();
+  await expect(message).toHaveCount(0);
+  await expect(owner.getByRole('status')).toHaveText('Pesannya sudah dihapus.');
+});

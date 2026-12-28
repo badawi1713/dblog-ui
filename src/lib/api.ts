@@ -76,9 +76,11 @@ export interface NoteLog {
   id: string; action: 'created' | 'updated' | 'reviewed' | 'deleted'; by_admin: boolean; actor: string | null; ip: string | null; created_at: string;
   old_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean } | null; new_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean } | null;
 }
+/** Kritik dan saran anonim. Hanya terbaca di admin. */
+export interface FeedbackMessage { id: string; body: string; read_at: string | null; created_at: string }
 export interface Activity {
   id: string; action: 'created' | 'updated' | 'deleted' | 'reviewed' | 'login' | 'logout' | 'login_failed' | 'password_changed' | 'password_change_failed';
-  type: 'entry' | 'category' | 'project' | 'experience' | 'profile' | 'media' | 'event' | 'board_note' | 'user';
+  type: 'entry' | 'category' | 'project' | 'experience' | 'profile' | 'media' | 'event' | 'board_note' | 'feedback' | 'user';
   /** Nama datanya sekarang, juga setelah dihapus. */
   subject: string | null; by_admin: boolean; actor: string | null; ip: string | null; created_at: string;
   old_values: Record<string, unknown> | null; new_values: Record<string, unknown> | null;

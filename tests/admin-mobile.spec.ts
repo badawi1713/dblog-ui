@@ -31,7 +31,7 @@ for (const width of [320, 390, 768, 1023, 1024, 1280]) {
   test(`admin tidak bergeser ke samping di lebar ${width}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'lebarnya diatur sendiri');
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ['', '/kategori', '/proyek', '/pengalaman', '/mading', '/mading/kalender', '/aktivitas', '/profil', '/catatan/baru']) {
+    for (const path of ['', '/kategori', '/proyek', '/pengalaman', '/mading', '/mading/kalender', '/mading/saran', '/aktivitas', '/profil', '/catatan/baru']) {
       await page.goto(`/admin${path}`);
       await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);

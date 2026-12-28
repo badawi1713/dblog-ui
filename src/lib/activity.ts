@@ -1,12 +1,12 @@
 import type { Activity } from './api';
 
 export const activityTypes = {
-  entry: 'Catatan', category: 'Kategori', project: 'Proyek', experience: 'Pengalaman', profile: 'Profil', media: 'Gambar', event: 'Kalender', board_note: 'Papan', user: 'Login',
+  entry: 'Catatan', category: 'Kategori', project: 'Proyek', experience: 'Pengalaman', profile: 'Profil', media: 'Gambar', event: 'Kalender', board_note: 'Papan', feedback: 'Saran', user: 'Login',
 } as const;
 export type ActivityType = keyof typeof activityTypes;
 
 const nouns: Record<ActivityType, string> = {
-  entry: 'catatan', category: 'kategori', project: 'proyek', experience: 'pengalaman', profile: 'Profil', media: 'gambar', event: 'acara', board_note: 'catatan papan', user: 'akun',
+  entry: 'catatan', category: 'kategori', project: 'proyek', experience: 'pengalaman', profile: 'Profil', media: 'gambar', event: 'acara', board_note: 'catatan papan', feedback: 'kritik dan saran', user: 'akun',
 };
 const verbs: Record<Activity['action'], string> = {
   created: 'Menambah', updated: 'Mengubah', deleted: 'Menghapus', reviewed: 'Mereview', login: 'Login ke admin', logout: 'Keluar dari admin', login_failed: 'Gagal login ke admin',
@@ -28,9 +28,9 @@ const fields: Record<string, string> = {
 /** Nilainya tidak berguna dibaca (id gambar) atau sengaja tidak dicatat (tanggal lahir). */
 const silent = new Set(['cover_id', 'photo_id', 'birth_date', 'image_replaced']);
 
-/** Perubahan tanpa akun admin datang dari pengunjung papan, percobaan login, atau perintah di server. */
+/** Perubahan tanpa akun admin datang dari pengunjung Mading, percobaan login, atau perintah di server. */
 export const actorOf = ({ actor, type, action }: Pick<Activity, 'actor' | 'type' | 'action'>) =>
-  actor ?? (type === 'board_note' || action === 'login_failed' ? 'Pengunjung' : 'Sistem');
+  actor ?? (type === 'board_note' || type === 'feedback' || action === 'login_failed' ? 'Pengunjung' : 'Sistem');
 
 function show(value: unknown): string {
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return 'kosong';

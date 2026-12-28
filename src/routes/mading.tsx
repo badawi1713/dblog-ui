@@ -2,6 +2,7 @@ import { CaretLeftIcon, CaretRightIcon, PushPinIcon, QuestionIcon } from '@phosp
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { EventCalendar, UpcomingEvents } from '~/components/event-calendar';
+import { Feedback } from '~/components/feedback';
 import { Dialog } from '~/components/form';
 import { MadingGuide, useFirstVisit } from '~/components/mading-guide';
 import { NoteForm } from '~/components/note-form';
@@ -95,11 +96,13 @@ function Mading() {
 
   return (
     <div className="shell pt-8 pb-24 sm:pt-16">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
         <h1 className="text-display">Mading</h1>
         <button type="button" aria-label="Cara pakai Mading" title="Cara pakai Mading" onClick={() => setGuide(true)} className="grid size-11 place-items-center rounded-control text-muted hover:bg-raised hover:text-ink active:translate-y-px"><QuestionIcon aria-hidden size={28} weight="bold" /></button>
+        <div className="sm:ml-auto"><Feedback /></div>
       </div>
-      <p className="mt-3 max-w-[48ch] text-lead">Tempel catatan di papan, atau intip tanggal merah berikutnya.</p>
+      <p className="mt-4 font-display text-title font-bold text-primary" lang="en">Share your thoughts!</p>
+      <p className="mt-1 max-w-[52ch] text-lead">Tumpahkan aja keluh kesahmu, atau hal apa pun yang pengen kamu bagikan. Bebas, dan nggak perlu pakai nama.</p>
       <nav aria-label="Bagian Mading" className="-mx-2 mt-5 flex gap-1 lg:hidden"><a href="#papan" className={jump}>Papan Kayu</a><a href="#kalender" className={jump}>Kalender</a></nav>
       <div className="mt-6 grid items-start gap-x-12 gap-y-14 lg:mt-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
         <section id="papan" aria-labelledby="judul-papan" className="min-w-0 scroll-mt-4">
