@@ -25,10 +25,15 @@ test('rentang bulan mengikuti panjang bulannya', () => {
   expect(monthRange('2028-02')).toEqual({ from: '2028-02-01', to: '2028-02-29' });
 });
 
-test('catatan milik sendiri di depan halaman pertama dan tidak muncul dua kali', () => {
-  const note = (id: string) => ({ id }) as BoardNote;
-  expect(arrangeNotes([note('a'), note('b')], [note('b'), note('c')], 1).map(({ id }) => id)).toEqual(['b', 'c', 'a']);
-  expect(arrangeNotes([note('a'), note('b')], [note('b')], 2).map(({ id }) => id)).toEqual(['a']);
+test('papan selalu dari yang terbaru, termasuk catatan sendiri', () => {
+  const note = (id: string, day: number, status = 'tampil') => ({ id, status, created_at: `2026-12-${day}T10:00:00.000Z` }) as BoardNote;
+  const ids = (notes: BoardNote[]) => notes.map(({ id }) => id);
+  const shown = [note('baru', 28), note('punyaku', 26), note('lama', 25)];
+  // Yang sudah tampil tetap di tempatnya, yang masih menunggu disisipkan sesuai tanggalnya.
+  expect(ids(arrangeNotes(shown, [note('menunggu', 27, 'menunggu'), note('punyaku', 26)], 1))).toEqual(['baru', 'menunggu', 'punyaku', 'lama']);
+  // Yang menunggu cuma ada di halaman pertama, dan yang tampil di halaman lain tidak ikut terbawa.
+  expect(ids(arrangeNotes([note('punyaku', 20)], [note('menunggu', 27, 'menunggu'), note('punyaku', 20)], 2))).toEqual(['punyaku']);
+  expect(ids(arrangeNotes(shown, [note('jauh', 10)], 1))).toEqual(['baru', 'punyaku', 'lama']);
 });
 
 test('ubin tanggal menulis tiap harinya sampai tiga hari', () => {

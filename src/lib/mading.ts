@@ -59,11 +59,15 @@ export function monthRange(month: string): { from: string; to: string } {
   return { from: `${month}-01`, to: new Date(next - DAY_MS).toISOString().slice(0, 10) };
 }
 
-/** Di halaman pertama, catatan milik pengunjung ditaruh paling depan supaya mudah diedit. */
+/**
+ * Selalu dari yang terbaru. Catatan sendiri yang belum disetujui tidak ada di daftar publik,
+ * jadi disisipkan di halaman pertama sesuai tanggalnya.
+ */
 export function arrangeNotes(shown: BoardNote[], own: BoardNote[], page: number): BoardNote[] {
-  const mine = new Set(own.map(({ id }) => id));
-  const others = shown.filter(({ id }) => !mine.has(id));
-  return page === 1 ? [...own, ...others] : others;
+  const mine = new Map(own.map((note) => [note.id, note]));
+  const listed = new Set(shown.map(({ id }) => id));
+  const waiting = page === 1 ? own.filter(({ id, status }) => status !== 'tampil' && !listed.has(id)) : [];
+  return [...shown.map((note) => mine.get(note.id) ?? note), ...waiting].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 }
 
 /** Isi ubin tanggal: 10, 10/11, 10/11/12, lalu 10-15 kalau lebih dari tiga hari. Yang lewat bulan cukup tanggal mulainya. */
