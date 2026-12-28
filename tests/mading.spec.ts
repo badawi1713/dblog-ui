@@ -312,6 +312,9 @@ test('paspor pengunjung diedit di kartunya dan disimpan sebagai PNG 9:16 tanpa m
   const dialog = page.getByRole('dialog', { name: 'Kustom Paspormu' });
   const sent: string[] = [];
   page.on('request', (request) => { if (/^https?:/.test(request.url()) && !/\.(js|css|woff2)(\?|$)/.test(request.url()) && !request.url().includes('/pantau/')) sent.push(request.url()); });
+  await expect(dialog.getByLabel('Tulisan di bawah kartu')).toHaveAttribute('placeholder', 'Catatan kecil (boleh kosong)');
+  await expect(dialog.getByLabel('Judul kartu')).toHaveValue('Paspor');
+  await expect(dialog.getByLabel('Label di foto')).toHaveValue('Warga db-log');
   await dialog.getByRole('button', { name: 'Simpan Gambar' }).click();
   await expect(dialog.getByRole('alert')).toHaveText('Isi namamu dulu, ya.');
   await expect(dialog.getByLabel('Nama')).toBeFocused();
@@ -323,7 +326,7 @@ test('paspor pengunjung diedit di kartunya dan disimpan sebagai PNG 9:16 tanpa m
   const shown = dialog.getByLabel('Yang tampil di kartu');
   await expect(shown).toHaveCount(0);
   await dialog.getByLabel('Tanggal lahir').fill('2000-08-05');
-  await expect(shown.getByRole('option')).toHaveText(['Leo', 'Leo, Agustus', /^\d+ Tahun$/]);
+  await expect(shown.getByRole('option')).toHaveText(['Leo', 'Agustus', /^\d+ Tahun$/]);
   await shown.selectOption('bulan');
   await dialog.getByRole('textbox', { name: 'Keahlian' }).fill('React, <b>tebal</b>, , react');
   await expect(dialog.getByRole('list', { name: 'Keahlian di kartu' }).getByRole('listitem')).toHaveText(['React', '<b>tebal</b>']);

@@ -8,7 +8,7 @@ import { ArrivalStamp } from './arrival-stamp';
 import { Dialog } from './form';
 import { ZodiacIcon, zodiacs } from './zodiac-icon';
 
-const blank: PassportCard = { title: '', badge: '', footer: '', greeting: '', favorite: '', job: '', name: '', born: '', shown: 'zodiak', skills: '', color: 'hijau' };
+const blank: PassportCard = { title: 'Paspor', badge: 'Warga db-log', footer: '', greeting: '', favorite: '', job: '', name: '', born: '', shown: 'zodiak', skills: '', color: 'hijau' };
 const input = 'min-h-11 w-full min-w-0 border-b-2 border-tile-ink/45 bg-transparent py-1 font-bold text-tile-ink placeholder:font-normal placeholder:text-tile-ink/75 hover:border-tile-ink focus-visible:outline-tile-ink aria-invalid:border-danger';
 const done = { dibagikan: 'Paspormu sudah jadi.', diunduh: 'Paspormu sudah jadi. Cek folder unduhanmu, ya.', batal: '' };
 
@@ -26,12 +26,11 @@ export function PassportMaker({ className }: { className: string }) {
   const nameless = error !== '' && !card.name.trim();
   const unreadable = Boolean(picked && ready && !preview);
   const skills = parseSkills(card.skills);
-  // Baru dibaca setelah dialognya dibuka, jadi server tidak perlu tahu alamatnya.
-  const host = open ? location.host : '';
   const now = open ? today() : '';
   const birth = birthInfo(card.born, now);
   const sign = birth ? zodiacs[birth.sign].name : '';
-  const birthTexts: Record<Shown, string> = { zodiak: sign, bulan: `${sign}, ${birth?.month}`, umur: `${birth?.age} Tahun` };
+  // Lambang zodiaknya selalu tampil di depan, jadi namanya tidak diulang di pilihan bulan.
+  const birthTexts: Record<Shown, string> = { zodiak: sign, bulan: birth?.month ?? '', umur: `${birth?.age} Tahun` };
   const { frame, paper } = cardColors[card.color]!;
   const set = (change: Partial<PassportCard>) => { setCard((current) => ({ ...current, ...change })); setStatus(''); setError(''); };
   const bind = (key: keyof PassportCard, maxLength: number) => ({ value: card[key], maxLength, onChange: (e: { target: { value: string } }) => set({ [key]: e.target.value }) });
@@ -55,7 +54,7 @@ export function PassportMaker({ className }: { className: string }) {
         icons: { star: path('star'), job: path('job'), name: path('name'), leaf: path('leaf') },
         birth: birth && { path: zodiacs[birth.sign].path, text: birthTexts[card.shown] },
       };
-      setStatus(done[await savePassport(await drawPassport(card, preview, look, host), fileNameOf(card.name))]);
+      setStatus(done[await savePassport(await drawPassport(card, preview, look), fileNameOf(card.name))]);
     } catch {
       setError('Gambarnya belum jadi. Coba lagi, ya.');
     } finally {
@@ -84,7 +83,7 @@ export function PassportMaker({ className }: { className: string }) {
           <div data-part="frame" className={`-mx-2 scheme-light rounded-panel p-2.5 pt-0 text-tile-ink ${frame}`}>
             {/* Kartunya selalu pastel, jadi tintanya selalu versi terang. */}
             <span hidden data-part="stamp" className="bg-stamp" />
-            <CardInput label="Judul kartu" placeholder="Paspor" {...bind('title', 14)} className="mx-auto max-w-60 text-center font-display text-2xl placeholder:font-bold!" />
+            <CardInput label="Judul kartu" placeholder="Judul kartu" {...bind('title', 14)} className="mx-auto max-w-60 text-center font-display text-2xl" />
             <div data-part="cream" className="mt-2 overflow-hidden rounded-[22px] bg-on-band">
               <div data-part="paper" className={`grid items-center gap-x-5 gap-y-7 p-4 pb-6 min-[28rem]:grid-cols-[minmax(0,10fr)_minmax(0,13fr)] ${paper}`}>
                 <div className="relative mx-auto w-full max-w-40">
@@ -97,14 +96,14 @@ export function PassportMaker({ className }: { className: string }) {
                   </label>
                   <div className="absolute -bottom-4 left-1/2 flex w-[calc(100%+0.75rem)] -translate-x-1/2 -rotate-4 items-center gap-1.5 rounded-lg border-2 border-tile-ink bg-on-band px-2 outline-2 outline-on-band">
                     <span data-icon="leaf" className="shrink-0"><LeafIcon aria-hidden size={18} weight="fill" /></span>
-                    <input aria-label="Label di foto" placeholder="Warga db-log" autoComplete="off" {...bind('badge', 14)} className="min-h-10 w-full min-w-0 bg-transparent font-bold text-tile-ink placeholder:text-tile-ink/75 focus-visible:outline-tile-ink" />
+                    <input aria-label="Label di foto" placeholder="Label foto" autoComplete="off" {...bind('badge', 14)} className="min-h-10 w-full min-w-0 bg-transparent font-bold text-tile-ink placeholder:text-tile-ink/75 focus-visible:outline-tile-ink" />
                   </div>
                 </div>
                 <div className="min-w-0 space-y-1.5">
-                  <CardInput label="Salam" placeholder="Salam, misalnya Halo!" {...bind('greeting', 14)} className="mb-3 rounded-image border-0! bg-on-band! px-3.5" />
-                  <CardInput label="Favorit" icon={StarIcon} part="star" placeholder="Favoritmu" {...bind('favorite', 20)} />
-                  <CardInput label="Pekerjaan" icon={BriefcaseIcon} part="job" placeholder="Pekerjaanmu" {...bind('job', 20)} />
-                  <CardInput label="Nama" icon={IdentificationCardIcon} part="name" name="name" autoComplete="nickname" placeholder="Namamu" aria-invalid={nameless} aria-describedby={nameless ? 'galat-paspor' : undefined} {...bind('name', 20)} className="font-display text-xl" />
+                  <CardInput label="Salam" placeholder="Salam, contoh: Halo!" {...bind('greeting', 14)} className="mb-3 rounded-image border-0! bg-on-band! px-3.5" />
+                  <CardInput label="Favorit" icon={StarIcon} part="star" placeholder="Makanan favorit" {...bind('favorite', 20)} />
+                  <CardInput label="Pekerjaan" icon={BriefcaseIcon} part="job" placeholder="Pekerjaan" {...bind('job', 20)} />
+                  <CardInput label="Nama" icon={IdentificationCardIcon} part="name" name="name" autoComplete="nickname" placeholder="Nama (wajib)" aria-invalid={nameless} aria-describedby={nameless ? 'galat-paspor' : undefined} {...bind('name', 20)} className="font-display text-xl" />
                   <CardInput label="Tanggal lahir" icon={CakeIcon} type="date" min="1900-01-01" max={now} {...bind('born', 10)} className="cursor-pointer" />
                   {birth && (
                     <div className="flex min-w-0 items-center gap-2">
@@ -115,11 +114,11 @@ export function PassportMaker({ className }: { className: string }) {
                 </div>
               </div>
               <div className="p-4">
-                <textarea aria-label="Keahlian" aria-describedby="petunjuk-keahlian" rows={3} placeholder="Keahlianmu, dipisah koma" {...bind('skills', 180)} className={`${input} block resize-y rounded-md border-2 px-3`} />
+                <textarea aria-label="Keahlian" aria-describedby="petunjuk-keahlian" rows={3} placeholder="Keahlian, pisahkan dengan koma" {...bind('skills', 180)} className={`${input} block resize-y rounded-md border-2 px-3`} />
                 <p id="petunjuk-keahlian" className="mt-1 text-sm">Contoh: Menyeduh kopi, Main gitar. Paling banyak {MAX_SKILLS}.</p>
                 {skills.length > 0 && <ul aria-label="Keahlian di kartu" className="mt-3 flex flex-wrap gap-2">{skills.map((name) => <li key={name} className={`max-w-full rounded-pill px-3.5 py-1 font-bold wrap-break-word ${paper}`}>{name}</li>)}</ul>}
               </div>
-              <div className="border-t-2 border-dashed border-tile-ink/30 px-4 py-2"><CardInput label="Tulisan di bawah kartu" placeholder={host} {...bind('footer', 24)} /></div>
+              <div className="border-t-2 border-dashed border-tile-ink/30 px-4 py-2"><CardInput label="Tulisan di bawah kartu" placeholder="Catatan kecil (boleh kosong)" {...bind('footer', 24)} /></div>
             </div>
           </div>
           <p role="status" className="text-sm empty:hidden">{picked && !ready ? 'Lagi menyiapkan foto…' : status}</p>
@@ -141,6 +140,8 @@ export function PassportMaker({ className }: { className: string }) {
 const CardInput = ({ label, icon: Icon, part, className = '', ...props }: { label: string; icon?: Icon; part?: string } & InputHTMLAttributes<HTMLInputElement>) => (
   <div className="group flex min-w-0 items-center gap-2">
     {Icon && <span data-icon={part} className="shrink-0"><Icon aria-hidden size={18} weight="fill" /></span>}
+    {/* Isian tanggal tidak punya placeholder, dan di iPhone tampil kosong. */}
+    {props.type === 'date' && <span aria-hidden className="shrink-0">Lahir</span>}
     <input aria-label={label} title={label} autoComplete="off" {...props} className={`${input} ${className}`} />
     {props.type !== 'date' && <span aria-hidden className="hidden shrink-0 text-sm tabular-nums group-focus-within:block">{String(props.value).length}/{props.maxLength}</span>}
   </div>

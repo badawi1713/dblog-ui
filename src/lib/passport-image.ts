@@ -10,7 +10,7 @@ const DISPLAY = "'Baloo 2 Variable', ui-rounded, system-ui, sans-serif";
 export interface PassportLook { frame: string; paper: string; cream: string; ink: string; stamp: string; date: string; icons: Record<'star' | 'job' | 'name' | 'leaf', string>; birth: { path: string; text: string } | null }
 
 /** Menggambar paspor potret 9:16 dengan canvas. Tulisannya digambar sebagai teks, tidak pernah dibaca sebagai HTML. */
-export async function drawPassport(card: PassportCard, photo: string | null, look: PassportLook, host: string): Promise<Blob> {
+export async function drawPassport(card: PassportCard, photo: string | null, look: PassportLook): Promise<Blob> {
   // Huruf webfont baru diunduh saat dipakai, dan canvas tidak menunggunya.
   await Promise.all([document.fonts.load(`700 40px ${SANS}`), document.fonts.load(`700 40px ${DISPLAY}`)]);
   const picture = photo ? await loadImage(photo) : null;
@@ -82,8 +82,10 @@ export async function drawPassport(card: PassportCard, photo: string | null, loo
 
   // Bingkai dan judul.
   box(60, y, 960, cardHeight, 68, look.frame);
-  const title = text(card.title.trim() || 'Paspor', WIDTH / 2, y + top / 2 + 6, 560, 58, DISPLAY, 'center');
-  faded(0.35, () => { for (const [from, to] of [[136, WIDTH / 2 - title / 2 - 36], [WIDTH / 2 + title / 2 + 36, 944]] as const) box(from, y + top / 2 - 2, to - from, 5, 3, look.ink); });
+  const heading = card.title.trim();
+  const title = heading && text(heading, WIDTH / 2, y + top / 2 + 6, 560, 58, DISPLAY, 'center');
+  const lines = title ? [[136, WIDTH / 2 - title / 2 - 36], [WIDTH / 2 + title / 2 + 36, 944]] as const : [[136, 944]] as const;
+  faded(0.35, () => { for (const [from, to] of lines) box(from, y + top / 2 - 2, to - from, 5, 3, look.ink); });
   c.save();
   c.beginPath();
   c.roundRect(inner.x, y + top, inner.w, cardHeight - top - 24, 50);
@@ -123,15 +125,18 @@ export async function drawPassport(card: PassportCard, photo: string | null, loo
     c.drawImage(picture, px + 13 + (w - picture.naturalWidth * scale) / 2, py + 13 + (h - picture.naturalHeight * scale) / 2, picture.naturalWidth * scale, picture.naturalHeight * scale);
   } else icon(look.icons.leaf, px + pw / 2 - 90, py + ph / 2 - 105, 180);
   c.restore();
-  c.save();
-  c.translate(px + pw / 2, py + ph - 8);
-  c.rotate((-4 * Math.PI) / 180);
-  box(-172, -45, 344, 90, 24, look.cream);
-  box(-167, -40, 334, 80, 19, look.ink);
-  box(-162, -35, 324, 70, 15, look.cream);
-  icon(look.icons.leaf, -140, -20, 40);
-  text(card.badge.trim() || 'Warga db-log', -88, 2, 236, 38);
-  c.restore();
+  const badge = card.badge.trim();
+  if (badge) {
+    c.save();
+    c.translate(px + pw / 2, py + ph - 8);
+    c.rotate((-4 * Math.PI) / 180);
+    box(-172, -45, 344, 90, 24, look.cream);
+    box(-167, -40, 334, 80, 19, look.ink);
+    box(-162, -35, 324, 70, 15, look.cream);
+    icon(look.icons.leaf, -140, -20, 40);
+    text(badge, -88, 2, 236, 38);
+    c.restore();
+  }
 
   // Data diri, di tengah-tengah tinggi fotonya.
   const rx = 540;
@@ -169,8 +174,11 @@ export async function drawPassport(card: PassportCard, photo: string | null, loo
   const fy = y + top + about + skills;
   faded(0.3, () => { c.strokeStyle = look.ink; c.lineWidth = 4; c.setLineDash([14, 10]); c.beginPath(); c.moveTo(inner.x, fy); c.lineTo(inner.x + inner.w, fy); c.stroke(); });
   faded(0.8, () => {
-    const w = text(card.footer.trim() || host, inner.x + 44, fy + foot / 2 + 2, 620, 36);
-    const count = Math.floor((inner.w - 88 - w - 40) / 34);
+    const footer = card.footer.trim();
+    const w = footer ? text(footer, inner.x + 44, fy + foot / 2 + 2, 620, 36) + 40 : 0;
+    const count = Math.floor((inner.w - 88 - w) / 34);
+    c.font = `700 36px ${SANS}`;
+    c.fillStyle = look.ink;
     c.textAlign = 'right';
     for (let index = 0; index < count; index += 1) c.fillText('<', inner.x + inner.w - 44 - index * 34, fy + foot / 2 + 2);
   });
