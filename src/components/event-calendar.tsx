@@ -1,19 +1,29 @@
-import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { CakeIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { Link } from '@tanstack/react-router';
 import type { CalendarEvent } from '~/lib/api';
 import { formatDay, formatMonth, formatShortDay, formatWeekday } from '~/lib/format';
-import { countdown, eventKinds, eventsOn, shiftMonth } from '~/lib/mading';
+import { countdown, eventKinds, eventsOn, shiftMonth, tileDays } from '~/lib/mading';
 import { monthWeeks } from '~/lib/tracker';
 
 const weekdays = [['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']] as const;
 const clockOf = (event: CalendarEvent) => (event.start_time ? `, ${event.start_time.replace(':', '.')} WIB` : '');
 const spanOf = (event: CalendarEvent) => (event.starts_on === event.ends_on ? `${formatWeekday(event.starts_on)}, ${formatShortDay(event.starts_on)}` : `${formatShortDay(event.starts_on)} sampai ${formatShortDay(event.ends_on)}`);
 
-/** Tanggal yang ditulis di ubin warna, supaya warnanya bisa dicocokkan dengan kalender. */
-function DateTile({ event, className }: { event: CalendarEvent; className: string }) {
-  const [first, last] = [event.starts_on, event.ends_on].map((date) => Number(date.slice(8)));
-  const sameMonth = event.starts_on.slice(0, 7) === event.ends_on.slice(0, 7);
-  return <span aria-hidden className={`grid shrink-0 place-items-center rounded-control font-display font-bold whitespace-nowrap text-tile-ink tabular-nums ${eventKinds[event.kind].className} ${className}`}>{first}{first !== last && sameMonth ? `-${last}` : ''}</span>;
+const isBirthday = ({ kind }: CalendarEvent) => kind === 'ulang-tahun';
+
+/** Kue ulang tahun cuma hiasan, karena judulnya sudah menyebut ulang tahun. */
+const Title = ({ event }: { event: CalendarEvent }) => <>{isBirthday(event) && <CakeIcon aria-hidden size={22} weight="fill" className="mr-1.5 -mt-1 inline-block shrink-0 text-primary" />}{event.title}</>;
+
+/** Tanggal di ubin warna, supaya warnanya bisa dicocokkan dengan kalender. Ubinnya selalu persegi, jadi yang mengecil hurufnya. */
+function DateTile({ event, large = false }: { event: CalendarEvent; large?: boolean }) {
+  const label = tileDays(event);
+  const text = label.length < 3 ? (large ? 'text-3xl' : 'text-lg') : large ? 'text-xl' : label.length > 5 ? 'text-xs' : 'text-[0.8125rem]';
+  return (
+    <span aria-hidden className={`grid shrink-0 place-items-center rounded-control text-center font-display leading-none font-bold text-tile-ink tabular-nums ${large ? 'size-18' : 'size-11'} ${text} ${eventKinds[event.kind].className}`}>
+      {/* Tiga tanggal turun ke baris kedua setelah garis miring. */}
+      <span className="whitespace-nowrap">{label.length > 5 ? <>{label.slice(0, label.lastIndexOf('/') + 1)}<br />{label.slice(label.lastIndexOf('/') + 1)}</> : label}</span>
+    </span>
+  );
 }
 
 export function UpcomingEvents({ events, today }: { events: CalendarEvent[]; today: string }) {
@@ -24,10 +34,10 @@ export function UpcomingEvents({ events, today }: { events: CalendarEvent[]; tod
       {!next && <p className="mt-3 text-muted">Belum ada acara mendatang.</p>}
       {next && (
         <div className="mt-4 flex items-center gap-4">
-          <DateTile event={next} className="h-18 min-w-18 px-2 text-3xl" />
+          <DateTile event={next} large />
           <div className="min-w-0">
             <p className="font-display text-title leading-tight font-bold text-primary">{countdown(next, today)}</p>
-            <p className="text-lg leading-snug font-bold wrap-anywhere">{next.title}</p>
+            <p className="text-lg leading-snug font-bold wrap-anywhere"><Title event={next} /></p>
             <p className="text-sm">{next.starts_on === next.ends_on ? `${formatWeekday(next.starts_on)}, ${formatDay(next.starts_on)}` : spanOf(next)}{clockOf(next)}</p>
           </div>
         </div>
@@ -36,7 +46,7 @@ export function UpcomingEvents({ events, today }: { events: CalendarEvent[]; tod
         <ul className="mt-4 divide-y-2 divide-ink/15 border-t-2 border-ink/15">
           {later.map((event) => (
             <li key={event.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5">
-              <span className="min-w-0 font-bold wrap-anywhere">{event.title}</span>
+              <span className="min-w-0 font-bold wrap-anywhere"><Title event={event} /></span>
               <span className="text-sm">{formatShortDay(event.starts_on)}, {countdown(event, today).toLowerCase()}</span>
             </li>
           ))}
@@ -65,7 +75,8 @@ export function EventCalendar({ month, events, today }: { month: string; events:
               {week.map((cell, column) => {
                 if (!cell) return <td key={column} />;
                 const own = eventsOn(events, cell.date);
-                const [first] = own;
+                const [first, ...rest] = own;
+                const other = rest.find((event) => !isBirthday(event));
                 const isToday = cell.date === today;
                 return (
                   <td key={column} aria-current={isToday ? 'date' : undefined} title={own.map(({ title }) => title).join(', ') || undefined}
@@ -73,7 +84,9 @@ export function EventCalendar({ month, events, today }: { month: string; events:
                     {cell.day}
                     {isToday && <span className="sr-only">, hari ini</span>}
                     {first && <span className="sr-only">, {own.map(({ title }) => title).join(', ')}</span>}
-                    {own.length > 1 && <span aria-hidden className={`absolute right-1 bottom-1 size-2.5 rounded-pill border-2 border-tile-ink ${eventKinds[own[1]!.kind].className}`} />}
+                    {/* Seperti stiker di pojok, jadi tetap terlihat saat ulang tahunnya jatuh di hari libur. */}
+                    {own.some(isBirthday) && <span aria-hidden className="absolute -top-3 -right-2 grid size-6 place-items-center rounded-pill border-2 border-tile-ink bg-tile-pink text-tile-ink"><CakeIcon size={15} weight="fill" /></span>}
+                    {other && <span aria-hidden className={`absolute right-1 bottom-1 size-2.5 rounded-pill border-2 border-tile-ink ${eventKinds[other.kind].className}`} />}
                   </td>
                 );
               })}
@@ -85,9 +98,9 @@ export function EventCalendar({ month, events, today }: { month: string; events:
       <ul className="mt-4 space-y-3">
         {events.map((event) => (
           <li key={event.id} className="flex gap-3">
-            <DateTile event={event} className="h-11 min-w-11 px-1.5 text-lg" />
+            <DateTile event={event} />
             <div className="min-w-0">
-              <p className="leading-snug font-bold wrap-anywhere">{event.title}</p>
+              <p className="leading-snug font-bold wrap-anywhere"><Title event={event} /></p>
               <p className="text-sm text-muted">{eventKinds[event.kind].label}, {event.starts_on === event.ends_on ? formatWeekday(event.starts_on) : spanOf(event)}{clockOf(event)}</p>
               {event.note && <p className="mt-1 wrap-anywhere">{event.note}</p>}
             </div>

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { BoardNote, CalendarEvent } from './api';
-import { arrangeNotes, countdown, eventsOn, monthRange, shiftMonth } from './mading';
+import { arrangeNotes, countdown, eventsOn, monthRange, shiftMonth, tileDays } from './mading';
 
 const event = (starts_on: string, ends_on = starts_on, kind: CalendarEvent['kind'] = 'libur') => ({ id: `${starts_on}-${kind}`, title: 'x', kind, starts_on, ends_on, start_time: null, note: '' });
 
@@ -29,4 +29,13 @@ test('catatan milik sendiri di depan halaman pertama dan tidak muncul dua kali',
   const note = (id: string) => ({ id }) as BoardNote;
   expect(arrangeNotes([note('a'), note('b')], [note('b'), note('c')], 1).map(({ id }) => id)).toEqual(['b', 'c', 'a']);
   expect(arrangeNotes([note('a'), note('b')], [note('b')], 2).map(({ id }) => id)).toEqual(['a']);
+});
+
+test('ubin tanggal menulis tiap harinya sampai tiga hari', () => {
+  const tile = (starts_on: string, ends_on: string) => tileDays({ starts_on, ends_on });
+  expect(tile('2027-03-08', '2027-03-08')).toBe('8');
+  expect(tile('2027-03-10', '2027-03-11')).toBe('10/11');
+  expect(tile('2027-03-10', '2027-03-12')).toBe('10/11/12');
+  expect(tile('2027-03-10', '2027-03-15')).toBe('10-15');
+  expect(tile('2027-03-31', '2027-04-01')).toBe('31');
 });

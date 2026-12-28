@@ -62,3 +62,10 @@ export function arrangeNotes(shown: BoardNote[], own: BoardNote[], page: number)
   const others = shown.filter(({ id }) => !mine.has(id));
   return page === 1 ? [...own, ...others] : others;
 }
+
+/** Isi ubin tanggal: 10, 10/11, 10/11/12, lalu 10-15 kalau lebih dari tiga hari. Yang lewat bulan cukup tanggal mulainya. */
+export function tileDays({ starts_on, ends_on }: Pick<CalendarEvent, 'starts_on' | 'ends_on'>): string {
+  const [first, last] = [starts_on, ends_on].map((date) => Number(date.slice(8))) as [number, number];
+  if (starts_on.slice(0, 7) !== ends_on.slice(0, 7)) return String(first);
+  return last - first > 2 ? `${first}-${last}` : Array.from({ length: last - first + 1 }, (_, i) => first + i).join('/');
+}
