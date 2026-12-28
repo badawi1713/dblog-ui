@@ -1,11 +1,12 @@
 import { type FormEvent, lazy, Suspense, useId, useState } from 'react';
-import { ApiError, type BoardNote, mediaUrl } from '~/lib/api';
+import { ApiError, type BoardNote } from '~/lib/api';
 import { type NoteDraft, noteColors } from '~/lib/mading';
 import { MAX_NOTE, noteLength } from '~/lib/note-text';
 import { formatBytes } from '~/lib/shrink-photo';
 import { usePhoto } from '~/lib/use-photo';
 import { Field } from './form';
 import type { NoteEditorProps } from './note-editor';
+import { NoteImage } from './note-image';
 
 /** Kalau editornya gagal dimuat, misalnya sinyalnya putus, tulisannya tetap bisa diketik biasa. */
 const NoteEditor = lazy(() => import('./note-editor').catch(() => ({ default: PlainEditor })));
@@ -14,6 +15,9 @@ const PlainEditor = ({ label, value, onChange, paper, invalid, describedBy }: No
 );
 /** Server menyimpan selebar 800px, jadi mengirim lebih dari ini cuma membuang kuota pengunjung. */
 const PHOTO_WIDTH = 1200;
+const MAX_GIF_BYTES = 5 * 1024 * 1024;
+
+const previewClass = 'max-h-36 max-w-[60%] rounded-sm border-4 border-on-band object-contain';
 
 /** Dipakai pengunjung dan admin. Kertasnya memakai warna yang dipilih, jadi hasilnya langsung terlihat. */
 export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?: BoardNote | undefined; hint: string; submitLabel: string; onSave: (draft: NoteDraft, photo: File | null) => Promise<void>; onCancel: () => void }) {
@@ -31,6 +35,8 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
   const length = noteLength(draft.body);
   const over = length - MAX_NOTE;
   const bodyErrors = over > 0 ? [`Kepanjangan ${over} karakter.`] : details.body;
+  const gifTooBig = picked?.type === 'image/gif' && picked.size > MAX_GIF_BYTES;
+  const fileErrors = gifTooBig ? [`GIF-nya ${formatBytes(picked.size)}, maksimal 5 MB. Coba yang lebih kecil, ya.`] : details.file;
   const paper = noteColors[draft.color]!.className;
   const set = (change: Partial<NoteDraft>) => setDraft((current) => ({ ...current, ...change }));
 
@@ -41,7 +47,7 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if ((picked && !ready) || over > 0) return;
+    if ((picked && !ready) || over > 0 || gifTooBig) return;
     setPending(true);
     setError(null);
     try {
@@ -63,12 +69,14 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
         <p id={`${id}-error`} role="alert" className="text-danger empty:hidden">{bodyErrors?.join(' ')}</p>
       </div>
       <div>
-        <Field label="Gambar" hint="Boleh dikosongkan. Foto otomatis dikecilkan, dan data lokasinya dihapus." errors={details.file}>
-          {(props) => <input key={picks} {...props} type="file" accept="image/jpeg,image/png,image/webp" className="field file:mr-3 file:font-bold" onChange={(e) => { setPicked(e.target.files?.[0]); setError(null); }} />}
+        <Field label="Gambar" hint="Boleh dikosongkan. Foto otomatis dikecilkan, dan data lokasinya dihapus. GIF juga bisa, maksimal 5 MB." errors={fileErrors}>
+          {(props) => <input key={picks} {...props} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="field file:mr-3 file:font-bold" onChange={(e) => { setPicked(e.target.files?.[0]); setError(null); }} />}
         </Field>
         {(preview || current) && (
           <div className="mt-3 flex items-center gap-4">
-            <img src={preview ?? mediaUrl(current!.id)} alt="Gambar yang ditempel" className="max-h-36 max-w-[60%] rounded-sm border-4 border-on-band object-contain" />
+            {preview
+              ? <img src={preview} alt="Gambar yang ditempel" className={previewClass} />
+              : <NoteImage image={{ ...current!, alt: 'Gambar yang ditempel' }} className={`h-auto w-auto ${previewClass}`} />}
             <button type="button" className="button button-quiet" onClick={dropPhoto}>Lepas</button>
           </div>
         )}
@@ -93,7 +101,7 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
       {error && !details.body && !details.name && !details.file && <p role="alert" className="text-danger">{error.message}</p>}
       <div className="flex justify-end gap-3">
         <button type="button" className="button button-quiet" onClick={onCancel}>Batal</button>
-        <button disabled={pending || Boolean(picked && !ready) || over > 0} className="button button-primary">{pending ? 'Mengirim…' : submitLabel}</button>
+        <button disabled={pending || Boolean(picked && !ready) || over > 0 || gifTooBig} className="button button-primary">{pending ? 'Mengirim…' : submitLabel}</button>
       </div>
     </form>
   );

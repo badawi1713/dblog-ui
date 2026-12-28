@@ -4,7 +4,8 @@ const SMALL_ENOUGH = 1.5 * 1024 * 1024;
 
 /** Foto kamera bisa 17 MB. Dikecilkan di browser dulu, supaya cepat terkirim dan tidak ditolak batas 10 MB. */
 export async function shrinkPhoto(file: File, width = SENT_WIDTH): Promise<File> {
-  if (file.size <= SMALL_ENOUGH) return file;
+  // Canvas hanya mengambil satu frame, jadi GIF dikirim utuh dan dikecilkan di server.
+  if (file.size <= SMALL_ENOUGH || file.type === 'image/gif') return file;
   // Browser yang tidak bisa membacanya mengirim berkas asli, dan server yang memutuskan.
   const bitmap = await createImageBitmap(file).catch(() => null);
   if (!bitmap) return file;

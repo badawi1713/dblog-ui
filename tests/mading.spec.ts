@@ -143,6 +143,44 @@ test('catatan baru ditempel dengan animasi, dan hilang dengan kepulan saat dihap
   await expect(page.getByRole('button', { name: 'Tempel Catatan' })).toBeFocused();
 });
 
+test('GIF di Mading bergerak, dan berhenti saat animasinya dijeda', async ({ browser }, info) => {
+  const page = await visitorPage(browser);
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const text = `Gif ${info.project.name} ${Date.now()}`;
+  // Dua frame 2x2 piksel, merah lalu biru.
+  const gif = Buffer.from('47494638396102000200f00000ff00000000ff21ff0b4e45545343415045322e30030100000021f9040414000000' + '2c0000000002000200000202845100' + '21f9040414000000' + '2c00000000020002000002028c5300' + '3b', 'hex');
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Tempel Catatan' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Catatan', { exact: true }).fill(text);
+  const input = form.getByLabel('Gambar', { exact: true });
+  await input.setInputFiles({ name: 'besar.gif', mimeType: 'image/gif', buffer: Buffer.concat([gif, Buffer.alloc(5 * 1024 * 1024)]) });
+  await expect(form.getByText(/maksimal 5 MB\. Coba/)).toBeVisible();
+  await expect(form.getByRole('button', { name: 'Kirim' })).toBeDisabled();
+  await input.setInputFiles({ name: 'a.gif', mimeType: 'image/gif', buffer: gif });
+  await form.getByRole('button', { name: 'Kirim' }).click();
+  const image = noteOf(page, text).getByRole('img', { name: 'Gambar dari Anonim' });
+  const loaded = () => image.evaluate((el: HTMLImageElement) => el.naturalWidth);
+  await expect(image).toHaveCount(1);
+  await expect(image).toHaveClass(/gif-moving/);
+  await expect.poll(loaded).toBeGreaterThan(0);
+  const src = (await image.getAttribute('src'))!;
+  expect((await (await page.request.get(src)).body()).includes('ANIM')).toBe(true);
+  expect((await (await page.request.get(`${src}?diam=1`)).body()).includes('ANIM')).toBe(false);
+  await page.getByRole('button', { name: 'Jeda animasi' }).click();
+  await expect(image).toHaveClass(/gif-still/);
+  await expect.poll(loaded).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Jalankan animasi' }).click();
+  await expect(image).toHaveClass(/gif-moving/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(image).toHaveClass(/gif-still/);
+  await noteOf(page, text).getByRole('button', { name: 'Hapus' }).click();
+  await form.getByRole('button', { name: 'Hapus Catatan' }).click();
+  await expect(noteOf(page, text)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('gambar ikut ditempel, dikecilkan, dan orang lain baru melihatnya setelah direview', async ({ browser }, info) => {
   const page = await visitorPage(browser);
   const errors: string[] = [];

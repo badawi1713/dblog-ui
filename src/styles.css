@@ -271,6 +271,10 @@ main:has(> .state-page):has(+ footer) { display: flex; flex-direction: column; >
 @keyframes splash-leaf { from { opacity: 0; scale: 0.3; rotate: 12deg; } }
 @keyframes splash-rise { from { opacity: 0; translate: 0 12px; } }
 [data-motion='jeda'] .ambient { animation-play-state: paused; }
+/* GIF di Mading: gambar diamnya menggantikan yang bergerak. */
+.gif-still { display: none; }
+[data-motion='jeda'] { .gif-moving { display: none; } .gif-still { display: block; } }
+@media (prefers-reduced-motion: reduce) { .gif-moving { display: none; } .gif-still { display: block; } }
 .tile { transition: rotate 200ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { :is(a, .group):hover .tile { rotate: -6deg; } }
 /* Gambar dari galeri berpindah dan membesar menjadi foto di halaman catatannya. */
