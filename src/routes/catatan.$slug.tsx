@@ -7,6 +7,7 @@ import { ApiError, apiFetch, type DailyHours, type EntryDetail, type EntrySummar
 import { formatDay } from '~/lib/format';
 import { hasHours } from '~/lib/hours';
 import { PokemonCredit } from '~/components/pokemon-team';
+import { ShareButton } from '~/components/share-button';
 import { renderMarkdown } from '~/lib/markdown';
 import { entryHead, siteUrlOf } from '~/lib/seo';
 
@@ -46,7 +47,7 @@ function Entry() {
         <div className="min-w-0">
           <h1 className="text-display">{entry.title}</h1>
           {entry.excerpt && <p className="mt-6 max-w-[45ch] text-lead text-muted">{entry.excerpt}</p>}
-          <div className="mt-6"><EntryMeta entry={entry} /></div>
+          <div className="mt-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-4"><EntryMeta entry={entry} /><ShareButton key={entry.id} title={entry.title} /></div>
         </div>
       </header>
       {/* Lebar foto mengikuti `sizes`, jadi dibatasi lebar aslinya supaya foto kecil tidak ditarik sampai pecah. */}

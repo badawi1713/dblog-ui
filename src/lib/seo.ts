@@ -8,9 +8,9 @@ export function siteUrlOf(matches: readonly { loaderData?: unknown }[]): string 
   return (matches[0]?.loaderData as { siteUrl?: string } | undefined)?.siteUrl ?? 'http://localhost:5173';
 }
 
-export interface Meta { title: string; description: string; path: string; image?: string; type?: 'website' | 'article' }
+export interface Meta { title: string; description: string; path: string; image?: string; /** Gambar 1200x630 yang dibuat khusus untuk pratinjau. */ card?: boolean; type?: 'website' | 'article' }
 
-export function pageHead(siteUrl: string, { title, description, path, image, type = 'website' }: Meta) {
+export function pageHead(siteUrl: string, { title, description, path, image, card = false, type = 'website' }: Meta) {
   const url = new URL(path, siteUrl).href;
   const fullTitle = path === '/' ? title : `${title} | ${site.name}`;
   return {
@@ -25,6 +25,7 @@ export function pageHead(siteUrl: string, { title, description, path, image, typ
       { property: 'og:locale', content: 'id_ID' },
       { name: 'twitter:card', content: image ? 'summary_large_image' : 'summary' },
       ...(image ? [{ property: 'og:image', content: new URL(image, siteUrl).href }] : []),
+      ...(image && card ? [{ property: 'og:image:type', content: 'image/jpeg' }, { property: 'og:image:width', content: '1200' }, { property: 'og:image:height', content: '630' }, { property: 'og:image:alt', content: title }] : []),
     ],
     links: [{ rel: 'canonical', href: url }],
   };
@@ -47,6 +48,8 @@ export function entryHead(siteUrl: string, entry: EntryDetail) {
   const description = entry.excerpt || plainText(entry.body_md) || site.description;
   const path = `/catatan/${entry.slug}`;
   const image = entry.cover ? mediaUrl(entry.cover.id) : undefined;
+  // Waktu ubahnya ikut di alamat, supaya aplikasi chat mengambil gambar baru setelah catatannya diedit.
+  const card = `/api/v1/entries/${encodeURIComponent(entry.slug)}/card?v=${Date.parse(entry.updated_at)}`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -60,7 +63,7 @@ export function entryHead(siteUrl: string, entry: EntryDetail) {
     ...(image ? { image: new URL(image, siteUrl).href } : {}),
   };
   return {
-    ...pageHead(siteUrl, { title: entry.title, description, path, type: 'article', ...(image ? { image } : {}) }),
+    ...pageHead(siteUrl, { title: entry.title, description, path, type: 'article', image: card, card: true }),
     scripts: [jsonLdScript(jsonLd)],
   };
 }
