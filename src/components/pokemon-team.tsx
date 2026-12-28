@@ -16,14 +16,15 @@ export const Sprite = ({ pokemon: { sprite, name }, className = '' }: { pokemon:
   <img src={sprite} alt={name} width={96} height={96} className={`object-contain [image-rendering:pixelated] ${className}`} />
 );
 
+const genderColors = { male: 'text-male', female: 'text-female', none: 'text-muted' };
 const genderIcons = { male: GenderMaleIcon, female: GenderFemaleIcon, none: GenderNeuterIcon };
 export function Gender({ value }: { value: PokemonGender | null }) {
   if (!value) return null;
   const Icon = genderIcons[value];
-  return <span title={genderNames[value]} className="inline-flex shrink-0 text-muted"><Icon aria-hidden size={20} weight="bold" /><span className="sr-only">{genderNames[value]}</span></span>;
+  return <span title={genderNames[value]} className={`inline-flex shrink-0 ${genderColors[value]}`}><Icon aria-hidden size={20} weight="bold" /><span className="sr-only">{genderNames[value]}</span></span>;
 }
 
-const about = ({ nickname, name, number, level }: TeamMember) => [nickname && name, dexNumber(number), level && `Lv. ${level}`].filter(Boolean).join(', ');
+const about = ({ nickname, name, dex, level }: TeamMember) => [nickname && name, dexNumber(dex), level && `Lv. ${level}`].filter(Boolean).join(', ');
 
 const Stats = ({ stats }: { stats: readonly number[] }) => (
   <dl className="space-y-1.5 tabular-nums">

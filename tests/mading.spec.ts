@@ -124,7 +124,7 @@ test('kalender memuat libur resmi dan acara dari admin', async ({ browser }, inf
 test('catatan bisa ditempeli Pokémon', async ({ browser }) => {
   const page = await visitorPage(browser);
   const sprite = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-  await page.route('**/api/v1/pokedex/25', (route) => route.fulfill({ json: { data: { number: 25, name: 'Pikachu', types: ['electric'], stats: [35, 55, 40, 50, 50, 90], genders: ['male', 'female'], sprite, sprite_female: null } } }));
+  await page.route('**/api/v1/pokedex/25', (route) => route.fulfill({ json: { data: { number: 25, dex: 25, name: 'Pikachu', types: ['electric'], stats: [35, 55, 40, 50, 50, 90], genders: ['male', 'female'], sprite, sprite_female: null } } }));
   const sent: { pokemon: number | null }[] = [];
   await page.route('**/api/v1/board/notes', (route) => {
     if (route.request().method() !== 'POST') return route.continue();
@@ -151,7 +151,7 @@ test('admin membalas pakai Pokémon, dan sprite-nya tampil di papan', async ({ b
   const meta = { current_page: 1, per_page: 12, total: 1, last_page: 1 };
   const owner = await (await browser.newContext({ storageState: admin })).newPage();
   const sent: object[] = [];
-  await owner.route('**/api/v1/pokedex/25', (route) => route.fulfill({ json: { data: { number: 25, name: 'Pikachu', types: ['electric'], stats: [35, 55, 40, 50, 50, 90], genders: ['male', 'female'], sprite, sprite_female: null } } }));
+  await owner.route('**/api/v1/pokedex/25', (route) => route.fulfill({ json: { data: { number: 25, dex: 25, name: 'Pikachu', types: ['electric'], stats: [35, 55, 40, 50, 50, 90], genders: ['male', 'female'], sprite, sprite_female: null } } }));
   await owner.route('**/api/v1/admin/board/notes?*', (route) => route.fulfill({ json: { data: [note], meta, counts: { menunggu: 1, tampil: 0, ditolak: 0, dihapus: 0 } } }));
   await owner.route('**/api/v1/admin/board/notes/*/review', (route) => { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { data: note } }); });
   await owner.goto('/admin/mading?status=menunggu', { waitUntil: 'networkidle' });

@@ -35,6 +35,9 @@
   /* Ubin kategori sama di kedua tema, jadi ikonnya selalu memakai tinta gelap. */
   --color-tile-ink: #3c2e22;
   --color-flame: light-dark(#c2500f, #ff9d57);
+  /* Ikon gender Pokémon. Bentuk ikonnya tetap berbeda, jadi artinya tidak bergantung pada warna. */
+  --color-male: light-dark(#1d63a8, #8cc4f7);
+  --color-female: light-dark(#b02a68, #f7a8c8);
   /* Warna grafik. Lolos cek buta warna dan kontras 3:1 di atas --color-raised, di kedua tema. */
   --color-chart-coding: light-dark(#008a6e, #2fa89c);
   --color-chart-screen: light-dark(#c8621a, #d9772b);

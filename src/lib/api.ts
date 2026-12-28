@@ -54,7 +54,7 @@ export interface ProjectSummary {
 export interface ProjectDetail extends ProjectSummary { body_md: string }
 /** Bulan ditulis YYYY-MM. `ended` null berarti masih bekerja di sana. */
 export interface Experience { id: string; company: string; role: string; started: string; ended: string | null; summary: string; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
-export interface Pokemon { number: number; name: string; types: PokemonType[]; /** HP, Attack, Defense, Sp. Atk, Sp. Def, Speed. */ stats: number[]; genders: PokemonGender[]; /** Data URI. */ sprite: string; sprite_female: string | null }
+export interface Pokemon { number: number; /** Nomor National Dex, untuk ditampilkan. */ dex: number; name: string; types: PokemonType[]; /** HP, Attack, Defense, Sp. Atk, Sp. Def, Speed. */ stats: number[]; genders: PokemonGender[]; /** Data URI. */ sprite: string; sprite_female: string | null }
 export interface TeamMember extends Omit<Pokemon, 'genders' | 'sprite_female'> { id: string; position: number; nickname: string; /** Kosong kalau disimpan sebelum gender dicatat. */ gender: PokemonGender | null; level: number | null; reason: string; updated_at: string }
 export interface AdminTeamMember extends TeamMember { created_at: string; created_by: string | null; updated_by: string | null }
 export interface Weather {

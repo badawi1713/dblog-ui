@@ -7,7 +7,7 @@ import { MissingRecord, RecordDialog, useBackToList } from '~/components/record-
 import { useRecordForm } from '~/components/record-form';
 import { recordLoader } from '~/lib/admin-record';
 import { type AdminTeamMember, apiFetch } from '~/lib/api';
-import { genderNames, type PokemonGender, TEAM_SIZE } from '~/lib/pokemon';
+import { baseOf, genderNames, type PokemonGender, TEAM_SIZE } from '~/lib/pokemon';
 
 export const Route = createFileRoute('/admin/tim/$id')({
   loader: ({ params }) => recordLoader<AdminTeamMember>('/admin/team', params.id),
@@ -42,8 +42,9 @@ function MemberForm({ member }: { member: AdminTeamMember | null }) {
   const { form, set, saved, details } = record;
   return (
     <RecordDialog title={saved ? 'Edit Pokémon' : 'Pokémon baru'} list="/admin/tim" record={record} publicUrl={saved ? '/profil#judul-tim' : undefined} deleting={{ button: 'Hapus Pokémon', title: 'Hapus dari tim?', text: `${saved?.nickname || saved?.name} akan hilang dari halaman Profil.` }}>
-      <p className="text-muted">Begitu disimpan, langsung muncul di halaman Profil.</p>
-      <PokemonPicker label="Pokémon" hint="Ketik nama bahasa Inggrisnya lalu pilih dari daftar, atau tulis nomornya." errors={details.number} initial={saved} onPick={(number, found) => { if (number !== form.number) set('number', number); setGenders(found?.genders ?? []); }} />
+      <p className="text-muted">Langsung tampil di Profil begitu disimpan. Julukan, level, dan alasannya boleh kosong.</p>
+      <PokemonPicker label="Pokémon" hint="Nama Inggris atau nomornya, misalnya Hisuian Zoroark." errors={details.number} initial={saved} onPick={(number, found) => { if (number !== form.number) set('number', number); // Versi shiny gendernya sama, jadi pilihannya tidak ikut menghilang saat gambarnya diambil.
+        if (found || !number || baseOf(number) !== baseOf(form.number ?? 0)) setGenders(found?.genders ?? []); }} />
       {genders.length > 0 && (
         <fieldset>
           <legend className="mb-1.5 font-bold">Gender</legend>
@@ -59,16 +60,19 @@ function MemberForm({ member }: { member: AdminTeamMember | null }) {
           {details.gender && <p role="alert" className="mt-1.5 text-danger">{details.gender.join(' ')}</p>}
         </fieldset>
       )}
-      <Field label="Julukan" hint="Boleh kosong." errors={details.nickname}>{(props) => <input {...props} value={form.nickname} onChange={(e) => set('nickname', e.target.value)} maxLength={24} className="field" />}</Field>
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="Level" hint="1 sampai 100, boleh kosong." errors={details.level}>{(props) => <input {...props} value={form.level} onChange={(e) => set('level', e.target.value)} inputMode="numeric" maxLength={3} className="field" />}</Field>
+      <div className={`grid gap-x-3 gap-y-1.5 sm:gap-x-4 ${saved ? 'grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] sm:grid-cols-[minmax(0,1fr)_7rem_7rem]' : 'grid-cols-[minmax(0,1fr)_4.5rem] sm:grid-cols-[minmax(0,1fr)_7rem]'}`}>
+        <Field label="Julukan" errors={details.nickname}>{(props) => <input {...props} value={form.nickname} onChange={(e) => set('nickname', e.target.value)} maxLength={24} className="field" />}</Field>
+        <Field label="Level" errors={details.level}>{(props) => <input {...props} value={form.level} onChange={(e) => set('level', e.target.value)} inputMode="numeric" maxLength={3} placeholder="1-100" className="field" />}</Field>
         {saved && (
-          <Field label="Urutan" hint="Kalau sudah terisi, tempatnya bertukar." errors={details.position}>
-            {(props) => <select {...props} value={form.position} onChange={(e) => set('position', Number(e.target.value))} className="field">{Array.from({ length: TEAM_SIZE }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>}
-          </Field>
+          <>
+            <Field label="Urutan" errors={details.position}>
+              {(props) => <select {...props} aria-describedby={[props['aria-describedby'], 'urutan-bertukar'].filter(Boolean).join(' ')} value={form.position} onChange={(e) => set('position', Number(e.target.value))} className="field">{Array.from({ length: TEAM_SIZE }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>}
+            </Field>
+            <p id="urutan-bertukar" className="col-span-full text-sm text-muted">Kalau urutannya sudah terisi, keduanya bertukar tempat.</p>
+          </>
         )}
       </div>
-      <Field label="Kenapa dia?" hint="Maksimal 160 karakter, boleh kosong." errors={details.reason}>{(props) => <textarea {...props} value={form.reason} onChange={(e) => set('reason', e.target.value)} rows={3} maxLength={160} className="field" />}</Field>
+      <Field label="Kenapa dia?" hint="Maksimal 160 karakter." errors={details.reason}>{(props) => <textarea {...props} value={form.reason} onChange={(e) => set('reason', e.target.value)} rows={2} maxLength={160} className="field" />}</Field>
     </RecordDialog>
   );
 }

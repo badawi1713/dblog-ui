@@ -14,7 +14,7 @@ md.validateLink = isSafeLink;
 export const OWN_IMAGE = new RegExp(`^/api/v1/media/[0-9a-f-]{36}(?:${LAYOUT})?$`);
 
 /** Sprite Pokémon yang disisipkan dari editor. Tidak ikut dikumpulkan ke kisi foto. */
-export const POKEMON_IMAGE = new RegExp(String.raw`^/api/v1/pokedex/\d{1,4}/sprite${LAYOUT}$`);
+export const POKEMON_IMAGE = new RegExp(String.raw`^/api/v1/pokedex/\d{1,5}/sprite${LAYOUT}$`);
 const placed = (src: string) => {
   const layout = readLayout(src);
   return layout && layout.percent !== null ? `display:block;width:${layout.percent}%;height:auto;margin:${marginOf(layout.align)}` : '';

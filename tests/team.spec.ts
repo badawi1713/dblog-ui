@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 // PokeAPI ditiru, supaya tes tidak bergantung pada layanan orang lain.
 const sprite = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-const charizard = { number: 6, name: 'Charizard', types: ['fire', 'flying'], stats: [78, 84, 78, 109, 85, 100], sprite };
-const butterfree = { number: 12, name: 'Butterfree', types: ['bug', 'flying'], stats: [60, 45, 50, 90, 80, 70], sprite };
+const charizard = { number: 6, dex: 6, name: 'Charizard', types: ['fire', 'flying'], stats: [78, 84, 78, 109, 85, 100], sprite };
+const butterfree = { number: 12, dex: 12, name: 'Butterfree', types: ['bug', 'flying'], stats: [60, 45, 50, 90, 80, 70], sprite };
 const member = (pokemon: object, position: number, rest = {}) => ({ ...pokemon, id: `01900000-0000-7000-8000-00000000000${position}`, position, nickname: '', gender: null, level: null, reason: '', updated_at: '2026-12-28T00:00:00.000Z', ...rest });
 
 test('tim Pokémon tampil di Profil, lengkap dengan statistik dan hak ciptanya', async ({ page }) => {

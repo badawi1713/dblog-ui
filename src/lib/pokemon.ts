@@ -33,7 +33,12 @@ export type PokemonGender = keyof typeof genderNames;
 export const SPRITE_SIZE = 96;
 /** Alamat sprite untuk isi Log dan catatan Mading. Berkasnya disimpan server kita sendiri. */
 export const spriteUrl = (number: number) => `/api/v1/pokedex/${number}/sprite`;
-export const dexNumber = (number: number) => `#${String(number).padStart(4, '0')}`;
+/** Versi shiny memakai nomor + 20000. Nilai yang sama ada di backend/src/team/regional.ts. */
+export const SHINY = 20_000;
+export const baseOf = (number: number) => (number > SHINY ? number - SHINY : number);
+export const dexNumber = (dex: number) => `#${String(dex).padStart(4, '0')}`;
+/** Untuk riwayat, yang hanya mencatat nomornya. */
+export const describeNumber = (number: number) => [number > SHINY && 'shiny', baseOf(number) > 1025 ? 'bentuk regional' : dexNumber(baseOf(number))].filter(Boolean).join(' ');
 
 const has = (list: readonly string[], type: string) => list.includes(type);
 /** Pengali kerusakan dari serangan bertipe `attack`, misalnya 4 untuk Batu ke Api/Terbang. */
@@ -58,5 +63,8 @@ const plain = (text: string) => text.normalize('NFKD').toLowerCase().replace(/[^
 export function findNumber(text: string, list: readonly { number: number; name: string }[]) {
   const wanted = plain(text);
   if (/^\d{1,4}$/.test(wanted)) return Number(wanted) >= 1 && Number(wanted) <= 1025 ? Number(wanted) : null;
-  return list.find(({ name }) => plain(name) === wanted)?.number ?? null;
+  if (!wanted) return null;
+  // Urutan katanya bebas, jadi "Zoroark Hisuian" juga dikenali.
+  const words = (name: string) => name.split(/\s+/).map(plain).toSorted().join(' ').trim();
+  return (list.find(({ name }) => plain(name) === wanted) ?? list.find(({ name }) => words(name) === words(text)))?.number ?? null;
 }

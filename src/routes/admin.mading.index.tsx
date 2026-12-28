@@ -10,7 +10,7 @@ import { By } from '~/components/stamps';
 import { StickyNote } from '~/components/sticky-note';
 import { type AdminNote, ApiError, apiFetch, type NoteLog, type NoteStatus, type Page, query } from '~/lib/api';
 import { formatStamp } from '~/lib/format';
-import { dexNumber, SPRITE_SIZE, spriteUrl } from '~/lib/pokemon';
+import { describeNumber, SPRITE_SIZE, spriteUrl } from '~/lib/pokemon';
 import { type NoteDraft, noteBody } from '~/lib/mading';
 import { MAX_REPLY, visibleLength, withEmoji } from '~/lib/reply';
 import { play } from '~/lib/sound';
@@ -163,7 +163,7 @@ function History({ id }: { id: string }) {
             <li key={row.id} className="py-3">
               <p><span className="font-bold">{actions[row.action]}</span> oleh {row.actor ?? 'pengunjung'}, {formatStamp(row.created_at)}</p>
               <p className="font-code text-sm text-muted wrap-anywhere">{row.ip ?? 'IP sudah dihapus'}</p>
-              {row.action === 'reviewed' ? <p>{filters[row.new_values?.status ?? 'menunggu']} {row.new_values?.reply}{row.new_values?.reply_pokemon && ` (Pokémon ${dexNumber(row.new_values.reply_pokemon)})`}</p> : <p className="wrap-anywhere whitespace-pre-wrap">{row.new_values?.body ?? row.old_values?.body}{(row.new_values ?? row.old_values)?.image && ' (bergambar)'}{(row.new_values ?? row.old_values)?.pokemon && ` (Pokémon ${dexNumber((row.new_values ?? row.old_values)!.pokemon!)})`}</p>}
+              {row.action === 'reviewed' ? <p>{filters[row.new_values?.status ?? 'menunggu']} {row.new_values?.reply}{row.new_values?.reply_pokemon && ` (Pokémon ${describeNumber(row.new_values.reply_pokemon)})`}</p> : <p className="wrap-anywhere whitespace-pre-wrap">{row.new_values?.body ?? row.old_values?.body}{(row.new_values ?? row.old_values)?.image && ' (bergambar)'}{(row.new_values ?? row.old_values)?.pokemon && ` (Pokémon ${describeNumber((row.new_values ?? row.old_values)!.pokemon!)})`}</p>}
             </li>
           ))}
         </ol>

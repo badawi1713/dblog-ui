@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { damageFrom, findNumber, type PokemonType, pokemonTypes, teamWeakness } from './pokemon';
+import { damageFrom, describeNumber, findNumber, type PokemonType, pokemonTypes, teamWeakness } from './pokemon';
 
 test('pengali kerusakan menggabungkan kedua tipe', () => {
   expect(damageFrom('rock', ['fire', 'flying'])).toBe(4);
@@ -31,5 +31,10 @@ test('admin boleh mengetik nama atau nomor', () => {
   expect(findNumber(' charizard ', list)).toBe(6);
   expect(findNumber('Mr. Mime', list)).toBe(122);
   expect(findNumber('#0025', list)).toBe(25);
+  expect(findNumber('zoroark hisuian', [...list, { number: 571, name: 'Zoroark' }, { number: 10239, name: 'Hisuian Zoroark' }])).toBe(10239);
   for (const text of ['', 'Chari', '0', '1026']) expect(findNumber(text, list), text).toBeNull();
+});
+
+test('riwayat menjelaskan nomor shiny dan bentuk regional', () => {
+  expect([25, 20025, 10239, 30239].map(describeNumber)).toEqual(['#0025', 'shiny #0025', 'bentuk regional', 'shiny bentuk regional']);
 });
