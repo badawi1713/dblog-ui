@@ -5,6 +5,7 @@ import { EventCalendar, UpcomingEvents } from '~/components/event-calendar';
 import { Feedback } from '~/components/feedback';
 import { Dialog } from '~/components/form';
 import { MadingGuide, useFirstVisit } from '~/components/mading-guide';
+import { PokemonCredit } from '~/components/pokemon-team';
 import { NoteForm } from '~/components/note-form';
 import { NoteWall } from '~/components/note-wall';
 import { Poof } from '~/components/poof';
@@ -133,7 +134,7 @@ function Mading() {
                     <li key={item.id} className="relative" inert={moving?.id === item.id && moving.motion === 'cabut'}>
                       <StickyNote note={item} index={index} motion={moving?.id === item.id ? moving.motion : 'datang'}>
                         {mine.has(item.id) && (
-                          <div className={`-mx-2 mt-2 flex gap-1 ${item.reply ? '' : '-mb-2'}`}>
+                          <div className={`-mx-2 mt-2 flex gap-1 ${item.reply || item.reply_pokemon ? '' : '-mb-2'}`}>
                             <button type="button" className="min-h-11 px-2 font-bold underline underline-offset-4 focus-visible:outline-tile-ink" onClick={() => { setNotice(''); setEditing(item); }}>Edit</button>
                             <button type="button" className="min-h-11 px-2 font-bold underline underline-offset-4 focus-visible:outline-tile-ink" onClick={() => { setFailed(''); setNotice(''); setRemoving(item); }}>Hapus</button>
                           </div>
@@ -146,6 +147,7 @@ function Mading() {
               </ScrollArea>
             )}
           </WoodBoard>
+          {shown.some((item) => item.pokemon || item.reply_pokemon) && <PokemonCredit className="mt-4" />}
           {last > 1 && (
             <nav aria-label="Halaman papan" className="mt-5 flex items-center justify-center gap-4">
               {page > 1 && <Link to="/mading" hash="papan" search={(old: Search) => ({ ...old, halaman: page > 2 ? page - 1 : undefined })} className="button button-quiet"><CaretLeftIcon aria-hidden size={18} weight="bold" />Lebih Baru</Link>}

@@ -100,7 +100,9 @@ test('kalender memuat libur resmi dan acara dari admin', async ({ browser }, inf
   await expect(owner.getByText('Tanggal selesainya mendahului tanggal mulai.')).toBeVisible();
   await owner.getByLabel('Selesai').fill('2027-08-19');
   await owner.getByRole('button', { name: 'Simpan' }).click();
-  await expect(owner.getByRole('status')).toHaveText('Tersimpan.');
+  await expect(owner.getByRole('status').filter({ hasText: `Tersimpan: ${title}` })).toBeVisible();
+  // Daftarnya pindah ke tahun acara itu, supaya yang baru disimpan langsung kelihatan.
+  await expect(owner.getByRole('link', { name: title })).toBeVisible();
 
   const page = await visitorPage(browser);
   await page.goto('/mading?bulan=2027-08');
@@ -112,9 +114,61 @@ test('kalender memuat libur resmi dan acara dari admin', async ({ browser }, inf
   await expect(calendar.getByRole('heading')).toHaveText('Kalender September 2027');
   await expect(calendar).toContainText('Nggak ada libur atau acara di bulan ini.');
 
+  await owner.getByRole('link', { name: title }).click();
   await owner.getByRole('button', { name: 'Hapus', exact: true }).click();
-  await owner.getByRole('dialog').getByRole('button', { name: /^Hapus/ }).click();
-  await expect(owner).toHaveURL('/admin/mading/kalender');
+  await owner.getByRole('button', { name: 'Hapus Acara' }).click();
+  await expect(owner).toHaveURL('/admin/mading/kalender?tahun=2027');
+  await expect(owner.getByRole('link', { name: title })).toHaveCount(0);
+});
+
+test('catatan bisa ditempeli Pokémon', async ({ browser }) => {
+  const page = await visitorPage(browser);
+  const sprite = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  await page.route('**/api/v1/pokedex/25', (route) => route.fulfill({ json: { data: { number: 25, name: 'Pikachu', types: ['electric'], stats: [35, 55, 40, 50, 50, 90], genders: ['male', 'female'], sprite, sprite_female: null } } }));
+  const sent: { pokemon: number | null }[] = [];
+  await page.route('**/api/v1/board/notes', (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ status: 422, json: { error: { code: 'VALIDATION_FAILED', message: 'Belum terkirim.', details: { pokemon: ['Pilih Pokémon dari daftarnya.'] }, request_id: 'x' } } });
+  });
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Tempel Catatan' }).click();
+  const form = page.getByRole('dialog', { name: 'Tempel Catatan' });
+  await form.getByRole('textbox', { name: 'Catatan' }).fill('Pika pika');
+  const pokemon = form.getByLabel('Pokémon', { exact: true });
+  await pokemon.fill('Bukan Pokémon');
+  await form.getByRole('button', { name: 'Kirim' }).click();
+  await expect(form.getByText('Pilih Pokémon dari daftarnya.')).toBeVisible();
+  await pokemon.fill('25');
+  await expect(form.getByRole('img', { name: 'Pikachu' })).toBeVisible();
+  await form.getByRole('button', { name: 'Kirim' }).click();
+  await expect.poll(() => sent.map((note) => note.pokemon)).toEqual([0, 25]);
+});
+
+test('admin membalas pakai Pokémon, dan sprite-nya tampil di papan', async ({ browser }) => {
+  const sprite = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const note = { id: '01900000-0000-7000-8000-000000000001', name: 'Budi', body: 'Halo dari tes balasan', styles: [], color: 'biru', reply: '', image: null, pokemon: null, reply_pokemon: null, by_admin: false, status: 'menunggu', created_at: '2026-12-28T00:00:00.000Z', updated_at: '2026-12-28T00:00:00.000Z', reviewed_at: null, reviewed_by: null, ip: null, deleted_at: null };
+  const meta = { current_page: 1, per_page: 12, total: 1, last_page: 1 };
+  const owner = await (await browser.newContext({ storageState: admin })).newPage();
+  const sent: object[] = [];
+  await owner.route('**/api/v1/pokedex/25', (route) => route.fulfill({ json: { data: { number: 25, name: 'Pikachu', types: ['electric'], stats: [35, 55, 40, 50, 50, 90], genders: ['male', 'female'], sprite, sprite_female: null } } }));
+  await owner.route('**/api/v1/admin/board/notes?*', (route) => route.fulfill({ json: { data: [note], meta, counts: { menunggu: 1, tampil: 0, ditolak: 0, dihapus: 0 } } }));
+  await owner.route('**/api/v1/admin/board/notes/*/review', (route) => { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { data: note } }); });
+  await owner.goto('/admin/mading?status=menunggu', { waitUntil: 'networkidle' });
+  await owner.getByRole('button', { name: 'Balas pakai Pokémon' }).click();
+  const dialog = owner.getByRole('dialog', { name: 'Balas pakai Pokémon' });
+  await dialog.getByLabel('Pokémon', { exact: true }).fill('25');
+  await dialog.getByRole('button', { name: 'Pakai' }).click();
+  await expect(dialog).toBeHidden();
+  await owner.getByRole('button', { name: 'Tampilkan' }).click();
+  await expect.poll(() => sent).toEqual([{ status: 'tampil', reply: '', reply_pokemon: 25, updated_at: note.updated_at }]);
+
+  const page = await visitorPage(browser);
+  await page.route(/\/api\/v1\/board\/notes(\?.*)?$/, (route) => route.fulfill({ json: { data: [{ ...note, reply_pokemon: { number: 25, name: 'Pikachu' } }], meta } }));
+  await page.goto('/profil', { waitUntil: 'networkidle' });
+  await page.getByRole('navigation', { name: 'Utama' }).getByRole('link', { name: 'Mading' }).click();
+  await expect(page.getByRole('button', { name: 'Respon dari admin: Pikachu' })).toBeVisible();
+  await expect(page.getByText('The Pokémon Company')).toBeVisible();
 });
 
 test('Mading muat di layar 320 piksel', async ({ page }) => {

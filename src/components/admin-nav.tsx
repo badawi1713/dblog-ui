@@ -5,6 +5,7 @@ import { Link, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 import { backTarget } from '~/lib/admin-back';
 import { Dialog } from './form';
+import { PokeballIcon } from './pokeball-icon';
 
 /** `daily` tampil langsung di menu bawah HP, sisanya di balik tombol Lainnya. */
 const menu = [
@@ -12,6 +13,7 @@ const menu = [
   { to: '/admin/kategori', label: 'Kategori', Icon: TagIcon, exact: false, daily: false },
   { to: '/admin/proyek', label: 'Proyek', Icon: KanbanIcon, exact: false, daily: false },
   { to: '/admin/pengalaman', label: 'Pengalaman', Icon: BriefcaseIcon, exact: false, daily: false },
+  { to: '/admin/tim', label: 'Tim', Icon: PokeballIcon, exact: false, daily: false },
   { to: '/admin/mading', label: 'Mading', Icon: PushPinIcon, exact: false, daily: true },
   { to: '/admin/profil', label: 'Profil', Icon: UserIcon, exact: false, daily: false },
   { to: '/admin/aktivitas', label: 'Aktivitas', Icon: ClockCounterClockwiseIcon, exact: false, daily: true },

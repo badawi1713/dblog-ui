@@ -4,7 +4,8 @@ import { MarkdownManager } from '@tiptap/markdown';
 import StarterKit from '@tiptap/starter-kit';
 import type { JSONContent, MarkdownRendererHelpers, RenderContext } from '@tiptap/core';
 import Paragraph from '@tiptap/extension-paragraph';
-import { isSafeLink, OWN_IMAGE, renderMarkdown } from './markdown';
+import { imageView } from './editor-image';
+import { isSafeLink, OWN_IMAGE, POKEMON_IMAGE, renderMarkdown } from './markdown';
 
 /**
  * Editor hanya mengenal elemen di daftar ini. HTML yang ditempel dari tempat lain dibaca ulang lewat daftar yang sama,
@@ -28,7 +29,8 @@ export const contentExtensions = [
   }),
   TableKit.configure({ table: { resizable: false } }),
   Image.extend({
-    parseHTML: () => [{ tag: 'img[src]', getAttrs: (element) => (OWN_IMAGE.test(element.getAttribute('src') ?? '') ? null : false) }],
+    addNodeView: () => imageView,
+    parseHTML: () => [{ tag: 'img[src]', getAttrs: (element) => ([OWN_IMAGE, POKEMON_IMAGE].some((own) => own.test(element.getAttribute('src') ?? '')) ? null : false) }],
   }),
 ];
 

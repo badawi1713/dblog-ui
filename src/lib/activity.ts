@@ -1,12 +1,12 @@
 import type { Activity } from './api';
 
 export const activityTypes = {
-  entry: 'Catatan', category: 'Kategori', project: 'Proyek', experience: 'Pengalaman', profile: 'Profil', media: 'Gambar', event: 'Kalender', board_note: 'Papan', feedback: 'Saran', user: 'Login',
+  entry: 'Catatan', category: 'Kategori', project: 'Proyek', experience: 'Pengalaman', profile: 'Profil', media: 'Gambar', event: 'Kalender', board_note: 'Papan', feedback: 'Saran', pokemon: 'Pokémon', user: 'Login',
 } as const;
 export type ActivityType = keyof typeof activityTypes;
 
 const nouns: Record<ActivityType, string> = {
-  entry: 'catatan', category: 'kategori', project: 'proyek', experience: 'pengalaman', profile: 'Profil', media: 'gambar', event: 'acara', board_note: 'catatan papan', feedback: 'kritik dan saran', user: 'akun',
+  entry: 'catatan', category: 'kategori', project: 'proyek', experience: 'pengalaman', profile: 'Profil', media: 'gambar', event: 'acara', board_note: 'catatan papan', feedback: 'kritik dan saran', pokemon: 'Pokémon', user: 'akun',
 };
 const verbs: Record<Activity['action'], string> = {
   created: 'Menambah', updated: 'Mengubah', deleted: 'Menghapus', reviewed: 'Mereview', login: 'Login ke admin', logout: 'Keluar dari admin', login_failed: 'Gagal login ke admin',
@@ -23,7 +23,8 @@ const fields: Record<string, string> = {
   summary: 'Ringkasan', role: 'Peran', year: 'Tahun', stack: 'Teknologi', url: 'Alamat website', repo_url: 'Alamat kode',
   company: 'Tempat', started: 'Mulai', ended: 'Selesai',
   headline: 'Pekerjaan', greeting: 'Sapaan', favorite: 'Favorit', intro: 'Perkenalan', about_md: 'Tentang', skills: 'Keahlian', links: 'Link', photo_id: 'Foto', birth_date: 'Tanggal lahir', passport_badge: 'Label foto paspor', passport_shows: 'Yang tampil di paspor',
-  kind: 'Jenis', starts_on: 'Mulai', ends_on: 'Selesai', start_time: 'Jam', note: 'Keterangan', body: 'Isi', styles: 'Format tulisan', reply: 'Balasan', image: 'Gambar', image_replaced: 'Gambar',
+  nickname: 'Julukan', level: 'Level', reason: 'Alasan',
+  kind: 'Jenis', starts_on: 'Mulai', ends_on: 'Selesai', start_time: 'Jam', note: 'Keterangan', body: 'Isi', styles: 'Format tulisan', reply: 'Balasan', pokemon: 'Pokémon', reply_pokemon: 'Pokémon di balasan', gender: 'Gender', image: 'Gambar', image_replaced: 'Gambar',
 };
 /** Nilainya tidak berguna dibaca (id gambar, posisi huruf) atau sengaja tidak dicatat (tanggal lahir). */
 const silent = new Set(['styles', 'cover_id', 'photo_id', 'birth_date', 'image_replaced']);

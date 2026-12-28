@@ -1,5 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import { mediaSrcSet } from './api';
+import { LAYOUT, marginOf, readLayout } from './image-layout';
 import { photoColumns } from './photo-columns';
 
 // html: false membuat semua tag HTML di catatan tampil sebagai teks, jadi script tidak pernah berjalan.
@@ -10,19 +11,28 @@ export const isSafeLink = (url: string) => /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.
 md.validateLink = isSafeLink;
 
 /** Hanya gambar dari website sendiri. Ukuran dibawa di ujung alamat, misalnya #1600x900, supaya halaman tidak bergeser. */
-export const OWN_IMAGE = /^\/api\/v1\/media\/[0-9a-f-]{36}(?:#(\d{1,5})x(\d{1,5}))?$/;
+export const OWN_IMAGE = new RegExp(`^/api/v1/media/[0-9a-f-]{36}(?:${LAYOUT})?$`);
+
+/** Sprite Pokémon yang disisipkan dari editor. Tidak ikut dikumpulkan ke kisi foto. */
+export const POKEMON_IMAGE = new RegExp(String.raw`^/api/v1/pokedex/\d{1,4}/sprite${LAYOUT}$`);
+const placed = (src: string) => {
+  const layout = readLayout(src);
+  return layout && layout.percent !== null ? `display:block;width:${layout.percent}%;height:auto;margin:${marginOf(layout.align)}` : '';
+};
 
 md.renderer.rules.image = (tokens, index) => {
   const token = tokens[index]!;
   const src = String(token.attrGet('src') ?? '');
   const alt = md.utils.escapeHtml(token.content);
+  const style = placed(src);
+  if (POKEMON_IMAGE.test(src)) return `<img src="${src.split('#')[0]}" alt="${alt}" title="${alt}" width="96" height="96"${style && ` style="${style}"`} loading="lazy" decoding="async">`;
   const match = OWN_IMAGE.exec(src);
   if (!match) return `<a href="${md.utils.escapeHtml(src)}" rel="noopener nofollow">${alt || 'Lihat gambar'}</a>`;
   const id = src.split('#')[0]!.split('/').at(-1)!;
   const size = match[1] ? ` width="${match[1]}" height="${match[2]}"` : '';
   const srcSet = match[1] && mediaSrcSet({ id, width: Number(match[1]) });
   const sources = srcSet ? ` srcset="${srcSet}" sizes="${token.meta?.gallery ? '(min-width: 64rem) 400px, 45vw' : '(min-width: 64rem) 800px, 90vw'}"` : '';
-  return `<img src="${md.utils.escapeHtml(src.split('#')[0]!)}" alt="${alt}"${size}${sources}${typeof token.meta?.height === 'number' ? ` style="aspect-ratio:1/${token.meta.height.toFixed(4)}"` : ''} loading="lazy" decoding="async">`;
+  return `<img src="${md.utils.escapeHtml(src.split('#')[0]!)}" alt="${alt}"${size}${sources}${typeof token.meta?.height === 'number' ? ` style="aspect-ratio:1/${token.meta.height.toFixed(4)}"` : style && ` style="${style}"`} loading="lazy" decoding="async">`;
 };
 
 // Judul halaman sudah memakai h1, jadi judul di dalam catatan turun satu tingkat.
@@ -45,7 +55,7 @@ md.core.ruler.push('photo_grid', (state) => {
   const { tokens } = state;
   const photosAt = (i: number) => {
     const parts = tokens[i]?.type === 'paragraph_open' && tokens[i]!.level === 0 ? (tokens[i + 1]?.children ?? []) : [];
-    const photos = parts.filter((part) => part.type === 'image' && OWN_IMAGE.test(String(part.attrGet('src') ?? '')));
+    const photos = parts.filter((part) => part.type === 'image' && OWN_IMAGE.test(String(part.attrGet('src') ?? '')) && !placed(String(part.attrGet('src'))));
     return photos.length > 0 && parts.every((part) => photos.includes(part) || part.type === 'softbreak') ? photos : [];
   };
   const result: typeof tokens = [];

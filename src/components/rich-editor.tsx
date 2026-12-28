@@ -1,4 +1,5 @@
 import {
+  AlignCenterHorizontalIcon, AlignLeftIcon, AlignRightIcon, ArrowDownIcon, ArrowUpIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon,
   ArrowUUpLeftIcon, ArrowUUpRightIcon, CodeBlockIcon, CodeIcon, type Icon, ImageIcon, LinkIcon, ListBulletsIcon, ListNumbersIcon,
   MinusIcon, QuotesIcon, TableIcon, TextHOneIcon, TextHThreeIcon, TextHTwoIcon,
 } from '@phosphor-icons/react';
@@ -9,18 +10,18 @@ import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import { Suggestion } from '@tiptap/suggestion';
 import { type Ref, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import type { Cover } from '~/lib/api';
-import { mediaUrl } from '~/lib/api';
 import { contentExtensions } from '~/lib/editor-extensions';
+import { type Align, readLayout, writeLayout } from '~/lib/image-layout';
 import { isSafeLink } from '~/lib/markdown';
+import { PokeballIcon } from './pokeball-icon';
 import { basicMarks, EmojiPanel, EmojiTool, type MarkTool, Tool } from './editor-tools';
 
-export interface RichEditorHandle { insertImage: (image: Cover) => void }
-interface Block { label: string; hint: string; Icon: Icon; run: (chain: ChainedCommands) => void; active?: (editor: Editor) => boolean }
+export interface RichEditorHandle { insertImage: (image: { src: string; alt: string }) => void }
+interface Block { label: string; hint: string; Icon: Icon | typeof PokeballIcon; run: (chain: ChainedCommands) => void; active?: (editor: Editor) => boolean }
 interface SlashState { items: Block[]; index: number; left: number; top: number; pick: (item: Block) => void }
 
 // Judul halaman sudah h1, jadi "Judul" di sini tampil sebagai h2 di website.
-const blocks = (askImage: () => void): Block[] => [
+const blocks = (askImage: () => void, askPokemon: () => void): Block[] => [
   { label: 'Judul', hint: 'Bagian besar', Icon: TextHOneIcon, run: (c) => c.toggleHeading({ level: 1 }).run(), active: (e) => e.isActive('heading', { level: 1 }) },
   { label: 'Subjudul', hint: 'Bagian di dalam judul', Icon: TextHTwoIcon, run: (c) => c.toggleHeading({ level: 2 }).run(), active: (e) => e.isActive('heading', { level: 2 }) },
   { label: 'Judul kecil', hint: 'Bagian paling kecil', Icon: TextHThreeIcon, run: (c) => c.toggleHeading({ level: 3 }).run(), active: (e) => e.isActive('heading', { level: 3 }) },
@@ -29,6 +30,7 @@ const blocks = (askImage: () => void): Block[] => [
   { label: 'Kutipan', hint: 'Kalimat orang lain', Icon: QuotesIcon, run: (c) => c.toggleBlockquote().run(), active: (e) => e.isActive('blockquote') },
   { label: 'Blok kode', hint: 'Beberapa baris kode', Icon: CodeBlockIcon, run: (c) => c.toggleCodeBlock().run(), active: (e) => e.isActive('codeBlock') },
   { label: 'Gambar', hint: 'Upload dari perangkat', Icon: ImageIcon, run: (c) => { c.run(); askImage(); } },
+  { label: 'Pokémon', hint: 'Sprite kecil', Icon: PokeballIcon, run: (c) => { c.run(); askPokemon(); } },
   { label: 'Tabel', hint: 'Misalnya set dan beban', Icon: TableIcon, run: (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
   { label: 'Garis pemisah', hint: 'Memisahkan dua bagian', Icon: MinusIcon, run: (c) => c.setHorizontalRule().run() },
 ];
@@ -44,17 +46,17 @@ const tableActions = [
 const LOOKS_LIKE_MARKDOWN = /^(#{1,6} |[-*] |\d+\. |> |```|\|.+\|)|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\)/m;
 const imageOf = (files: FileList | undefined) => [...(files ?? [])].find((file) => file.type.startsWith('image/'));
 
-export function RichEditor({ ref, label, value, describedBy, onChange, onImage }: {
+export function RichEditor({ ref, label, value, describedBy, onChange, onImage, onPokemon }: {
   ref: Ref<RichEditorHandle>; label: string; value: string; describedBy: string | undefined;
-  onChange: (markdown: string) => void; onImage: (file?: File) => void;
+  onChange: (markdown: string) => void; onImage: (file?: File) => void; onPokemon: () => void;
 }) {
   const [slash, setSlash] = useState<SlashState | null>(null);
   const [linking, setLinking] = useState(false);
   const [picking, setPicking] = useState(false);
   // Tiptap menyimpan fungsi dari render pertama, jadi versi terbaru dibaca lewat ref.
-  const latest = useRef({ onChange, onImage, slash });
-  latest.current = { onChange, onImage, slash };
-  const items = useMemo(() => blocks(() => latest.current.onImage()), []);
+  const latest = useRef({ onChange, onImage, onPokemon, slash });
+  latest.current = { onChange, onImage, onPokemon, slash };
+  const items = useMemo(() => blocks(() => latest.current.onImage(), () => latest.current.onPokemon()), []);
 
   const editor: Editor = useEditor({
     extensions: useMemo(() => [
@@ -76,7 +78,9 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
         if (event.clipboardData?.getData('text/html') || !LOOKS_LIKE_MARKDOWN.test(text) || editor.isActive('codeBlock')) return false;
         return editor.commands.insertContent(text, { contentType: 'markdown' });
       },
-      handleDrop: (_view, event) => {
+      handleDrop: (_view, event, _slice, moved) => {
+        // Gambar yang diseret dari dalam editor juga dibawa Chrome sebagai file, padahal hanya dipindah.
+        if (moved) return false;
         const image = imageOf(event.dataTransfer?.files);
         if (!image) return false;
         latest.current.onImage(image);
@@ -86,10 +90,9 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
   });
 
   useImperativeHandle(ref, () => ({
-    insertImage: ({ id, width, height, alt }) => {
-      // Kurung siku di keterangan akan memutus sintaks gambar Markdown.
+    insertImage: ({ src, alt }) => {
       // Disisipkan setelah teks yang terpilih, supaya teks itu tidak tertimpa.
-      editor.chain().focus().setTextSelection(editor.state.selection.to).setImage({ src: `${mediaUrl(id)}#${width}x${height}`, alt: alt.replace(/[[\]\\]/g, '') }).run();
+      editor.chain().focus().setTextSelection(editor.state.selection.to).setImage({ src, alt }).run();
     },
   }), [editor]);
 
@@ -98,6 +101,7 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
     selector: ({ editor: e }) => ({
       marks: marks.map(({ name }) => e.isActive(name)),
       blocks: items.map((item) => item.active?.(e) ?? false),
+      align: e.isActive('image') ? readLayout(String(e.getAttributes('image').src))?.align : undefined, up: canShift(e, -1), down: canShift(e, 1),
       link: e.isActive('link'), table: e.isActive('table'), undo: e.can().undo(), redo: e.can().redo(),
     }),
   });
@@ -133,6 +137,15 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
         className="z-20 flex gap-0.5 rounded-image border-2 border-line bg-raised p-1 max-sm:hidden">
         {markButtons}{linkButton}
       </BubbleMenu>
+      <BubbleMenu editor={editor} pluginKey="menuGambar" updateDelay={0} shouldShow={({ editor: e }) => e.isActive('image')} className="z-20 flex max-w-[calc(100vw-24px)] flex-wrap gap-0.5 rounded-image border-2 border-line bg-raised p-1">
+        <Tool label="Rata kiri" pressed={state.align === 'kiri'} onClick={() => arrange(editor, { align: 'kiri' })}><AlignLeftIcon aria-hidden size={20} /></Tool>
+        <Tool label="Rata tengah" pressed={state.align === 'tengah'} onClick={() => arrange(editor, { align: 'tengah' })}><AlignCenterHorizontalIcon aria-hidden size={20} /></Tool>
+        <Tool label="Rata kanan" pressed={state.align === 'kanan'} onClick={() => arrange(editor, { align: 'kanan' })}><AlignRightIcon aria-hidden size={20} /></Tool>
+        <Tool label="Kecilkan" onClick={() => arrange(editor, { step: -10 })}><MagnifyingGlassMinusIcon aria-hidden size={20} /></Tool>
+        <Tool label="Besarkan" onClick={() => arrange(editor, { step: 10 })}><MagnifyingGlassPlusIcon aria-hidden size={20} /></Tool>
+        <Tool label="Pindah ke atas" disabled={!state.up} onClick={() => shift(editor, -1)}><ArrowUpIcon aria-hidden size={20} /></Tool>
+        <Tool label="Pindah ke bawah" disabled={!state.down} onClick={() => shift(editor, 1)}><ArrowDownIcon aria-hidden size={20} /></Tool>
+      </BubbleMenu>
       <EditorContent editor={editor} className="px-4 py-5 sm:px-6" />
       {slash && slash.items.length > 0 && (
         <ul role="listbox" aria-label="Sisipkan" className="fixed z-30 max-h-72 w-72 overflow-y-auto rounded-image border-2 border-line bg-raised p-1.5" style={{ left: slash.left, top: slash.top }}>
@@ -148,6 +161,35 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
       )}
     </div>
   );
+}
+
+/** Mengatur gambar yang sedang dipilih. Ukuran awalnya dihitung dari yang terlihat di layar. */
+function arrange(editor: Editor, { align, step = 0 }: { align?: Align; step?: number }) {
+  const { from } = editor.state.selection;
+  const box = editor.view.nodeDOM(from) as HTMLElement;
+  const image = box.querySelector('img')!;
+  const src = String(editor.getAttributes('image').src);
+  const layout = readLayout(src) ?? { width: image.naturalWidth, height: image.naturalHeight, percent: null, align: 'kiri' as const };
+  if (!layout.width) return;
+  const percent = (layout.percent ?? (image.getBoundingClientRect().width / box.getBoundingClientRect().width) * 100) + step;
+  editor.chain().updateAttributes('image', { src: writeLayout(src, { ...layout, percent, align: align ?? layout.align }) }).setNodeSelection(from).focus().run();
+}
+const neighbor = (editor: Editor, by: 1 | -1) => {
+  const { $from } = editor.state.selection;
+  const at = $from.index() + by;
+  const next = $from.parent.maybeChild(at);
+  // Editor selalu menyediakan paragraf kosong di akhir, dan itu bukan bagian tulisan.
+  return next?.type.name === 'paragraph' && next.childCount === 0 && at === $from.parent.childCount - 1 ? null : next;
+};
+const canShift = (editor: Editor, by: 1 | -1) => editor.isActive('image') && neighbor(editor, by) !== null;
+/** Menukar tempat dengan bagian di atas atau di bawahnya. Untuk layar sentuh dan keyboard, yang tidak bisa menyeret. */
+function shift(editor: Editor, by: 1 | -1) {
+  const next = neighbor(editor, by);
+  const { from, to } = editor.state.selection;
+  const node = editor.state.doc.nodeAt(from);
+  if (!next || !node) return;
+  const target = from + next.nodeSize * by;
+  editor.chain().command(({ tr }) => { tr.delete(from, to).insert(target, node); return true; }).setNodeSelection(target).focus().scrollIntoView().run();
 }
 
 function LinkBar({ editor, onClose }: { editor: Editor; onClose: () => void }) {

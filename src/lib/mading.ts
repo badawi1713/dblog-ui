@@ -13,7 +13,7 @@ export const noteColors: Record<string, { className: string; label: string }> = 
   'abu-abu': { className: 'bg-note-gray', label: 'Abu-abu' },
 };
 
-export interface NoteDraft { name: string; body: string; styles: NoteStyle[]; color: string; website: string; image?: 'lepas' }
+export interface NoteDraft { name: string; body: string; styles: NoteStyle[]; color: string; pokemon: number | null; website: string; image?: 'lepas' }
 
 /** Catatan bergambar dikirim sebagai formulir, yang tanpa gambar cukup JSON. */
 export function noteBody(draft: NoteDraft, photo: File | null): string | FormData {

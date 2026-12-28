@@ -6,6 +6,7 @@ import { HoursChart } from '~/components/hours-chart';
 import { ApiError, apiFetch, type DailyHours, type EntryDetail, type EntrySummary, mediaSrcSet, mediaUrl, type Neighbor, type Neighbors, type Page } from '~/lib/api';
 import { formatDay } from '~/lib/format';
 import { hasHours } from '~/lib/hours';
+import { PokemonCredit } from '~/components/pokemon-team';
 import { renderMarkdown } from '~/lib/markdown';
 import { entryHead, siteUrlOf } from '~/lib/seo';
 
@@ -64,6 +65,7 @@ function Entry() {
           {/* renderMarkdown mematikan HTML mentah, lihat lib/markdown.ts dan tesnya. */}
           {hasHours(hours) && <section aria-label="Jam per jam" className="panel mb-10 p-5 sm:p-8"><HoursChart day={hours} /></section>}
           <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(entry.body_md) }} />
+          {entry.body_md.includes('/api/v1/pokedex/') && <PokemonCredit className="mt-10" />}
           {entry.tags.length > 0 && (
             <ul aria-label="Tag" className="mt-16 flex flex-wrap gap-x-6 border-t-2 border-line pt-4">
               {entry.tags.map((tag) => <li key={tag.slug}><Link to="/arsip" search={{ tag: tag.slug }} className="link flex min-h-11 items-center text-lg">{tag.name}</Link></li>)}

@@ -21,19 +21,29 @@ test('admin di HP: menu bawah, menu lainnya, dan halaman edit', async ({ page })
   await expect(more).toBeHidden();
 
   await page.getByRole('main').getByRole('listitem').first().getByRole('link').click();
+  // Form pendek terbuka selebar layar di atas daftarnya, dan tombol Kembali di HP menutupnya.
+  const form = page.getByRole('dialog', { name: 'Edit kategori' });
+  await expect(form.getByRole('button', { name: 'Simpan' })).toBeInViewport();
+  await expect.poll(async () => (await form.boundingBox())!.width).toBe(page.viewportSize()!.width);
+  await page.goBack();
+  await expect(form).toBeHidden();
+  await expect(page).toHaveURL('/admin/kategori');
+
+  // Form panjang tetap halaman sendiri, dengan jalan kembali di atas.
+  await page.goto('/admin/proyek/baru');
   await expect(page.getByRole('button', { name: 'Simpan' })).toBeInViewport();
   await expect(nav).toHaveCount(0);
-  await page.getByRole('banner').getByRole('link', { name: 'Kategori' }).click();
-  await expect(page).toHaveURL('/admin/kategori');
+  await page.getByRole('banner').getByRole('link', { name: 'Proyek' }).click();
+  await expect(page).toHaveURL('/admin/proyek');
 });
 
 for (const width of [320, 390, 768, 1023, 1024, 1280]) {
   test(`admin tidak bergeser ke samping di lebar ${width}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'lebarnya diatur sendiri');
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ['', '/kategori', '/proyek', '/pengalaman', '/mading', '/mading/kalender', '/mading/saran', '/aktivitas', '/profil', '/catatan/baru']) {
+    for (const path of ['', '/kategori', '/proyek', '/pengalaman', '/pengalaman/baru', '/tim', '/mading', '/mading/kalender', '/mading/kalender/baru', '/mading/saran', '/aktivitas', '/profil', '/catatan/baru']) {
       await page.goto(`/admin${path}`);
-      await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();
+      await expect(page.getByRole('heading', { level: path.endsWith('/baru') && path !== '/catatan/baru' ? 2 : 1 }).last(), path).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
     }
   });

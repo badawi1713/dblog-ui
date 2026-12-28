@@ -2,12 +2,15 @@ import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Dialog, Field } from '~/components/form';
 import { MadingTabs } from '~/components/mading-tabs';
+import { PokeballIcon } from '~/components/pokeball-icon';
+import { PokemonDialog } from '~/components/pokemon-picker';
 import { NoteForm } from '~/components/note-form';
 import { AdminSkeleton } from '~/components/skeletons';
 import { By } from '~/components/stamps';
 import { StickyNote } from '~/components/sticky-note';
 import { type AdminNote, ApiError, apiFetch, type NoteLog, type NoteStatus, type Page, query } from '~/lib/api';
 import { formatStamp } from '~/lib/format';
+import { dexNumber, SPRITE_SIZE, spriteUrl } from '~/lib/pokemon';
 import { type NoteDraft, noteBody } from '~/lib/mading';
 import { MAX_REPLY, visibleLength, withEmoji } from '~/lib/reply';
 import { play } from '~/lib/sound';
@@ -79,6 +82,8 @@ const quick = ['👍', '❤️', '😂', '🙏', '🎉', '🔥', '🥹', '👋']
 function Review({ note }: { note: AdminNote }) {
   const router = useRouter();
   const [reply, setReply] = useState(note.reply);
+  const [answer, setAnswer] = useState(note.reply_pokemon);
+  const [catching, setCatching] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState(false);
@@ -100,7 +105,7 @@ function Review({ note }: { note: AdminNote }) {
       setPending(false);
     }
   }
-  const review = (status: NoteStatus, done: string) => run(() => apiFetch(`/admin/board/notes/${note.id}/review`, { method: 'PUT', body: JSON.stringify({ status, reply: status === 'ditolak' ? '' : reply, updated_at: note.updated_at }) }), done);
+  const review = (status: NoteStatus, done: string) => run(() => apiFetch(`/admin/board/notes/${note.id}/review`, { method: 'PUT', body: JSON.stringify({ status, ...(status === 'ditolak' ? { reply: '' } : { reply, reply_pokemon: answer?.number ?? null }), updated_at: note.updated_at }) }), done);
   const gone = note.deleted_at !== null;
   return (
     <div className="min-w-0 space-y-4">
@@ -110,7 +115,12 @@ function Review({ note }: { note: AdminNote }) {
         <>
           <div>
             <Field label="Balasan" hint={`Teks atau emoji, ${visibleLength(reply)} dari ${MAX_REPLY} karakter. Boleh dikosongkan.`} errors={error?.details.reply}>{(props) => <input {...props} value={reply} onChange={(e) => setReply(e.target.value)} maxLength={300} className="field max-w-64 text-lg" />}</Field>
-            <div className="-mx-1 mt-2 flex flex-wrap">{quick.map((emoji) => <button key={emoji} type="button" aria-label={`Tambah ${emoji}`} className="size-11 rounded-control text-2xl hover:bg-moss" onClick={() => setReply(withEmoji(reply, emoji))}>{emoji}</button>)}</div>
+            <div className="-mx-1 mt-2 flex flex-wrap">{quick.map((emoji) => <button key={emoji} type="button" aria-label={`Tambah ${emoji}`} className="size-11 rounded-control text-2xl hover:bg-moss" onClick={() => setReply(withEmoji(reply, emoji))}>{emoji}</button>)}
+              <button type="button" aria-label="Balas pakai Pokémon" title="Balas pakai Pokémon" className="grid size-11 place-items-center rounded-control text-tile-coral hover:bg-moss" onClick={() => setCatching(true)}><PokeballIcon aria-hidden size={26} /></button>
+            </div>
+            {answer && <div className="mt-2 flex items-center gap-3"><img src={spriteUrl(answer.number)} alt="" width={SPRITE_SIZE} height={SPRITE_SIZE} className="size-20 [image-rendering:pixelated]" /><span className="font-bold">{answer.name}</span><button type="button" className="button button-quiet" onClick={() => setAnswer(null)}>Lepas</button></div>}
+            {error?.details.reply_pokemon && <p role="alert" className="mt-1.5 text-danger">{error.details.reply_pokemon.join(' ')}</p>}
+            <PokemonDialog open={catching} title="Balas pakai Pokémon" submitLabel="Pakai" onClose={() => setCatching(false)} onPicked={({ number, name }) => setAnswer({ number, name })} />
           </div>
           <div className="flex flex-wrap gap-3">
             {note.status === 'tampil'
@@ -122,7 +132,7 @@ function Review({ note }: { note: AdminNote }) {
         </>
       )}
       <p role="status" className="text-muted">{notice}</p>
-      {error && !error.details.reply && <p role="alert" className="text-danger">{error.status === 409 ? 'Penulisnya baru mengganti isi catatan ini. Muat ulang halamannya, lalu baca lagi.' : error.message}</p>}
+      {error && !error.details.reply && !error.details.reply_pokemon && <p role="alert" className="text-danger">{error.status === 409 ? 'Penulisnya baru mengganti isi catatan ini. Muat ulang halamannya, lalu baca lagi.' : error.message}</p>}
       <History id={note.id} />
       <Dialog open={asking} onClose={() => setAsking(false)} title="Hapus catatan ini?">
         <p className="mt-3 text-muted">Catatannya hilang dari papan dan pindah ke tab Dihapus.</p>
@@ -153,7 +163,7 @@ function History({ id }: { id: string }) {
             <li key={row.id} className="py-3">
               <p><span className="font-bold">{actions[row.action]}</span> oleh {row.actor ?? 'pengunjung'}, {formatStamp(row.created_at)}</p>
               <p className="font-code text-sm text-muted wrap-anywhere">{row.ip ?? 'IP sudah dihapus'}</p>
-              {row.action === 'reviewed' ? <p>{filters[row.new_values?.status ?? 'menunggu']} {row.new_values?.reply}</p> : <p className="wrap-anywhere whitespace-pre-wrap">{row.new_values?.body ?? row.old_values?.body}{(row.new_values ?? row.old_values)?.image && ' (bergambar)'}</p>}
+              {row.action === 'reviewed' ? <p>{filters[row.new_values?.status ?? 'menunggu']} {row.new_values?.reply}{row.new_values?.reply_pokemon && ` (Pokémon ${dexNumber(row.new_values.reply_pokemon)})`}</p> : <p className="wrap-anywhere whitespace-pre-wrap">{row.new_values?.body ?? row.old_values?.body}{(row.new_values ?? row.old_values)?.image && ' (bergambar)'}{(row.new_values ?? row.old_values)?.pokemon && ` (Pokémon ${dexNumber((row.new_values ?? row.old_values)!.pokemon!)})`}</p>}
             </li>
           ))}
         </ol>

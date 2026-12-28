@@ -1,21 +1,21 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { AdminSkeleton } from '~/components/skeletons';
+import { createFileRoute } from '@tanstack/react-router';
 import { CategoryTile } from '~/components/category';
 import { Field } from '~/components/form';
-import { SaveBar, useRecordForm } from '~/components/record-form';
-import { recordLoader, savedSearch } from '~/lib/admin-record';
+import { MissingRecord, RecordDialog, useBackToList } from '~/components/record-dialog';
+import { useRecordForm } from '~/components/record-form';
+import { recordLoader } from '~/lib/admin-record';
 import { type AdminCategory, apiFetch } from '~/lib/api';
 import { categoryColors, categoryIcons } from '~/lib/category-look';
 
 export const Route = createFileRoute('/admin/kategori/$id')({
-  validateSearch: savedSearch,
   loader: ({ params }) => recordLoader<AdminCategory>('/admin/categories', params.id),
   staleTime: Infinity,
   gcTime: 0,
-  pendingComponent: AdminSkeleton,
+  pendingComponent: () => null,
+  notFoundComponent: () => <MissingRecord list="/admin/kategori" />,
   component: function CategoryPage() {
     const category = Route.useLoaderData();
-    return <CategoryForm key={category?.id ?? 'baru'} category={category} justCreated={Route.useSearch().tersimpan === true} />;
+    return <CategoryForm key={category?.id ?? 'baru'} category={category} />;
   },
 });
 
@@ -24,28 +24,29 @@ const toForm = (c: AdminCategory | null) => ({
 });
 const choice = 'relative grid place-items-center rounded-control border-2 border-transparent hover:border-field has-checked:border-primary has-checked:bg-moss has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary';
 
-function CategoryForm({ category, justCreated }: { category: AdminCategory | null; justCreated: boolean }) {
-  const router = useRouter();
+function CategoryForm({ category }: { category: AdminCategory | null }) {
+  const { done } = useBackToList('/admin/kategori');
   const record = useRecordForm<ReturnType<typeof toForm>, AdminCategory>({
     initial: toForm(category),
     record: category,
-    justCreated,
     save: async (form, saved) => (await apiFetch<{ data: AdminCategory }>(saved ? `/admin/categories/${saved.id}` : '/admin/categories', {
       method: saved ? 'PUT' : 'POST',
       // Isian kosong menjadi null, supaya API menolaknya alih-alih menganggapnya 0.
       body: JSON.stringify({ ...form, position: form.position.trim() ? Number(form.position) : null, ...(saved ? { updated_at: saved.updated_at } : {}) }),
     })).data,
-    onCreated: ({ id }) => router.navigate({ to: '/admin/kategori/$id', params: { id }, search: { tersimpan: true }, replace: true, ignoreBlocker: true }),
-    remove: async ({ id }) => {
+    onSaved: ({ name }) => done(`Tersimpan: ${name}`),
+    remove: async ({ id, name }) => {
       await apiFetch(`/admin/categories/${id}`, { method: 'DELETE' });
-      await router.navigate({ to: '/admin/kategori', ignoreBlocker: true });
+      await done(`Dihapus: ${name}`);
     },
   });
   const { form, set, saved, details } = record;
   return (
-    <form onSubmit={record.submit} noValidate className="max-w-2xl space-y-8">
-      <h1 className="flex items-center gap-4 text-4xl"><CategoryTile category={form} className="size-16 rounded-image" size={36} />{saved ? 'Edit kategori' : 'Kategori baru'}</h1>
-      <Field label="Nama" hint="Muncul di beranda dan halaman Log." errors={details.name}>{(props) => <input {...props} value={form.name} maxLength={24} onChange={(e) => set('name', e.target.value)} className="field text-xl font-bold" />}</Field>
+    <RecordDialog title={saved ? 'Edit kategori' : 'Kategori baru'} list="/admin/kategori" record={record} deleting={{ button: 'Hapus kategori', title: 'Hapus kategori ini?', text: `"${saved?.name}" akan hilang dari website. Kategori yang masih dipakai catatan nggak bisa dihapus.` }}>
+      <div className="flex items-start gap-4">
+        <CategoryTile category={form} className="mt-7.5 size-12 rounded-control" size={26} />
+        <div className="min-w-0 flex-1"><Field label="Nama" hint="Muncul di beranda dan halaman Log." errors={details.name}>{(props) => <input {...props} value={form.name} maxLength={24} onChange={(e) => set('name', e.target.value)} className="field text-xl font-bold" />}</Field></div>
+      </div>
       <fieldset>
         <legend className="mb-2 font-bold">Ikon</legend>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-1.5">
@@ -73,7 +74,6 @@ function CategoryForm({ category, justCreated }: { category: AdminCategory | nul
         <span><span className="font-bold">Tampil di galeri</span><span className="block text-sm text-muted">Catatan publik yang punya gambar cover muncul di galeri beranda.</span></span>
       </label>
       <Field label="Urutan" hint="Angka kecil muncul duluan." errors={details.position}>{(props) => <input {...props} value={form.position} inputMode="numeric" maxLength={3} onChange={(e) => set('position', e.target.value)} className="field max-w-32" />}</Field>
-      <SaveBar record={record} deleting={{ button: 'Hapus kategori', title: 'Hapus kategori ini?', text: `"${saved?.name}" akan hilang dari website. Kategori yang masih dipakai catatan nggak bisa dihapus.` }} />
-    </form>
+    </RecordDialog>
   );
 }

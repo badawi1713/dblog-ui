@@ -1,3 +1,4 @@
+import type { PokemonGender, PokemonType } from './pokemon';
 import type { NoteStyle } from './note-text';
 import { createIsomorphicFn } from '@tanstack/react-start';
 import { getRequestHeader } from '@tanstack/react-start/server';
@@ -53,6 +54,9 @@ export interface ProjectSummary {
 export interface ProjectDetail extends ProjectSummary { body_md: string }
 /** Bulan ditulis YYYY-MM. `ended` null berarti masih bekerja di sana. */
 export interface Experience { id: string; company: string; role: string; started: string; ended: string | null; summary: string; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+export interface Pokemon { number: number; name: string; types: PokemonType[]; /** HP, Attack, Defense, Sp. Atk, Sp. Def, Speed. */ stats: number[]; genders: PokemonGender[]; /** Data URI. */ sprite: string; sprite_female: string | null }
+export interface TeamMember extends Omit<Pokemon, 'genders' | 'sprite_female'> { id: string; position: number; nickname: string; /** Kosong kalau disimpan sebelum gender dicatat. */ gender: PokemonGender | null; level: number | null; reason: string; updated_at: string }
+export interface AdminTeamMember extends TeamMember { created_at: string; created_by: string | null; updated_by: string | null }
 export interface Weather {
   place: string; kind: 'cerah' | 'cerah-berawan' | 'berawan' | 'kabut' | 'gerimis' | 'hujan' | 'petir' | 'badai-angin'; is_day: boolean;
   temperature: number; humidity: number;
@@ -87,7 +91,7 @@ export type NoteStatus = 'menunggu' | 'tampil' | 'ditolak';
 export interface BoardNote {
   id: string; name: string; body: string; styles: NoteStyle[]; color: string;
   /** Balasan admin: teks atau emoji sampai 15 karakter, atau kosong. */
-  reply: string; by_admin: boolean; image: (Cover & { animated?: boolean }) | null;
+  reply: string; by_admin: boolean; image: (Cover & { animated?: boolean }) | null; pokemon: { number: number; name: string } | null; reply_pokemon: { number: number; name: string } | null;
   created_at: string;
   /** Hanya berubah saat isinya diedit. */
   updated_at: string;
@@ -98,7 +102,7 @@ export interface BoardNote {
 export interface AdminNote extends BoardNote { status: NoteStatus; reviewed_by: string | null; ip: string | null; deleted_at: string | null }
 export interface NoteLog {
   id: string; action: 'created' | 'updated' | 'reviewed' | 'deleted'; by_admin: boolean; actor: string | null; ip: string | null; created_at: string;
-  old_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean } | null; new_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean } | null;
+  old_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean; pokemon?: number | null; reply_pokemon?: number | null } | null; new_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean; pokemon?: number | null; reply_pokemon?: number | null } | null;
 }
 /** Hanya jumlahnya. Hari sebelum pencatatan dimulai tidak ikut dikirim. */
 export interface VisitorStats { today: number; total: number; since: string; days: { date: string; count: number }[] }

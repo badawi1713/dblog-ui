@@ -6,6 +6,7 @@ import { formatBytes } from '~/lib/shrink-photo';
 import { usePhoto } from '~/lib/use-photo';
 import { Field } from './form';
 import type { NoteEditorProps } from './note-editor';
+import { PokemonPicker } from './pokemon-picker';
 import { NoteImage } from './note-image';
 
 /** Kalau editornya gagal dimuat, misalnya sinyalnya putus, tulisannya tetap bisa diketik biasa. */
@@ -22,7 +23,7 @@ const previewClass = 'max-h-36 max-w-[60%] rounded-sm border-4 border-on-band ob
 /** Dipakai pengunjung dan admin. Kertasnya memakai warna yang dipilih, jadi hasilnya langsung terlihat. */
 export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?: BoardNote | undefined; hint: string; submitLabel: string; onSave: (draft: NoteDraft, photo: File | null) => Promise<void>; onCancel: () => void }) {
   const id = useId();
-  const [draft, setDraft] = useState<NoteDraft>({ name: note?.name ?? '', body: note?.body ?? '', styles: note?.styles ?? [], color: note?.color ?? 'kuning', website: '' });
+  const [draft, setDraft] = useState<NoteDraft>({ name: note?.name ?? '', body: note?.body ?? '', styles: note?.styles ?? [], color: note?.color ?? 'kuning', pokemon: note?.pokemon?.number ?? null, website: '' });
   const [error, setError] = useState<ApiError | null>(null);
   const [pending, setPending] = useState(false);
   const [picked, setPicked] = useState<File | undefined>();
@@ -82,6 +83,7 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
         )}
         <p role="status" className="mt-2 text-sm text-muted empty:hidden">{picked && (!ready ? 'Lagi menyiapkan foto…' : ready.size < picked.size ? `Dikecilkan dari ${formatBytes(picked.size)} jadi ${formatBytes(ready.size)}.` : '')}</p>
       </div>
+      <PokemonPicker label="Pokémon" hint="Boleh dikosongkan. Ketik nama atau nomornya, misalnya Pikachu atau 25." errors={details.pokemon} initial={note?.pokemon} onPick={(pokemon) => set({ pokemon })} />
       <fieldset>
         <legend className="mb-1.5 font-bold">Warna</legend>
         <div className="grid w-fit grid-cols-4 gap-2 sm:grid-cols-8">
@@ -98,7 +100,7 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
       {/* Jebakan bot. Tidak terlihat, tidak bisa difokus, dan tidak dibacakan. */}
       <div aria-hidden className="absolute -left-[9999px]"><label>Website<input name="website" tabIndex={-1} autoComplete="off" value={draft.website} onChange={(e) => set({ website: e.target.value })} /></label></div>
       <p className="text-sm text-muted">{hint}</p>
-      {error && !details.body && !details.name && !details.file && <p role="alert" className="text-danger">{error.message}</p>}
+      {error && !details.body && !details.name && !details.file && !details.pokemon && <p role="alert" className="text-danger">{error.message}</p>}
       <div className="flex justify-end gap-3">
         <button type="button" className="button button-quiet" onClick={onCancel}>Batal</button>
         <button disabled={pending || Boolean(picked && !ready) || over > 0 || gifTooBig} className="button button-primary">{pending ? 'Mengirim…' : submitLabel}</button>

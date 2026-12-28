@@ -208,9 +208,10 @@ test('mengelola proyek dan pengalaman sampai tampil di website', async ({ page, 
   await expect(page.getByLabel('Selesai')).toHaveAttribute('aria-invalid', 'true');
   await page.getByLabel('Selesai').fill('2020-01');
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page).toHaveURL(/tersimpan/);
+  await expect(page).toHaveURL('/admin/pengalaman');
   await visitor.goto('/profil');
   await expect(visitor.getByRole('heading', { name: `Posisi ${stamp}` })).toBeVisible();
+  await page.getByRole('link', { name: `Posisi ${stamp}` }).click();
   await page.getByRole('button', { name: 'Hapus', exact: true }).click();
   await page.getByRole('button', { name: 'Hapus pengalaman' }).click();
   await expect(page).toHaveURL('/admin/pengalaman');
@@ -278,8 +279,8 @@ test('kategori baru langsung dipakai catatan dan tampil di website', async ({ pa
   await expect(page.getByRole('radio', { name: 'Pesawat' })).toBeChecked();
   await page.getByRole('radio', { name: 'Merah muda' }).check();
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page).toHaveURL(/\/admin\/kategori\/[0-9a-f-]{36}/);
-  const categoryUrl = page.url();
+  await expect(page).toHaveURL('/admin/kategori');
+  const categoryUrl = (await page.getByRole('link', { name }).getAttribute('href'))!;
 
   await page.goto('/admin/catatan/baru');
   await page.getByRole('textbox', { name: 'Judul' }).fill(`Catatan ${name}`);

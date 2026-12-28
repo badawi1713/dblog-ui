@@ -5,6 +5,7 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.14.0', date: '2026-12-28', title: 'Tim Pokémon', changes: ['Tim Pokémon-ku di halaman Profil: sprite, gender, statistik, dan kelemahan timnya.', 'Timnya juga ada di paspor. Sorot atau ketuk Pokémonnya untuk melihat statistik.', 'Catatan Mading bisa ditempeli satu Pokémon pilihanmu, dan balasanku juga bisa.', 'Isi Log bisa memuat Pokémon, dan gambarnya bisa rata kiri, tengah, atau kanan.'] },
   { version: '1.13.2', date: '2026-12-28', title: 'Wrapped 2026', changes: ['Rekap sekarang bernama Wrapped, dan tombolnya ada di kartu perkenalan beranda.', 'Kartu pembuka Wrapped selebar halaman, dan memuat bulan paling produktif.', 'Daftar jam ngoding dan daftar latihan gym lebih ringkas saat dibuka.', 'Kartu perkenalan dan bintang di beranda tidak bergeser lagi saat ganti bulan.'] },
   { version: '1.13.1', date: '2026-12-28', title: 'Papan Lebih Rapat', changes: ['Catatan di papan Mading tersusun rapat, tanpa ruang kosong di bawah catatan pendek.', 'Foto di dalam catatan tersusun dua kolom yang ujungnya rata.'] },
   {

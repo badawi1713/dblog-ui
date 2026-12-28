@@ -10,12 +10,10 @@ test('perubahan di admin muncul di Aktivitas, dan tiap data menampilkan waktunya
     return send('POST', '', { company: name, role: 'Kasir', started: '2020-01' });
   }, company);
   await page.goto(`/admin/pengalaman/${id}`, { waitUntil: 'networkidle' });
-  await expect(page.getByText(/^Dibuat \d+ \S+ 20\d{2}, \d{2}\.\d{2} oleh \S+@\S+$/)).toBeVisible();
   await page.getByLabel('Posisi').fill('Manajer');
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page.getByRole('status')).toHaveText('Tersimpan.');
-
-  await page.goto('/admin/pengalaman');
+  await expect(page.getByRole('status').filter({ hasText: `Tersimpan: Manajer, ${company}` })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('listitem').filter({ hasText: company })).toContainText(/Dibuat .+ oleh .+@.+Diubah .+ oleh .+@/);
 
   await page.getByRole('link', { name: 'Aktivitas' }).click();

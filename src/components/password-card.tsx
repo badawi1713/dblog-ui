@@ -1,20 +1,21 @@
+import { LockKeyIcon } from '@phosphor-icons/react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { ApiError, apiFetch } from '~/lib/api';
 import { CodeField, Dialog, digits, focusInvalid, PasswordField } from './form';
 
-export function PasswordCard({ email }: { email: string }) {
+/** Di samping judul Profil, supaya tidak perlu digulir sampai bawah untuk menemukannya. */
+export function PasswordButton({ email }: { email: string }) {
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState('');
   return (
-    <section aria-labelledby="judul-keamanan" className="mt-12 border-t-2 border-line pt-8">
-      <h2 id="judul-keamanan" className="text-title">Keamanan Akun</h2>
-      <p className="mt-2 max-w-[60ch] text-muted">Setelah password diganti, perangkat lain yang masih login otomatis keluar.</p>
-      <button type="button" className="button button-quiet mt-4" onClick={() => { setNotice(''); setOpen(true); }}>Ganti Password</button>
-      <p role="status" className="mt-3 font-bold text-primary">{notice}</p>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p role="status" className="font-bold text-primary">{notice}</p>
+      <button type="button" className="button button-quiet px-4" onClick={() => { setNotice(''); setOpen(true); }}><LockKeyIcon aria-hidden size={20} />Ganti Password</button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Ganti Password">
+        <p className="mt-3 text-muted">Setelah password diganti, perangkat lain yang masih login otomatis keluar.</p>
         <PasswordForm email={email} onCancel={() => setOpen(false)} onDone={() => { setOpen(false); setNotice('Password sudah diganti.'); }} />
       </Dialog>
-    </section>
+    </div>
   );
 }
 

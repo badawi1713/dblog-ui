@@ -200,6 +200,7 @@
   ul { list-style: disc; } ol { list-style: decimal; }
   ul, ol { padding-left: 1.4em; } li + li { margin-top: 0.4em; } li::marker { color: var(--color-muted); }
   img { height: auto; max-width: 100%; border-radius: var(--radius-image); }
+  img[src*='/pokedex/'] { width: 128px; height: 128px; border-radius: 0; image-rendering: pixelated; }
   .photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 12px; img { width: 100%; }
     /* Dua kolom masonry, lihat lib/photo-columns.ts. Foto yang punya aspect-ratio mengisi selisih jaraknya sampai kedua ujungnya rata. */
     &:has(> div) { align-items: stretch; }
@@ -319,6 +320,18 @@ dialog {
   li > p + * { margin-top: 0.4em; }
   p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--color-muted); pointer-events: none; }
   .ProseMirror-selectednode { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+  .editor-image { cursor: grab; outline: none;
+    > span { position: relative; display: block; width: fit-content; max-width: 100%; }
+    img { display: block; }
+    &[data-sized] img { width: 100%; height: auto; }
+    &.ProseMirror-selectednode > span { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+  }
+  /* Bulatannya kecil, tapi daerah sentuhnya 44px. */
+  .editor-image-handle { position: absolute; right: -22px; bottom: -22px; display: none; width: 44px; height: 44px; cursor: nwse-resize; touch-action: none;
+    .ProseMirror-selectednode & { display: block; }
+    [data-align='kanan'] & { right: auto; left: -22px; cursor: nesw-resize; }
+    &::before { content: ''; position: absolute; inset: 13px; border: 3px solid var(--color-paper); border-radius: 50%; background: var(--color-primary); }
+  }
   .ProseMirror-gapcursor { position: absolute; display: none; pointer-events: none; &::after { content: ''; position: absolute; top: -2px; width: 20px; border-top: 2px solid var(--color-ink); } }
   &.ProseMirror-focused .ProseMirror-gapcursor { display: block; }
   .tableWrapper { max-width: 100%; overflow-x: auto; }

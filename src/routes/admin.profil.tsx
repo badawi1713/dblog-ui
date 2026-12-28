@@ -1,8 +1,10 @@
+import { TrashIcon } from '@phosphor-icons/react';
 import { createFileRoute } from '@tanstack/react-router';
 import { AdminSkeleton } from '~/components/skeletons';
 import { BodyField } from '~/components/body-field';
 import { Field } from '~/components/form';
-import { PasswordCard } from '~/components/password-card';
+import { PasswordButton } from '~/components/password-card';
+import { ScrollArea } from '~/components/scroll-area';
 import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from '~/components/record-form';
 import { apiFetch, type AdminProfile, type ProfileLink } from '~/lib/api';
 
@@ -16,7 +18,13 @@ export const Route = createFileRoute('/admin/profil')({
   pendingComponent: AdminSkeleton,
   component: function ProfilePage() {
     const { profile, email } = Route.useLoaderData();
-    return <><ProfileForm profile={profile} /><PasswordCard email={email} /></>;
+    return (
+      <>
+        {/* Di luar form profil, karena dialognya punya form sendiri. */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><h1 className="text-4xl">Profil</h1><PasswordButton email={email} /></div>
+        <ProfileForm profile={profile} />
+      </>
+    );
   },
 });
 
@@ -42,7 +50,6 @@ function ProfileForm({ profile }: { profile: AdminProfile | null }) {
     <>
       <form onSubmit={record.submit} noValidate className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
-          <h1 className="text-4xl">Profil</h1>
           <Field label="Nama" errors={details.name}>{(props) => <input {...props} {...text('name')} maxLength={80} className="field text-xl font-bold" />}</Field>
           <Field label="Pekerjaan" hint="Tampil di bawah nama, misalnya: Frontend developer." errors={details.headline}>{(props) => <input {...props} {...text('headline')} maxLength={120} className="field" />}</Field>
           <Field label="Sapaan" hint="Tampil di balon paspor, misalnya: Hello! Kosongkan kalau nggak mau ada balonnya." errors={details.greeting}>{(props) => <input {...props} {...text('greeting')} maxLength={60} className="field" />}</Field>
@@ -50,7 +57,7 @@ function ProfileForm({ profile }: { profile: AdminProfile | null }) {
           <Field label="Perkenalan" hint="Dua atau tiga kalimat. Tampil di beranda dan hasil pencarian Google." errors={details.intro}>{(props) => <textarea {...props} {...text('intro')} rows={3} maxLength={400} className="field" />}</Field>
           <BodyField label="Tentang" value={form.about_md} onChange={(value) => set('about_md', value)} errors={details.about_md} />
         </div>
-        <div className="space-y-6 lg:pt-[60px]">
+        <div className="space-y-6">
           <PictureField label="Foto" noun="foto" value={form.photo} errors={details.photo_id} onOpen={photo.open} onClear={() => set('photo', null)} />
           <Field label="Tanggal lahir" hint="Dipakai buat umur dan zodiak di paspor, plus ulang tahun di kalender Mading. Tahun lahirnya nggak ditulis di website." errors={details.birth_date}>{(props) => <input {...props} {...text('birth_date')} type="date" className="field" />}</Field>
           <Field label="Yang tampil di paspor" hint="Lambang zodiaknya selalu tampil. Pilihan lain nggak dikirim ke pengunjung." errors={details.passport_shows}>
@@ -65,16 +72,18 @@ function ProfileForm({ profile }: { profile: AdminProfile | null }) {
           <fieldset>
             <legend className="mb-1.5 font-bold">Link dan kontak</legend>
             <p className="mb-3 text-sm text-muted">Buat email, tulis mailto:nama@contoh.com. Semua orang bisa lihat link ini.</p>
-            <ul className="space-y-4">
+            <ScrollArea id="link-profil" label="Daftar link" className="max-h-88!">
+            <ul className="space-y-3">
               {form.links.map((link, i) => (
-                <li key={i} className="space-y-2 rounded-image bg-raised p-3">
+                <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-image bg-raised p-2.5">
                   <input aria-label={`Nama link ${i + 1}`} placeholder="GitHub" maxLength={30} value={link.label} onChange={(e) => setLink(i, { label: e.target.value })} className="field" />
-                  <input aria-label={`Alamat link ${i + 1}`} placeholder="https://" value={link.url} onChange={(e) => setLink(i, { url: e.target.value })} className="field" />
-                  {errorsOf(details, `links.${i}`) && <p className="text-danger">{errorsOf(details, `links.${i}`)!.join(' ')}</p>}
-                  <button type="button" className="min-h-11 px-2 font-semibold text-danger" onClick={() => set('links', form.links.filter((_, j) => j !== i))}>Hapus link</button>
+                  <button type="button" aria-label={`Hapus link ${i + 1}`} title="Hapus link" onClick={() => set('links', form.links.filter((_, j) => j !== i))} className="grid size-11 place-items-center self-center rounded-control text-danger hover:bg-paper active:translate-y-px"><TrashIcon aria-hidden size={22} /></button>
+                  <input aria-label={`Alamat link ${i + 1}`} placeholder="https://" value={link.url} onChange={(e) => setLink(i, { url: e.target.value })} className="field col-span-2" />
+                  {errorsOf(details, `links.${i}`) && <p className="col-span-2 text-danger">{errorsOf(details, `links.${i}`)!.join(' ')}</p>}
                 </li>
               ))}
             </ul>
+            </ScrollArea>
             {form.links.length < 6 && <button type="button" className="button button-quiet mt-3" onClick={() => set('links', [...form.links, { label: '', url: '' }])}>Tambah link</button>}
           </fieldset>
         </div>

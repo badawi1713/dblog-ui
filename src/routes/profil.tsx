@@ -5,9 +5,10 @@ import { ProfileSkeleton } from '~/components/skeletons';
 import { ZodiacIcon, zodiacs } from '~/components/zodiac-icon';
 import { ArrivalStamp } from '~/components/arrival-stamp';
 import { PassportMaker } from '~/components/passport-maker';
+import { PassportTeam, PokemonTeam } from '~/components/pokemon-team';
 import { ProjectList, TagRow } from '~/components/project-list';
 import { Clouds, Scenery, Stars } from '~/components/scenery';
-import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
+import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary, type TeamMember } from '~/lib/api';
 import { monthName } from '~/lib/passport-card';
 import { formatPeriod, todayInJakarta, withoutEmoji } from '~/lib/format';
 import { plainText, renderMarkdown } from '~/lib/markdown';
@@ -16,13 +17,14 @@ import { site } from '~/lib/site';
 
 export const Route = createFileRoute('/profil')({
   loader: async () => {
-    const [profile, projects, experiences, entries] = await Promise.all([
+    const [profile, projects, experiences, entries, team] = await Promise.all([
       apiFetch<{ data: Profile | null }>('/profile'),
       apiFetch<{ data: ProjectSummary[] }>('/projects'),
       apiFetch<{ data: Experience[] }>('/experiences'),
       apiFetch<Page<EntrySummary>>('/entries?per_page=1'),
+      apiFetch<{ data: TeamMember[] }>('/team'),
     ]);
-    return { today: todayInJakarta(), profile: profile.data, projects: projects.data, experiences: experiences.data, entryCount: entries.meta.total };
+    return { today: todayInJakarta(), profile: profile.data, projects: projects.data, experiences: experiences.data, entryCount: entries.meta.total, team: team.data };
   },
   head: ({ matches, loaderData }) => {
     const profile = loaderData?.profile;
@@ -38,7 +40,7 @@ export const Route = createFileRoute('/profil')({
 });
 
 function About() {
-  const { today, profile, projects, experiences, entryCount } = Route.useLoaderData();
+  const { today, profile, projects, experiences, entryCount, team } = Route.useLoaderData();
   const story = profile?.about_md || profile?.intro;
   return (
     <>
@@ -52,7 +54,7 @@ function About() {
               {story ? <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(story) }} /> : <p className="text-lead text-muted">Belum kuisi. Nanti mampir lagi, ya.</p>}
             </div>
           </div>
-          <Passport today={today} profile={profile} projects={projects.length} entries={entryCount} />
+          <Passport today={today} profile={profile} projects={projects.length} entries={entryCount} team={team} />
         </div>
         <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
       </section>
@@ -83,6 +85,8 @@ function About() {
           </div>
         </section>
       )}
+
+      {team.length > 0 && <PokemonTeam team={team} />}
 
       {profile && profile.links.length > 0 && (
         <section aria-labelledby="judul-kontak" className="shell mt-(--section-gap)">
@@ -126,7 +130,7 @@ function useTossInView() {
   return ref;
 }
 
-function Passport({ today, profile, projects, entries }: { today: string; profile: Profile | null; projects: number; entries: number }) {
+function Passport({ today, profile, projects, entries, team }: { today: string; profile: Profile | null; projects: number; entries: number; team: TeamMember[] }) {
   const card = useTossInView();
   const badge = profile ? profile.passport_badge : 'Warga db-log';
   const sign = profile?.zodiac;
@@ -168,6 +172,7 @@ function Passport({ today, profile, projects, entries }: { today: string; profil
           <ArrivalStamp date={today} className="absolute right-1 -bottom-2 size-18 animate-stamp sm:right-1.5 sm:-bottom-4 sm:size-21" />
         </div>
         {profile && profile.skills.length > 0 && <div className="px-4 py-5 sm:px-5"><TagRow names={profile.skills.slice(0, 8)} label="Keahlian" /></div>}
+        {team.length > 0 && <PassportTeam team={team} />}
         <p className="flex items-center gap-4 border-t-2 border-dashed border-line px-4 py-3 text-muted sm:px-5">
           <span className="shrink-0">{counts || site.name}</span>
           <span aria-hidden className="h-6 min-w-0 flex-1 overflow-hidden text-right font-code tracking-[0.35em] break-all">{'<'.repeat(24)}</span>

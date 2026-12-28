@@ -72,7 +72,8 @@ export function Dialog({ open, onClose, title, low = false, children }: { open: 
     if (!open && dialog?.open) dialog.close();
   }, [open]);
   return (
-    <dialog ref={ref} aria-labelledby={titleId} onClose={onClose}
+    // Kabar tutup dari browser datang terlambat. Kalau dialognya sudah dibuka lagi, kabar yang lama diabaikan.
+    <dialog ref={ref} aria-labelledby={titleId} onClose={(e) => { if (!e.currentTarget.open) onClose(); }}
       className={`${low ? 'mx-auto mt-auto mb-[max(16px,env(safe-area-inset-bottom))]' : 'm-auto'} max-h-[calc(100dvh-32px)] w-[min(480px,calc(100%-32px))] flex-col overflow-hidden rounded-panel border-2 border-line bg-paper text-ink backdrop:bg-scrim open:flex`}>
       <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-line py-2.5 pr-3 pl-6">
         <h2 id={titleId} className="min-w-0 text-title wrap-anywhere">{title}</h2>
