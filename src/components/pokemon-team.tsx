@@ -57,7 +57,7 @@ export const PassportTeam = ({ team }: { team: TeamMember[] }) => (
 
 /** Wajib ada di tiap halaman yang menampilkan sprite. */
 export const PokemonCredit = ({ className = '' }: { className?: string }) => (
-  <p className={`text-sm text-muted ${className}`}>Data dan sprite: <a href="https://pokeapi.co/" rel="noopener" className="link">PokéAPI</a>. Pokémon &copy; Nintendo, Creatures Inc., GAME FREAK inc., dan The Pokémon Company. Website ini tidak berafiliasi dengan mereka.</p>
+  <p className={`text-sm text-muted ${className}`}>Data dan sprite: <a href="https://pokeapi.co/" rel="noopener" className="link">PokéAPI</a>. Pokémon &copy; Nintendo, Creatures Inc., GAME FREAK inc., dan The Pokémon Company.</p>
 );
 
 /** Tim Pokémon pemilik, sampai enam. Tidak tampil sama sekali sebelum diisi. */
