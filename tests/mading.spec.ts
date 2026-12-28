@@ -523,3 +523,21 @@ test('isi dialog tidak bisa bergeser ke samping di layar 320 piksel', async ({ p
     expect(await page.getByRole('dialog').evaluate((el) => Math.max(...[el, ...el.children].map((part) => part.scrollWidth - part.clientWidth))), name).toBe(0);
   }
 });
+
+test('catatan di papan tersusun rapat dan urutannya tetap dari yang terbaru', async ({ page }) => {
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  const items = page.getByRole('region', { name: 'Catatan di papan' }).locator('ul[data-packed] > li');
+  await expect(items.first()).toBeVisible();
+  const boxes = await items.evaluateAll((list) => list.map((item) => { const { left, top, bottom } = item.getBoundingClientRect(); return { left: Math.round(left), top, bottom, at: item.querySelector('time')!.dateTime }; }));
+  expect(boxes.length).toBeGreaterThan(2);
+  expect(boxes.map(({ at }) => at)).toEqual(boxes.map(({ at }) => at).toSorted((a, b) => Date.parse(b) - Date.parse(a)));
+  const columns = new Map<number, typeof boxes>();
+  for (const box of boxes) columns.set(box.left, [...(columns.get(box.left) ?? []), box]);
+  for (const column of columns.values()) column.slice(1).forEach((box, i) => {
+    const gap = box.top - column[i]!.bottom;
+    expect(gap).toBeGreaterThanOrEqual(43);
+    expect(gap).toBeLessThanOrEqual(49);
+  });
+  // Tiap catatan masuk ke kolom yang paling pendek saat itu, jadi tidak ada yang mulai di atas pendahulunya.
+  boxes.slice(1).forEach((box, i) => expect(box.top).toBeGreaterThanOrEqual(boxes[i]!.top - 1));
+});

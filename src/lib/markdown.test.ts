@@ -63,6 +63,14 @@ describe('kisi foto', () => {
     expect(html).toContain('<p>Lalu pulang.</p>');
   });
 
+  it('membagi foto ke dua kolom yang rata, dan tetap kisi biasa kalau ukurannya tidak diketahui', () => {
+    const html = renderMarkdown([1, 2, 3, 4, 5].map(photo).join('\n\n'));
+    expect(html.split('</div>').map((part) => [...part.matchAll(/alt="Foto (\d)"/g)].map((m) => m[1]).join(''))).toEqual(['135', '24', '', '']);
+    expect(html.match(/aspect-ratio:/g)).toHaveLength(5);
+    const plain = renderMarkdown([photo(1), photo(2).replace('#1200x900', '')].join('\n\n'));
+    expect(plain).not.toMatch(/<div>|aspect-ratio/);
+  });
+
   it('membiarkan satu foto, foto di tengah kalimat, dan alamat luar', () => {
     for (const source of [photo(1), `Lihat ${photo(1)} dan ${photo(2)}`, '![a](https://luar.example/a.png)\n\n![b](https://luar.example/b.png)']) {
       expect(renderMarkdown(source)).not.toContain('photo-grid');

@@ -1,5 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import { mediaSrcSet } from './api';
+import { photoColumns } from './photo-columns';
 
 // html: false membuat semua tag HTML di catatan tampil sebagai teks, jadi script tidak pernah berjalan.
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
@@ -21,7 +22,7 @@ md.renderer.rules.image = (tokens, index) => {
   const size = match[1] ? ` width="${match[1]}" height="${match[2]}"` : '';
   const srcSet = match[1] && mediaSrcSet({ id, width: Number(match[1]) });
   const sources = srcSet ? ` srcset="${srcSet}" sizes="${token.meta?.gallery ? '(min-width: 64rem) 400px, 45vw' : '(min-width: 64rem) 800px, 90vw'}"` : '';
-  return `<img src="${md.utils.escapeHtml(src.split('#')[0]!)}" alt="${alt}"${size}${sources} loading="lazy" decoding="async">`;
+  return `<img src="${md.utils.escapeHtml(src.split('#')[0]!)}" alt="${alt}"${size}${sources}${typeof token.meta?.height === 'number' ? ` style="aspect-ratio:1/${token.meta.height.toFixed(4)}"` : ''} loading="lazy" decoding="async">`;
 };
 
 // Judul halaman sudah memakai h1, jadi judul di dalam catatan turun satu tingkat.
@@ -49,12 +50,21 @@ md.core.ruler.push('photo_grid', (state) => {
   };
   const result: typeof tokens = [];
   for (let i = 0; i < tokens.length;) {
-    const photos = [];
+    const photos: ReturnType<typeof photosAt> = [];
     let end = i;
     for (let own = photosAt(end); own.length > 0; own = photosAt(end)) { photos.push(...own); end += 3; }
     if (photos.length > 1) {
       for (const photo of photos) photo.meta = { gallery: true };
-      result.push(new state.Token('photo_grid_open', 'div', 1), ...tokens.slice(i, end).filter((token) => token.type === 'inline'), new state.Token('photo_grid_close', 'div', -1));
+      const sizes = photos.map((photo) => OWN_IMAGE.exec(String(photo.attrGet('src')))!);
+      const inline = (children: typeof photos) => Object.assign(new state.Token('inline', '', 0), { children });
+      result.push(new state.Token('photo_grid_open', 'div', 1));
+      // Tanpa ukuran, tingginya belum diketahui, jadi tetap kisi biasa.
+      if (sizes.every((size) => Number(size[1]) > 0 && Number(size[2]) > 0)) {
+        const { columns, heights } = photoColumns(sizes.map((size) => Number(size[2]) / Number(size[1])));
+        photos.forEach((photo, at) => { photo.meta = { gallery: true, height: heights?.[at] }; });
+        for (const column of columns) result.push(new state.Token('photo_column_open', 'div', 1), inline(column.map((at) => photos[at]!)), new state.Token('photo_column_close', 'div', -1));
+      } else result.push(inline(photos));
+      result.push(new state.Token('photo_grid_close', 'div', -1));
       i = end;
     } else {
       result.push(tokens[i]!);
@@ -65,6 +75,8 @@ md.core.ruler.push('photo_grid', (state) => {
 });
 md.renderer.rules.photo_grid_open = () => '<div class="photo-grid">';
 md.renderer.rules.photo_grid_close = () => '</div>\n';
+md.renderer.rules.photo_column_open = () => '<div>';
+md.renderer.rules.photo_column_close = () => '</div>';
 
 // Tabel lebar digeser di dalam kotaknya sendiri, bukan melebarkan halaman.
 md.renderer.rules.table_open = () => '<div class="table-scroll" tabindex="0" role="region" aria-label="Tabel"><table>';

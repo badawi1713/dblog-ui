@@ -6,6 +6,7 @@ import { Feedback } from '~/components/feedback';
 import { Dialog } from '~/components/form';
 import { MadingGuide, useFirstVisit } from '~/components/mading-guide';
 import { NoteForm } from '~/components/note-form';
+import { NoteWall } from '~/components/note-wall';
 import { Poof } from '~/components/poof';
 import { MadingSkeleton } from '~/components/skeletons';
 import { ScrollArea } from '~/components/scroll-area';
@@ -127,7 +128,7 @@ function Mading() {
               <div className="grid min-h-80 place-items-center p-6"><p className="max-w-[30ch] -rotate-1 rounded-md bg-note-yellow p-6 text-center text-lg font-bold text-tile-ink">Papannya masih kosong. Jadi yang pertama nempel, yuk!</p></div>
             ) : (
               <ScrollArea key={page} ref={board} id="papan-kata-warga" label="Catatan di papan">
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] items-start gap-x-5 gap-y-11 px-4 pt-7 pb-9 sm:px-6 sm:pt-9 sm:pb-11">
+                <NoteWall>
                   {shown.map((item, index) => (
                     <li key={item.id} className="relative" inert={moving?.id === item.id && moving.motion === 'cabut'}>
                       <StickyNote note={item} index={index} motion={moving?.id === item.id ? moving.motion : 'datang'}>
@@ -141,7 +142,7 @@ function Mading() {
                       {moving?.id === item.id && moving.motion === 'cabut' && <Poof />}
                     </li>
                   ))}
-                </ul>
+                </NoteWall>
               </ScrollArea>
             )}
           </WoodBoard>

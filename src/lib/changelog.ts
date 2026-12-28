@@ -5,6 +5,7 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.13.1', date: '2026-12-28', title: 'Papan Lebih Rapat', changes: ['Catatan di papan Mading tersusun rapat, tanpa ruang kosong di bawah catatan pendek.', 'Foto di dalam catatan tersusun dua kolom yang ujungnya rata.'] },
   {
     version: '1.13.0', date: '2026-12-28', title: 'Ada Suaranya', changes: [
       'Tombol, tempel dan hapus catatan Mading, dan simpan paspor sekarang punya suara pelan.',
