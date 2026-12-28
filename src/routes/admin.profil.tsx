@@ -46,7 +46,7 @@ function ProfileForm({ profile }: { profile: AdminProfile | null }) {
           <Field label="Nama" errors={details.name}>{(props) => <input {...props} {...text('name')} maxLength={80} className="field text-xl font-bold" />}</Field>
           <Field label="Pekerjaan" hint="Tampil di bawah nama, misalnya: Frontend developer." errors={details.headline}>{(props) => <input {...props} {...text('headline')} maxLength={120} className="field" />}</Field>
           <Field label="Sapaan" hint="Tampil di balon paspor, misalnya: Hello! Kosongkan kalau nggak mau ada balonnya." errors={details.greeting}>{(props) => <input {...props} {...text('greeting')} maxLength={60} className="field" />}</Field>
-          <Field label="Makanan atau minuman favorit" hint="Boleh pakai emoji di depan, misalnya: ☕ Kopi Susu." errors={details.favorite}>{(props) => <input {...props} {...text('favorite')} maxLength={40} className="field" />}</Field>
+          <Field label="Makanan atau minuman favorit" hint="Tampil di paspor dengan ikon bintang, misalnya: Kopi Susu." errors={details.favorite}>{(props) => <input {...props} {...text('favorite')} maxLength={40} className="field" />}</Field>
           <Field label="Perkenalan" hint="Dua atau tiga kalimat. Tampil di beranda dan hasil pencarian Google." errors={details.intro}>{(props) => <textarea {...props} {...text('intro')} rows={3} maxLength={400} className="field" />}</Field>
           <BodyField label="Tentang" value={form.about_md} onChange={(value) => set('about_md', value)} errors={details.about_md} />
         </div>

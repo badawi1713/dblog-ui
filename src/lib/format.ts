@@ -38,3 +38,6 @@ export function clock(now = new Date()): string {
 export const formatShortDay = (date: string) => shortDay.format(new Date(`${date}T00:00:00Z`));
 export const padNumber = (n: number) => String(n).padStart(3, '0');
 export const formatPeriod = (started: string, ended: string | null) => `${formatMonth(started)} sampai ${ended ? formatMonth(ended) : 'sekarang'}`;
+
+/** Emoji di depan teks dilepas, dipakai di tempat yang sudah punya ikon sendiri. */
+export const withoutEmoji = (text: string) => text.replace(/^(?:\p{Extended_Pictographic}[\p{Emoji_Modifier}\u{fe0f}\u{200d}]*)+\s*/u, '') || text;

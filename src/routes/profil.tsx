@@ -1,11 +1,11 @@
-import { LeafIcon } from '@phosphor-icons/react';
+import { BriefcaseIcon, type Icon, IdentificationCardIcon, LeafIcon, StarIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ProfileSkeleton } from '~/components/skeletons';
 import { ZodiacIcon, zodiacs } from '~/components/zodiac-icon';
 import { ProjectList, TagRow } from '~/components/project-list';
 import { Clouds, Scenery, Stars } from '~/components/scenery';
 import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
-import { formatPeriod } from '~/lib/format';
+import { formatPeriod, withoutEmoji } from '~/lib/format';
 import { plainText, renderMarkdown } from '~/lib/markdown';
 import { pageHead, siteUrlOf } from '~/lib/seo';
 import { site } from '~/lib/site';
@@ -95,6 +95,14 @@ function About() {
 }
 
 /** Susunannya terinspirasi halaman paspor di gim desa: foto berlabel, data bergaris, dan pemandangan samar. Semua gambarnya digambar sendiri. */
+/** Ikonnya sejajar dengan baris pertama, jadi tulisan yang turun baris tetap rata. */
+const Row = ({ icon: Icon, className = 'text-lg leading-snug max-[22rem]:text-base', children }: { icon: Icon; className?: string; children: string }) => (
+  <dd className={`flex gap-2 font-bold max-[22rem]:gap-1.5 ${className}`}>
+    <span className="flex h-[1lh] shrink-0 items-center text-primary"><Icon aria-hidden size={24} weight="fill" className="max-[22rem]:size-5" /></span>
+    <span className="min-w-0 wrap-break-word">{children}</span>
+  </dd>
+);
+
 function Passport({ profile, projects, entries }: { profile: Profile | null; projects: number; entries: number }) {
   const counts = [projects && `${projects} proyek`, entries && `${entries} catatan`].filter(Boolean).join(', ');
   return (
@@ -123,10 +131,10 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
               </p>
             )}
             <dl className="divide-y-2 divide-ink/15">
-              {profile?.favorite && <div className="pb-3"><dt className="sr-only">Makanan atau minuman favorit</dt><dd className="text-lg leading-snug font-bold wrap-break-word">{profile.favorite}</dd></div>}
-              {profile?.headline && <div className="py-3 first:pt-0"><dt className="sr-only">Pekerjaan</dt><dd className="text-lg leading-snug font-bold">{profile.headline}</dd></div>}
-              <div className="py-3"><dt className="sr-only">Nama</dt><dd className="font-display text-title leading-tight font-bold wrap-break-word">{profile?.name || site.owner}</dd></div>
-              {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className="flex items-center gap-2 text-lg font-bold">{profile.zodiac && <span className="text-primary" title={zodiacs[profile.zodiac].name}><ZodiacIcon sign={profile.zodiac} size={24} /><span className="sr-only">{zodiacs[profile.zodiac].name}, </span></span>}{`${profile.age} Tahun`}</dd></div>}
+              {profile?.favorite && <div className="pb-3"><dt className="sr-only">Makanan atau minuman favorit</dt><Row icon={StarIcon}>{withoutEmoji(profile.favorite)}</Row></div>}
+              {profile?.headline && <div className="py-3 first:pt-0"><dt className="sr-only">Pekerjaan</dt><Row icon={BriefcaseIcon}>{profile.headline}</Row></div>}
+              <div className="py-3"><dt className="sr-only">Nama</dt><Row icon={IdentificationCardIcon} className="font-display text-title leading-tight">{profile?.name || site.owner}</Row></div>
+              {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className="flex items-center gap-2 text-lg font-bold max-[22rem]:gap-1.5 max-[22rem]:text-base">{profile.zodiac && <span className="text-primary" title={zodiacs[profile.zodiac].name}><ZodiacIcon sign={profile.zodiac} size={24} /><span className="sr-only">{zodiacs[profile.zodiac].name}, </span></span>}{`${profile.age} Tahun`}</dd></div>}
             </dl>
           </div>
         </div>

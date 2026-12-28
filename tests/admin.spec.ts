@@ -236,13 +236,13 @@ test('profil tersimpan dan menolak tautan yang bukan https atau mailto', async (
   const html = await (await page.request.get('/profil')).text();
   expect(html).toMatch(/\d+ Tahun/);
   expect(html).toContain('Halo dari tes');
-  expect(html).toContain('☕ Kopi Susu');
+  expect(html).toContain('>Kopi Susu<');
   expect(html).toContain('title="Leo"');
   expect(html).not.toContain('2000-08-05');
   // Ulang tahunnya muncul di kalender Mading setiap tahun, tanpa ditambah sebagai acara.
   for (const year of [2027, 2028]) {
     await page.goto(`/mading?bulan=${year}-08`);
-    await expect(page.getByRole('region', { name: /^Kalender/ }).getByRole('cell', { name: /^5 ?, Ulang Tahun / })).toBeVisible();
+    await expect(page.getByRole('region', { name: /^Kalender/ }).getByRole('cell', { name: /^5 ?, Ulang Tahun Admin$/ })).toBeVisible();
   }
 });
 
