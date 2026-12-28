@@ -297,6 +297,8 @@ main:has(> .state-page):has(+ footer) { display: flex; flex-direction: column; >
 /* Gambar dari galeri berpindah dan membesar menjadi foto di halaman catatannya. */
 ::view-transition-group(.foto) { animation-duration: 380ms; animation-timing-function: var(--ease-out); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+/* Selama dialog terbuka, halaman di belakangnya diam. Tempat scrollbar dipertahankan supaya isinya tidak bergeser. */
+:root:has(dialog[open]) { overflow-y: hidden; scrollbar-gutter: stable; }
 dialog {
   transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out);
   @starting-style { &[open] { opacity: 0; scale: 0.97; } }

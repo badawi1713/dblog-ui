@@ -143,6 +143,27 @@ test('catatan baru ditempel dengan animasi, dan hilang dengan kepulan saat dihap
   await expect(page.getByRole('button', { name: 'Tempel Catatan' })).toBeFocused();
 });
 
+test('halaman di belakang dialog tidak ikut tergulir', async ({ browser }, info) => {
+  const page = await visitorPage(browser);
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Tempel Catatan' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Tempel Catatan' });
+  await expect(dialog.getByRole('textbox', { name: 'Catatan', exact: true })).toBeFocused();
+  const y = () => page.evaluate(() => scrollY);
+  const before = await y();
+  const height = page.viewportSize()!.height;
+  const cdp = await page.context().newCDPSession(page);
+  // Area gelap di luar dialog, lalu bilah judulnya.
+  const { x, y: top } = (await dialog.getByRole('heading', { name: 'Tempel Catatan' }).boundingBox())!;
+  for (const [atX, atY] of [[5, height / 2], [x + 20, top + 10]] as const) await cdp.send('Input.synthesizeScrollGesture', { x: atX, y: atY, yDistance: -300, speed: 1500, gestureSourceType: info.project.name === 'hp' ? 'touch' : 'mouse' });
+  expect(await y()).toBe(before);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.mouse.move(5, height / 2);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(y).toBeGreaterThan(before);
+});
+
 test('GIF di Mading bergerak, dan berhenti saat animasinya dijeda', async ({ browser }, info) => {
   const page = await visitorPage(browser);
   const errors: string[] = [];

@@ -26,7 +26,11 @@ export default function NoteEditor({ label, value, onChange, paper, invalid, des
     autofocus: 'end',
     injectCSS: false,
     onUpdate: ({ editor: e }) => latest.current(fromEditor(e.getJSON())),
-    editorProps: { attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, 'aria-invalid': String(invalid), 'aria-describedby': describedBy } },
+    editorProps: {
+      // ProseMirror memakai Escape untuk memilih paragraf, padahal di sini tugasnya menutup dialog.
+      handleDOMEvents: { keydown: (_, event) => event.key === 'Escape' },
+      attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, 'aria-invalid': String(invalid), 'aria-describedby': describedBy },
+    },
   });
   const state = useEditorState({
     editor,
