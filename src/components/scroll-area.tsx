@@ -19,7 +19,9 @@ export function ScrollArea({ id, label, main = false, className = '', ref, child
   const [more, setMore] = useState({ above: false, below: false });
   useImperativeHandle(ref, () => box.current!);
   const measure = () => {
-    const { scrollTop, scrollHeight, clientHeight } = box.current!;
+    // Saat pindah halaman, pengamatnya masih bisa memanggil ini sesaat setelah kotaknya hilang.
+    if (!box.current) return;
+    const { scrollTop, scrollHeight, clientHeight } = box.current;
     const above = scrollTop > NEAR_EDGE;
     const below = scrollHeight - clientHeight - scrollTop > NEAR_EDGE;
     setMore((old) => (old.above === above && old.below === below ? old : { above, below }));
