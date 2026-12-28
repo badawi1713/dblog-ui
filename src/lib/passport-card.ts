@@ -13,6 +13,8 @@ export const cardColors: Record<string, { label: string; frame: string; paper: s
   pink: { label: 'Pink', frame: 'bg-tile-pink', paper: 'bg-note-pink' },
   oranye: { label: 'Oranye', frame: 'bg-tile-coral', paper: 'bg-note-peach' },
   kuning: { label: 'Kuning', frame: 'bg-tile-yellow', paper: 'bg-note-yellow' },
+  putih: { label: 'Putih', frame: 'bg-tile-white', paper: 'bg-note-white' },
+  'abu-abu': { label: 'Abu-abu', frame: 'bg-tile-gray', paper: 'bg-note-ash' },
 };
 
 export const MAX_SKILLS = 8;

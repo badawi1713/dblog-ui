@@ -26,7 +26,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Radius 14, 20, dan 32 | Tombol dan isian, gambar, lalu panel |
 | Bagian tanpa isi disembunyikan | Portofolio tidak menampilkan kotak kosong atau data karangan |
 | Papan kayu Mading digambar sendiri: papan, serat, dan mata kayu | Permintaan owner. Warnanya dari batang di logo, dan menggelap di tema gelap |
-| Enam warna pastel kertas tempel, sama di kedua tema | Permintaan owner. Penulis memilih sendiri, dan tulisannya selalu tinta gelap supaya terbaca |
+| Enam warna pastel dan dua warna netral (putih, abu-abu) untuk kertas tempel, sama di kedua tema | Permintaan owner. Penulis memilih sendiri, dan tulisannya selalu tinta gelap supaya terbaca |
 | Emoji hanya di balasan, isi yang diketik orang, dan satu di ajakan menulis Mading | Balasan singkat, teks atau emoji sampai 15 karakter, dan emoji di ajakan itu adalah pilihan owner. Ikon antarmuka tetap Phosphor |
 | Tombol Kritik dan Saran memakai garis tepi, bukan warna penuh, dan tulisannya selalu tampil di samping ikon | Tempel Catatan tetap aksi utama Mading. Ikon balon saja mudah dikira tombol chat |
 | Jumlah pengunjung di kertas pastel dengan selotip | Permintaan owner. Selotip membedakannya dari catatan pengunjung yang memakai pin. Hari sebelum pencatatan dimulai tidak digambar, supaya tidak terbaca sebagai nol |

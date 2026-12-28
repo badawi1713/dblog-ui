@@ -84,7 +84,7 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
       </div>
       <fieldset>
         <legend className="mb-1.5 font-bold">Warna</legend>
-        <div className="flex flex-wrap gap-1.5 sm:gap-2">
+        <div className="grid w-fit grid-cols-4 gap-2 sm:grid-cols-8">
           {Object.entries(noteColors).map(([key, { className, label }]) => (
             <label key={key} title={label} className={`relative size-11 cursor-pointer rounded-control border-2 border-field has-checked:border-primary has-checked:outline-3 has-checked:outline-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary ${className}`}>
               <input type="radio" name="color" value={key} checked={draft.color === key} onChange={() => set({ color: key })} className="absolute inset-0 cursor-pointer appearance-none rounded-control outline-none" />

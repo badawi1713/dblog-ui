@@ -70,7 +70,7 @@ export function PassportMaker({ className }: { className: string }) {
           <p>Semua yang ada di kartu bisa kamu ganti. Foto dan tulisanmu nggak dikirim ke mana-mana, cuma diolah di browsermu.</p>
           <fieldset>
             <legend className="mb-1.5 font-bold">Warna Kartu</legend>
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+            <div className="grid w-fit grid-cols-4 gap-2 sm:grid-cols-8">
               {Object.entries(cardColors).map(([key, { label, frame: tile }]) => (
                 <label key={key} title={label} className={`relative size-11 cursor-pointer rounded-control border-2 border-field has-checked:border-primary has-checked:outline-3 has-checked:outline-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary ${tile}`}>
                   <input type="radio" name="color" value={key} checked={card.color === key} onChange={() => set({ color: key })} className="absolute inset-0 cursor-pointer appearance-none rounded-control outline-none" />

@@ -9,6 +9,8 @@ export const noteColors: Record<string, { className: string; label: string }> = 
   hijau: { className: 'bg-note-green', label: 'Hijau' },
   ungu: { className: 'bg-note-lilac', label: 'Ungu' },
   persik: { className: 'bg-note-peach', label: 'Persik' },
+  putih: { className: 'bg-note-white', label: 'Putih' },
+  'abu-abu': { className: 'bg-note-gray', label: 'Abu-abu' },
 };
 
 export interface NoteDraft { name: string; body: string; styles: NoteStyle[]; color: string; website: string; image?: 'lepas' }

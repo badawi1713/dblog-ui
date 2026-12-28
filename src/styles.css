@@ -55,6 +55,8 @@
   --color-tile-sky: #a5cdf3;
   --color-tile-pink: #f5b5d0;
   --color-tile-sand: #e2cc9a;
+  --color-tile-white: #e8e0d0;
+  --color-tile-gray: #a8a49c;
   /* Kertas tempel di Mading. Pastel dan sama di kedua tema, jadi tulisannya selalu tinta gelap. */
   --color-note-yellow: #fff0a6;
   --color-note-pink: #ffd6e2;
@@ -62,6 +64,10 @@
   --color-note-green: #d6f0c6;
   --color-note-lilac: #e4d9fa;
   --color-note-peach: #ffdfc4;
+  --color-note-white: #faf6ec;
+  --color-note-gray: #c2beb6;
+  /* Lebih muda dari note-gray, supaya isi paspor lepas dari bingkainya. */
+  --color-note-ash: #dcd9d2;
   /* Papan kayu: warna batang dari logo, digelapkan di malam hari. */
   --color-wood: light-dark(#e6bf85, #6a4930);
   --color-wood-grain: light-dark(#d3a261, #593b26);
