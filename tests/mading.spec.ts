@@ -127,6 +127,8 @@ test('Mading muat di layar 320 piksel', async ({ page }) => {
 test('catatan baru ditempel dengan animasi, dan hilang dengan kepulan saat dihapus', async ({ browser }, info) => {
   const page = await visitorPage(browser);
   const text = `Gerak ${info.project.name} ${Date.now()}`;
+  const sounds: string[] = [];
+  page.on('response', (r) => { if (r.url().includes('/suara/')) sounds.push(new URL(r.url()).pathname); });
   await page.goto('/mading', { waitUntil: 'networkidle' });
   // Yang sudah ada di papan tidak ikut bergerak.
   await expect(page.locator('.animate-stick')).toHaveCount(0);
@@ -135,10 +137,13 @@ test('catatan baru ditempel dengan animasi, dan hilang dengan kepulan saat dihap
   await page.getByRole('dialog').getByRole('button', { name: 'Kirim' }).click();
   await expect(page.locator('.animate-stick')).toHaveText(new RegExp(text));
   await expect(page.locator('.animate-stick')).toHaveCount(1);
+  await expect.poll(() => sounds).toContain('/suara/tempel.mp3');
+  expect(sounds).not.toContain('/suara/hapus.mp3');
   await noteOf(page, text).getByRole('button', { name: 'Hapus' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Hapus Catatan' }).click();
   await expect(page.locator('.animate-poof')).toHaveCount(1);
   await expect(noteOf(page, text)).toHaveCount(0);
+  expect(sounds).toContain('/suara/hapus.mp3');
   await expect(page.locator('.animate-poof')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Tempel Catatan' })).toBeFocused();
 });
@@ -370,7 +375,9 @@ test('paspor pengunjung diedit di kartunya dan disimpan sebagai PNG 9:16 tanpa m
   await page.getByRole('button', { name: 'Kustom Paspormu' }).click();
   const dialog = page.getByRole('dialog', { name: 'Kustom Paspormu' });
   const sent: string[] = [];
-  page.on('request', (request) => { if (/^https?:/.test(request.url()) && !/\.(js|css|woff2)(\?|$)/.test(request.url()) && !request.url().includes('/pantau/')) sent.push(request.url()); });
+  // Mengambil suara dan ikon tab dari website sendiri tidak membawa isi paspor.
+  const ownFile = (request: { method(): string; url(): string }) => request.method() === 'GET' && /^http:\/\/[^/]+\/(suara\/\w+\.mp3|favicon\.svg\?v=\d+)$/.test(request.url());
+  page.on('request', (request) => { if (!ownFile(request) && /^https?:/.test(request.url()) && !/\.(js|css|woff2)(\?|$)/.test(request.url()) && !request.url().includes('/pantau/')) sent.push(request.url()); });
   await expect(dialog.getByLabel('Tulisan di bawah kartu')).toHaveAttribute('placeholder', 'Catatan (opsional)');
   await expect(dialog.getByLabel('Judul kartu')).toHaveValue('Paspor');
   await expect(dialog.getByLabel('Label di foto')).toHaveValue('Warga db-log');

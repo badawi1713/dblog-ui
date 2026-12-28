@@ -9,8 +9,10 @@ import { currentVersion } from '~/lib/changelog';
 import { todayInJakarta } from '~/lib/format';
 import { site } from '~/lib/site';
 import { BackToTop } from './back-to-top';
+import { playButton } from '~/lib/sound';
 import { MotionToggle } from './motion-toggle';
 import { HeaderClouds, Scenery, Stars } from './scenery';
+import { SoundToggle } from './sound-toggle';
 import { ThemeToggle } from './theme-toggle';
 
 const links = [
@@ -46,7 +48,7 @@ function FooterLinks({ links: profileLinks }: { links: ProfileLink[] }) {
 
 export function SiteShell({ children, profileLinks }: { children: ReactNode; profileLinks: ProfileLink[] }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col" onClickCapture={playButton}>
       <a href="#isi" className="button button-primary fixed top-2 left-2 z-20 -translate-y-20 focus:translate-y-0">Langsung ke isi</a>
       <header id="atas" tabIndex={-1} className="relative bg-sky outline-none"><Stars className="inset-x-0 inset-y-2" /><HeaderClouds /><div className="shell relative flex h-16 items-center justify-between gap-4 sm:h-24">
         <Link to="/" className="flex min-h-11 items-center gap-2.5 font-display text-2xl font-bold hover:text-primary"><img src={site.icon} alt="" width={36} height={36} />{site.name}</Link>
@@ -60,7 +62,7 @@ export function SiteShell({ children, profileLinks }: { children: ReactNode; pro
               ))}
             </ul>
           </nav>
-          <div className="flex"><MotionToggle /><ThemeToggle /></div>
+          <div className="flex"><SoundToggle /><MotionToggle /><ThemeToggle /></div>
         </div>
       </div></header>
       <main id="isi" tabIndex={-1} className="flex-1 outline-none">{children}</main>

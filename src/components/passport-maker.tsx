@@ -3,6 +3,7 @@ import { type FormEvent, type InputHTMLAttributes, useRef, useState } from 'reac
 import { type Shown, birthInfo, cardColors, fileNameOf, MAX_SKILLS, type PassportCard, parseSkills } from '~/lib/passport-card';
 import { drawPassport, savePassport } from '~/lib/passport-image';
 import { formatStampDate, today } from '~/lib/format';
+import { play } from '~/lib/sound';
 import { usePhoto } from '~/lib/use-photo';
 import { ArrivalStamp } from './arrival-stamp';
 import { Dialog } from './form';
@@ -54,7 +55,9 @@ export function PassportMaker({ className }: { className: string }) {
         icons: { star: path('star'), job: path('job'), name: path('name'), leaf: path('leaf') },
         birth: birth && { path: zodiacs[birth.sign].path, text: birthTexts[card.shown] },
       };
-      setStatus(done[await savePassport(await drawPassport(card, preview, look), fileNameOf(card.name))]);
+      const image = await drawPassport(card, preview, look);
+      void play('jepret');
+      setStatus(done[await savePassport(image, fileNameOf(card.name))]);
     } catch {
       setError('Gambarnya belum jadi. Coba lagi, ya.');
     } finally {

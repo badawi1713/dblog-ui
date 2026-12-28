@@ -39,6 +39,8 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Grafik gym mulai dari nol, dan jarak titiknya mengikuti tanggal | Kenaikan beban tidak terlihat lebih besar dari kenyataannya, dan masa libur kelihatan |
 | Kalender bulan di kolom kiri halaman catatan, hanya di layar lebar | Owner menunjukkan catatan pendek terlihat kosong di kiri. Di HP tidak ada kolom kiri |
 | Tautan sebelum dan sesudahnya tetap di kategori yang sama | Pembaca catatan cafe lanjut ke cafe lain, bukan ke catatan ngoding otomatis |
+| Suara pendek dan pelan, hanya di tombol, Mading, dan paspor. Tautan menu dan tombol editor diam | Permintaan owner 2026-12-28, asal tidak mengganggu. Yang ditekan terus-menerus akan cepat bikin capek |
+| Suara menyala dari awal, dengan tombol mati di header | Baru berbunyi setelah pengunjung menekan sesuatu, dan pilihannya diingat |
 | Foto catatan berbingkai polaroid dengan selotip | Permintaan owner. Foto tampil utuh dengan tanggalnya, seperti foto yang ditempel di buku harian |
 | Scrollbar tipis berwarna tema | Permintaan owner |
 

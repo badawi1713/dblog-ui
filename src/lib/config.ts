@@ -4,6 +4,7 @@ import { getCookie } from '@tanstack/react-start/server';
 export type Theme = 'terang' | 'gelap';
 export const THEME_COOKIE = 'tema';
 export const MOTION_COOKIE = 'gerak';
+export const SOUND_COOKIE = 'suara';
 /** Tanpa masa berlaku, jadi hilang saat browser ditutup. */
 export const SPLASH_COOKIE = 'pembuka';
 export const GUIDE_COOKIE = 'panduan-mading';
@@ -19,6 +20,7 @@ export const getConfig = createServerFn({ method: 'GET' }).handler(() => {
     umami: id ? { id, host: new URL('/umami', siteUrl).href } : null,
     theme: theme === 'terang' || theme === 'gelap' ? (theme as Theme) : null,
     paused,
+    silent: getCookie(SOUND_COOKIE) === 'mati',
     splash: !paused && getCookie(SPLASH_COOKIE) === undefined,
   };
 });

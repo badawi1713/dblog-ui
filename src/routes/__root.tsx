@@ -57,9 +57,10 @@ function Root() {
 function Document({ children }: { children: ReactNode }) {
   const theme = Route.useLoaderData({ select: (config) => config?.theme }) ?? undefined;
   const paused = Route.useLoaderData({ select: (config) => config?.paused });
+  const silent = Route.useLoaderData({ select: (config) => config?.silent });
   return (
     // Tema bisa diganti di browser sebelum React siap, jadi perbedaan atribut di sini wajar.
-    <html lang="id" data-theme={theme} data-motion={paused ? 'jeda' : undefined} suppressHydrationWarning>
+    <html lang="id" data-theme={theme} data-motion={paused ? 'jeda' : undefined} data-suara={silent ? 'mati' : undefined} suppressHydrationWarning>
       <head><HeadContent /></head>
       <body>{children}<Scripts /></body>
     </html>

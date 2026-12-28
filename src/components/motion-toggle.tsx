@@ -18,7 +18,7 @@ export function MotionToggle() {
   const label = paused ? 'Jalankan animasi' : 'Jeda animasi';
   const Icon = paused ? PlayIcon : PauseIcon;
   return (
-    <button type="button" onClick={toggle} aria-label={label} title={label}
+    <button type="button" data-suara-tombol onClick={toggle} aria-label={label} title={label}
       className="grid size-11 place-items-center rounded-control text-muted hover:bg-raised hover:text-ink active:translate-y-px motion-reduce:hidden">
       <Icon aria-hidden size={20} />
     </button>

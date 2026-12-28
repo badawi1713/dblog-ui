@@ -10,6 +10,7 @@ import { type AdminNote, ApiError, apiFetch, type NoteLog, type NoteStatus, type
 import { formatStamp } from '~/lib/format';
 import { type NoteDraft, noteBody } from '~/lib/mading';
 import { MAX_REPLY, visibleLength, withEmoji } from '~/lib/reply';
+import { play } from '~/lib/sound';
 
 const filters = { menunggu: 'Menunggu', tampil: 'Tampil', ditolak: 'Ditolak', dihapus: 'Dihapus' } as const;
 type Filter = keyof typeof filters;
@@ -38,6 +39,7 @@ function AdminBoard() {
   const [writing, setWriting] = useState(false);
   async function create(draft: NoteDraft, photo: File | null) {
     await apiFetch('/admin/board/notes', { method: 'POST', body: noteBody(draft, photo), signal: AbortSignal.timeout(120_000) });
+    void play('tempel');
     setWriting(false);
     await router.navigate({ to: '/admin/mading', search: { status: 'tampil' } });
     await router.invalidate();
@@ -126,7 +128,7 @@ function Review({ note }: { note: AdminNote }) {
         <p className="mt-3 text-muted">Catatannya hilang dari papan dan pindah ke tab Dihapus.</p>
         <div className="mt-6 flex justify-end gap-3">
           <button type="button" className="button button-quiet" onClick={() => setAsking(false)}>Batal</button>
-          <button type="button" disabled={pending} className="button border-2 border-danger text-danger hover:bg-raised" onClick={() => run(() => apiFetch(`/admin/board/notes/${note.id}`, { method: 'DELETE' }), 'Dihapus.')}>Hapus Catatan</button>
+          <button type="button" disabled={pending} className="button border-2 border-danger text-danger hover:bg-raised" onClick={() => run(async () => { await apiFetch(`/admin/board/notes/${note.id}`, { method: 'DELETE' }); void play('hapus'); }, 'Dihapus.')}>Hapus Catatan</button>
         </div>
       </Dialog>
     </div>

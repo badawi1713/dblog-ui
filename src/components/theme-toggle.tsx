@@ -17,7 +17,7 @@ export function ThemeToggle() {
     document.cookie = `${THEME_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
   }
   return (
-    <button type="button" onClick={toggle} aria-label="Ganti tema terang atau gelap"
+    <button type="button" data-suara-tombol onClick={toggle} aria-label="Ganti tema terang atau gelap"
       className="-mr-3 grid size-11 place-items-center rounded-control text-muted hover:bg-raised hover:text-ink active:translate-y-px">
       <SunIcon aria-hidden size={20} className="sun" />
       <MoonIcon aria-hidden size={20} className="moon" />

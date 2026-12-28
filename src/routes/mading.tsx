@@ -17,6 +17,7 @@ import { calm } from '~/lib/calm';
 import { ApiError, apiFetch, type BoardNote, type CalendarEvent, type Page, query, type VisitorStats } from '~/lib/api';
 import { todayInJakarta } from '~/lib/format';
 import { arrangeNotes, monthRange, type NoteDraft, noteBody } from '~/lib/mading';
+import { play } from '~/lib/sound';
 import { pageHead, siteUrlOf } from '~/lib/seo';
 
 interface Search { bulan?: string | undefined; halaman?: number | undefined }
@@ -78,6 +79,7 @@ function Mading() {
 
   async function save(draft: NoteDraft, photo: File | null) {
     const { data } = await apiFetch<{ data: BoardNote }>(note ? `/board/notes/${note.id}` : '/board/notes', { method: note ? 'PUT' : 'POST', body: noteBody(draft, photo), signal: AbortSignal.timeout(120_000) });
+    if (!note) void play('tempel');
     setEditing(null);
     setMoving(note ? null : { id: data.id, motion: 'tempel' });
     setNotice(note ? 'Tersimpan. Kalau isinya berubah, catatanmu aku cek lagi sebelum tampil.' : 'Terkirim, makasih! Catatanmu tampil di papan setelah aku cek.');
@@ -93,6 +95,7 @@ function Mading() {
       return setFailed(error instanceof ApiError ? error.message : 'Belum terhapus. Coba lagi, ya.');
     }
     setRemoving(null);
+    void play('hapus');
     setMoving({ id: target.id, motion: 'cabut' });
     if (!calm()) await new Promise((done) => setTimeout(done, POOF_MS));
     await router.invalidate();

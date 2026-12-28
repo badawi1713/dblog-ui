@@ -6,6 +6,12 @@ export interface Release { version: string; date: string; title: string; changes
  */
 export const releases: [Release, ...Release[]] = [
   {
+    version: '1.13.0', date: '2026-12-28', title: 'Ada Suaranya', changes: [
+      'Tombol, tempel dan hapus catatan Mading, dan simpan paspor sekarang punya suara pelan.',
+      'Suaranya bisa dimatikan dari ikon speaker di kanan atas, dan pilihannya diingat.',
+    ],
+  },
+  {
     version: '1.12.0', date: '2026-12-28', title: 'Rekap 2026', changes: [
       'Ada rekap setahun: kalender, jam ngoding, gym, dan satu foto tiap bulan.',
       'Progres Gym menampilkan beban tiap gerakan dan rekornya.',
