@@ -118,15 +118,14 @@ export function PassportMaker({ className }: { className: string }) {
                 <p id="petunjuk-keahlian" className="mt-1 text-sm">Contoh: Menyeduh kopi, Main gitar. Paling banyak {MAX_SKILLS}.</p>
                 {skills.length > 0 && <ul aria-label="Keahlian di kartu" className="mt-3 flex flex-wrap gap-2">{skills.map((name) => <li key={name} className={`max-w-full rounded-pill px-3.5 py-1 font-bold wrap-break-word ${paper}`}>{name}</li>)}</ul>}
               </div>
-              <div className="border-t-2 border-dashed border-tile-ink/30 px-4 py-2"><CardInput label="Tulisan di bawah kartu" placeholder="Catatan kecil (boleh kosong)" {...bind('footer', 24)} /></div>
+              <div className="border-t-2 border-dashed border-tile-ink/30 px-4 py-2"><CardInput label="Tulisan di bawah kartu" placeholder="Catatan (opsional)" {...bind('footer', 24)} /></div>
             </div>
           </div>
           <p role="status" className="text-sm empty:hidden">{picked && !ready ? 'Lagi menyiapkan foto…' : status}</p>
           {(error || unreadable) && <p id="galat-paspor" role="alert" className="text-danger">{error || 'Fotonya nggak bisa dibaca. Coba yang JPG atau PNG.'}</p>}
-          <div className="flex items-end justify-between gap-3">
-            <ArrivalStamp date={now} className="size-20 shrink-0" />
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <ArrivalStamp date={now} className="size-20 shrink-0 max-[22rem]:size-14" />
             <div className="flex flex-wrap justify-end gap-3">
-            <button type="button" className="button button-quiet" onClick={() => setOpen(false)}>Tutup</button>
             <button disabled={pending || Boolean(picked && !ready)} className="button button-primary"><DownloadSimpleIcon aria-hidden size={20} weight="bold" />{pending ? 'Menggambar…' : 'Simpan Gambar'}</button>
             </div>
           </div>

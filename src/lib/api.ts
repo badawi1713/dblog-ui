@@ -1,3 +1,4 @@
+import type { NoteStyle } from './note-text';
 import { createIsomorphicFn } from '@tanstack/react-start';
 import { getRequestHeader } from '@tanstack/react-start/server';
 
@@ -61,7 +62,7 @@ export interface CalendarEvent {
 export interface AdminEvent extends CalendarEvent { created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 export type NoteStatus = 'menunggu' | 'tampil' | 'ditolak';
 export interface BoardNote {
-  id: string; name: string; body: string; color: string;
+  id: string; name: string; body: string; styles: NoteStyle[]; color: string;
   /** Balasan admin: teks atau emoji sampai 15 karakter, atau kosong. */
   reply: string; by_admin: boolean; image: Cover | null;
   created_at: string;

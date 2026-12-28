@@ -5,6 +5,7 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.8.0', date: '2026-12-28', title: 'Editor Mading', changes: ['Catatan di Mading bisa pakai tulisan tebal, miring, coret, dan daftar.', 'Ada tombol emoji di editor.', 'Judul dialog tetap kelihatan saat digulir, dan ada tombol X buat menutup.'] },
   { version: '1.7.0', date: '2026-12-28', title: 'Kustom Paspormu', changes: ['Bikin paspormu sendiri di Profil, lalu simpan jadi gambar.', 'Foto dan tulisanmu nggak dikirim ke server.', 'Paspor sekarang dapat stempel kedatangan.'] },
   { version: '1.6.0', date: '2026-12-28', title: 'Fakta Hari Ini', changes: ['Di Mading ada tiga fakta yang berganti tiap hari, lengkap dengan sumbernya.', 'Paspor di Profil dilempar masuk seperti kartu.'] },
   { version: '1.5.0', date: '2026-12-28', title: 'Kritik dan Saran', changes: ['Di Mading ada tombol buat mengirim kritik dan saran secara anonim.', 'Di Mading ada jumlah pengunjung website, hari ini dan sejak dihitung.', 'Catatan di papan muncul satu per satu seperti ditempel.', 'Di kalender, libur beberapa hari ditulis per tanggal, misalnya 10/11.'] },

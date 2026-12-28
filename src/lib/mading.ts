@@ -1,4 +1,5 @@
 import type { BoardNote, CalendarEvent } from './api';
+import type { NoteStyle } from './note-text';
 
 /** Warna pastelnya sama di kedua tema, jadi tulisannya selalu tinta gelap. Daftarnya sama dengan NOTE_COLORS di backend. */
 export const noteColors: Record<string, { className: string; label: string }> = {
@@ -10,13 +11,13 @@ export const noteColors: Record<string, { className: string; label: string }> = 
   persik: { className: 'bg-note-peach', label: 'Persik' },
 };
 
-export interface NoteDraft { name: string; body: string; color: string; website: string; image?: 'lepas' }
+export interface NoteDraft { name: string; body: string; styles: NoteStyle[]; color: string; website: string; image?: 'lepas' }
 
 /** Catatan bergambar dikirim sebagai formulir, yang tanpa gambar cukup JSON. */
 export function noteBody(draft: NoteDraft, photo: File | null): string | FormData {
   if (!photo) return JSON.stringify(draft);
   const form = new FormData();
-  for (const [key, value] of Object.entries(draft)) form.set(key, value);
+  for (const [key, value] of Object.entries(draft)) form.set(key, typeof value === 'string' ? value : JSON.stringify(value));
   form.set('file', photo);
   return form;
 }

@@ -8,7 +8,7 @@ export const ArrivalStamp = ({ date, className = '' }: { date: string; className
   <svg role="img" aria-label={`Stempel kedatangan, ${formatStampDate(date)}`} viewBox="0 0 120 120" className={`pointer-events-none -rotate-12 fill-none stroke-stamp text-stamp ${className}`}>
     <circle cx="60" cy="60" r="56" strokeWidth="4" strokeDasharray="96 3 58 2 121 4 40 28" strokeDashoffset="14" />
     <circle cx="60" cy="60" r="49" strokeWidth="1.5" />
-    <path d={logoOutline} transform="translate(39 13) scale(1.05)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    <g className="fill-stamp stroke-none font-display font-bold" textAnchor="middle"><text x="60" y="72" fontSize="21">ARRIVED</text><text x="60" y="87.5" fontSize="14">{formatStampDate(date)}</text></g>
+    <path d={logoOutline} transform="translate(39 11.5) scale(1.05)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <g className="fill-stamp stroke-none font-display font-bold" textAnchor="middle"><text x="60" y="70" fontSize="21">ARRIVED</text><text x="60" y="85.5" fontSize="14">{formatStampDate(date)}</text><text x="60" y="101" fontSize="11">db-log</text></g>
   </svg>
 );

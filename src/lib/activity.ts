@@ -23,10 +23,10 @@ const fields: Record<string, string> = {
   summary: 'Ringkasan', role: 'Peran', year: 'Tahun', stack: 'Teknologi', url: 'Alamat website', repo_url: 'Alamat kode',
   company: 'Tempat', started: 'Mulai', ended: 'Selesai',
   headline: 'Pekerjaan', greeting: 'Sapaan', favorite: 'Favorit', intro: 'Perkenalan', about_md: 'Tentang', skills: 'Keahlian', links: 'Link', photo_id: 'Foto', birth_date: 'Tanggal lahir',
-  kind: 'Jenis', starts_on: 'Mulai', ends_on: 'Selesai', start_time: 'Jam', note: 'Keterangan', body: 'Isi', reply: 'Balasan', image: 'Gambar', image_replaced: 'Gambar',
+  kind: 'Jenis', starts_on: 'Mulai', ends_on: 'Selesai', start_time: 'Jam', note: 'Keterangan', body: 'Isi', styles: 'Format tulisan', reply: 'Balasan', image: 'Gambar', image_replaced: 'Gambar',
 };
-/** Nilainya tidak berguna dibaca (id gambar) atau sengaja tidak dicatat (tanggal lahir). */
-const silent = new Set(['cover_id', 'photo_id', 'birth_date', 'image_replaced']);
+/** Nilainya tidak berguna dibaca (id gambar, posisi huruf) atau sengaja tidak dicatat (tanggal lahir). */
+const silent = new Set(['styles', 'cover_id', 'photo_id', 'birth_date', 'image_replaced']);
 
 /** Perubahan tanpa akun admin datang dari pengunjung Mading, percobaan login, atau perintah di server. */
 export const actorOf = ({ actor, type, action }: Pick<Activity, 'actor' | 'type' | 'action'>) =>
@@ -44,6 +44,6 @@ function show(value: unknown): string {
 export function changedFields({ action, old_values: before, new_values: after }: Pick<Activity, 'action' | 'old_values' | 'new_values'>) {
   if ((action !== 'updated' && action !== 'reviewed') || !before || !after) return [];
   return Object.keys(after)
-    .filter((key) => silent.has(key) || typeof after[key] === 'object' || JSON.stringify(before[key]) !== JSON.stringify(after[key]))
+    .filter((key) => (key !== 'styles' && silent.has(key)) || (key !== 'styles' && typeof after[key] === 'object') || JSON.stringify(before[key]) !== JSON.stringify(after[key]))
     .map((key) => ({ key, label: fields[key] ?? key, values: silent.has(key) ? null : { from: show(before[key]), to: show(after[key]) } }));
 }

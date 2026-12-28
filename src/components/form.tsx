@@ -1,4 +1,4 @@
-import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react';
+import { EyeIcon, EyeSlashIcon, XIcon } from '@phosphor-icons/react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 interface FieldProps {
@@ -59,17 +59,27 @@ export const digits = (value: unknown) => String(value).replace(/\s/g, '');
 /** Memakai <dialog> bawaan browser: fokus terkurung di dalam dan Escape menutupnya. */
 export function Dialog({ open, onClose, title, low = false, children }: { open: boolean; onClose: () => void; title: string; /** Menempel di bawah layar, dekat jempol. */ low?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useEffect(() => {
     const dialog = ref.current;
-    if (open && !dialog?.open) dialog?.showModal();
+    if (open && !dialog?.open) {
+      dialog?.showModal();
+      // Tombol X ada paling depan, padahal yang dibutuhkan duluan adalah isian atau tombol pertama di isinya.
+      if (!body.current?.querySelector('[autofocus]')) body.current?.querySelector<HTMLElement>('input, textarea, select, button, a[href]')?.focus();
+      body.current?.scrollTo(0, 0);
+    }
     if (!open && dialog?.open) dialog.close();
   }, [open]);
   return (
     <dialog ref={ref} aria-labelledby={titleId} onClose={onClose}
-      className={`${low ? 'mx-auto mt-auto mb-[max(16px,env(safe-area-inset-bottom))]' : 'm-auto'} w-[min(480px,calc(100%-32px))] rounded-panel border-2 border-line bg-paper p-6 text-ink backdrop:bg-scrim`}>
-      <h2 id={titleId} className="text-title">{title}</h2>
-      {open && children}
+      className={`${low ? 'mx-auto mt-auto mb-[max(16px,env(safe-area-inset-bottom))]' : 'm-auto'} max-h-[calc(100dvh-32px)] w-[min(480px,calc(100%-32px))] flex-col overflow-hidden rounded-panel border-2 border-line bg-paper text-ink backdrop:bg-scrim open:flex`}>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-line py-2.5 pr-3 pl-6">
+        <h2 id={titleId} className="min-w-0 text-title wrap-anywhere">{title}</h2>
+        <button type="button" aria-label="Tutup dialog" title="Tutup" onClick={() => ref.current?.close()} className="grid size-11 shrink-0 place-items-center rounded-control text-muted hover:bg-raised hover:text-ink active:translate-y-px"><XIcon aria-hidden size={22} weight="bold" /></button>
+      </div>
+      {/* Hanya isinya yang digulir. Jarak di kanan dan bawah menjauhkan scrollbar dari sudut yang melengkung. */}
+      <div ref={body} className="mr-1.5 mb-2.5 min-h-0 overflow-y-auto overscroll-contain pt-1 pr-4.5 pb-3.5 pl-6">{open && children}</div>
     </dialog>
   );
 }

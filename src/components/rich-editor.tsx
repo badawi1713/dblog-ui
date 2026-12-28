@@ -1,6 +1,6 @@
 import {
   ArrowUUpLeftIcon, ArrowUUpRightIcon, CodeBlockIcon, CodeIcon, type Icon, ImageIcon, LinkIcon, ListBulletsIcon, ListNumbersIcon,
-  MinusIcon, QuotesIcon, TableIcon, TextBIcon, TextHOneIcon, TextHThreeIcon, TextHTwoIcon, TextItalicIcon, TextStrikethroughIcon,
+  MinusIcon, QuotesIcon, TableIcon, TextHOneIcon, TextHThreeIcon, TextHTwoIcon,
 } from '@phosphor-icons/react';
 import { type ChainedCommands, type Editor, Extension } from '@tiptap/core';
 import { Placeholder } from '@tiptap/extensions';
@@ -13,6 +13,7 @@ import type { Cover } from '~/lib/api';
 import { mediaUrl } from '~/lib/api';
 import { contentExtensions } from '~/lib/editor-extensions';
 import { isSafeLink } from '~/lib/markdown';
+import { basicMarks, EmojiPanel, EmojiTool, type MarkTool, Tool } from './editor-tools';
 
 export interface RichEditorHandle { insertImage: (image: Cover) => void }
 interface Block { label: string; hint: string; Icon: Icon; run: (chain: ChainedCommands) => void; active?: (editor: Editor) => boolean }
@@ -31,12 +32,7 @@ const blocks = (askImage: () => void): Block[] => [
   { label: 'Tabel', hint: 'Misalnya set dan beban', Icon: TableIcon, run: (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
   { label: 'Garis pemisah', hint: 'Memisahkan dua bagian', Icon: MinusIcon, run: (c) => c.setHorizontalRule().run() },
 ];
-const marks = [
-  { label: 'Tebal', Icon: TextBIcon, name: 'bold', run: (c: ChainedCommands) => c.toggleBold().run() },
-  { label: 'Miring', Icon: TextItalicIcon, name: 'italic', run: (c: ChainedCommands) => c.toggleItalic().run() },
-  { label: 'Coret', Icon: TextStrikethroughIcon, name: 'strike', run: (c: ChainedCommands) => c.toggleStrike().run() },
-  { label: 'Kode', Icon: CodeIcon, name: 'code', run: (c: ChainedCommands) => c.toggleCode().run() },
-] as const;
+const marks: MarkTool[] = [...basicMarks, { label: 'Kode', Icon: CodeIcon, name: 'code', run: (c) => c.toggleCode().run() }];
 const tableActions = [
   ['Tambah baris', (c: ChainedCommands) => c.addRowAfter().run()],
   ['Tambah kolom', (c: ChainedCommands) => c.addColumnAfter().run()],
@@ -54,6 +50,7 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
 }) {
   const [slash, setSlash] = useState<SlashState | null>(null);
   const [linking, setLinking] = useState(false);
+  const [picking, setPicking] = useState(false);
   // Tiptap menyimpan fungsi dari render pertama, jadi versi terbaru dibaca lewat ref.
   const latest = useRef({ onChange, onImage, slash });
   latest.current = { onChange, onImage, slash };
@@ -119,6 +116,7 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
           <Tool label="Redo" disabled={!state.redo} onClick={() => chain().redo().run()}><ArrowUUpRightIcon aria-hidden size={20} /></Tool>
           {markButtons}
           {linkButton}
+          <EmojiTool open={picking} onToggle={() => setPicking(!picking)} />
           {items.map(({ label: name, Icon: BlockIcon, run, active }, i) => (
             <Tool key={name} label={name} pressed={active ? state.blocks[i]! : undefined} onClick={() => run(chain())}><BlockIcon aria-hidden size={20} /></Tool>
           ))}
@@ -128,6 +126,7 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
             {tableActions.map(([name, run]) => <button key={name} type="button" onClick={() => run(chain())} className="min-h-11 rounded-control px-3 font-semibold hover:bg-moss">{name}</button>)}
           </div>
         )}
+        {picking && <EmojiPanel editor={editor} onClose={() => { setPicking(false); editor.commands.focus(); }} />}
         {linking && <LinkBar editor={editor} onClose={() => { setLinking(false); editor.commands.focus(); }} />}
       </div>
       <BubbleMenu editor={editor} shouldShow={({ editor: e, state: s }) => !s.selection.empty && !e.isActive('image') && !e.isActive('codeBlock')}
@@ -148,14 +147,6 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage }
         </ul>
       )}
     </div>
-  );
-}
-
-function Tool({ label, pressed, disabled, onClick, children }: { label: string; pressed?: boolean | undefined; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    // mousedown dicegah supaya pilihan teks di editor tidak hilang saat tombol ditekan.
-    <button type="button" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={onClick}
-      className="grid size-11 shrink-0 place-items-center rounded-control hover:bg-moss lg:w-[38px] active:translate-y-px disabled:opacity-40 aria-pressed:bg-primary aria-pressed:text-on-primary">{children}</button>
   );
 }
 

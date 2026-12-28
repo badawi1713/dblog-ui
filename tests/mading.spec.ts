@@ -246,8 +246,8 @@ test('kritik dan saran terkirim anonim, lalu ditandai dan dihapus admin', async 
   await expect(dialog.getByLabel('Pesan')).toHaveValue(text);
   await dialog.getByRole('button', { name: 'Kirim Pesan' }).click();
   const thanks = visitor.getByRole('dialog', { name: 'Makasih, ya!' });
-  await expect(thanks.getByRole('button', { name: 'Tutup' })).toBeFocused();
-  await thanks.getByRole('button', { name: 'Tutup' }).click();
+  await expect(thanks.getByRole('button', { name: 'Tutup', exact: true })).toBeFocused();
+  await thanks.getByRole('button', { name: 'Tutup', exact: true }).click();
   await opener.click();
   await dialog.getByLabel('Pesan').fill('Kedua');
   await dialog.getByRole('button', { name: 'Kirim Pesan' }).click();
@@ -312,7 +312,7 @@ test('paspor pengunjung diedit di kartunya dan disimpan sebagai PNG 9:16 tanpa m
   const dialog = page.getByRole('dialog', { name: 'Kustom Paspormu' });
   const sent: string[] = [];
   page.on('request', (request) => { if (/^https?:/.test(request.url()) && !/\.(js|css|woff2)(\?|$)/.test(request.url()) && !request.url().includes('/pantau/')) sent.push(request.url()); });
-  await expect(dialog.getByLabel('Tulisan di bawah kartu')).toHaveAttribute('placeholder', 'Catatan kecil (boleh kosong)');
+  await expect(dialog.getByLabel('Tulisan di bawah kartu')).toHaveAttribute('placeholder', 'Catatan (opsional)');
   await expect(dialog.getByLabel('Judul kartu')).toHaveValue('Paspor');
   await expect(dialog.getByLabel('Label di foto')).toHaveValue('Warga db-log');
   await dialog.getByRole('button', { name: 'Simpan Gambar' }).click();
@@ -359,4 +359,101 @@ test('isi papan ditempel berurutan, dan langsung tampil kalau gerak dikurangi', 
   await page.reload({ waitUntil: 'networkidle' });
   expect((await delays()).every((delay) => delay === undefined)).toBe(true);
   await expect(page.locator('.animate-arrive').first()).toHaveCSS('opacity', '1');
+});
+
+test('catatan bisa diformat, diberi emoji, dan formatnya tetap ada saat diedit', async ({ browser }, info) => {
+  const page = await visitorPage(browser);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const text = `Format ${info.project.name} ${Date.now()}`;
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Tempel Catatan' }).click();
+  const form = page.getByRole('dialog');
+  const editor = form.getByRole('textbox', { name: 'Catatan', exact: true });
+  await expect(editor).toBeFocused();
+  await form.getByRole('button', { name: 'Tebal' }).click();
+  await page.keyboard.type(text);
+  await form.getByRole('button', { name: 'Tebal' }).click();
+  await form.getByRole('button', { name: 'Emoji' }).click();
+  await form.getByRole('button', { name: 'Tunas' }).click();
+  await expect(form.getByText(`${text.length + 1} dari 255 karakter`)).toBeVisible();
+  await form.getByRole('button', { name: 'Kopi' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(form.getByRole('group', { name: 'Pilih emoji' })).toHaveCount(0);
+  await expect(editor).toBeFocused();
+  await page.keyboard.press('Enter');
+  await form.getByRole('button', { name: 'Daftar poin' }).click();
+  await page.keyboard.type('satu');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('dua');
+
+  // Tempelan dari website lain: tulisannya masuk, sisanya dibuang.
+  await editor.evaluate((el) => {
+    const data = new DataTransfer();
+    data.setData('text/html', '<em>miring</em><script>window.jahat = 1</script><iframe src="/"></iframe><img src="x" onerror="window.jahat = 1"><a href="javascript:window.jahat=1">tautan</a>');
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(editor.locator('em')).toHaveText('miring');
+  await expect(editor.locator('a, iframe, script, img[onerror]')).toHaveCount(0);
+
+  // Yang kepanjangan tidak dipotong diam-diam, tapi belum bisa dikirim.
+  // Ketikan yang berdekatan dibatalkan sekaligus oleh Undo, jadi ditunggu dulu supaya terpisah.
+  await page.waitForTimeout(700);
+  await page.keyboard.insertText('x'.repeat(255));
+  await expect(form.getByText(/^Kepanjangan \d+ karakter\.$/)).toBeVisible();
+  await expect(form.getByRole('button', { name: 'Kirim' })).toBeDisabled();
+  await page.keyboard.press('ControlOrMeta+z');
+  await form.getByRole('button', { name: 'Kirim' }).click();
+
+  const note = noteOf(page, text);
+  await expect(note.locator('strong')).toHaveText(text);
+  await expect(note.getByRole('article')).toContainText('🌱');
+  await expect(note.locator('article ul li')).toHaveText(['satu', /^duamiring/]);
+  await expect(note.locator('em')).toHaveText('miring');
+  await note.getByRole('button', { name: 'Edit' }).click();
+  await expect(editor.locator('strong')).toHaveText(text);
+  await expect(editor.locator('li')).toHaveCount(2);
+  expect(await form.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  await form.getByRole('button', { name: 'Batal' }).click();
+  await note.getByRole('button', { name: 'Hapus' }).click();
+  await form.getByRole('button', { name: 'Hapus Catatan' }).click();
+  await expect(note).toHaveCount(0);
+  expect(await page.evaluate(() => 'jahat' in window)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('kalau editornya gagal dimuat, catatan tetap bisa ditulis', async ({ browser }) => {
+  const page = await visitorPage(browser);
+  await page.route(/note-editor/, (route) => route.abort());
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Tempel Catatan' }).click();
+  const plain = page.getByRole('dialog').getByRole('textbox', { name: 'Catatan', exact: true });
+  await plain.fill('tetap bisa');
+  await expect(plain).toHaveValue('tetap bisa');
+  await expect(page.getByText('10 dari 255 karakter')).toBeVisible();
+});
+
+test('judul dan tombol X di dialog tetap terlihat saat isinya digulir', async ({ browser }) => {
+  const page = await visitorPage(browser);
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Tempel Catatan' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('textbox', { name: 'Catatan', exact: true })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Kirim' }).scrollIntoViewIfNeeded();
+  await expect(dialog.getByRole('heading', { name: 'Tempel Catatan' })).toBeInViewport({ ratio: 1 });
+  expect(await dialog.evaluate((el) => [el.scrollTop, el.scrollWidth - el.clientWidth])).toEqual([0, 0]);
+  await dialog.getByRole('button', { name: 'Tutup dialog' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Tempel Catatan' })).toBeFocused();
+});
+
+test('isi dialog tidak bisa bergeser ke samping di layar 320 piksel', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const [path, name] of [['/mading', 'Tempel Catatan'], ['/mading', 'Kritik dan Saran'], ['/mading', 'Cara pakai Mading'], ['/profil', 'Kustom Paspormu']] as const) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name }).click();
+    await expect(page.getByRole('dialog').getByRole('status', { name: 'Menyiapkan editor' })).toHaveCount(0);
+    expect(await page.getByRole('dialog').evaluate((el) => Math.max(...[el, ...el.children].map((part) => part.scrollWidth - part.clientWidth))), name).toBe(0);
+  }
 });

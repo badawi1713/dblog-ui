@@ -1,17 +1,24 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, lazy, Suspense, useId, useState } from 'react';
 import { ApiError, type BoardNote, mediaUrl } from '~/lib/api';
 import { type NoteDraft, noteColors } from '~/lib/mading';
+import { MAX_NOTE, noteLength } from '~/lib/note-text';
 import { formatBytes } from '~/lib/shrink-photo';
 import { usePhoto } from '~/lib/use-photo';
 import { Field } from './form';
+import type { NoteEditorProps } from './note-editor';
 
-const MAX = 255;
+/** Kalau editornya gagal dimuat, misalnya sinyalnya putus, tulisannya tetap bisa diketik biasa. */
+const NoteEditor = lazy(() => import('./note-editor').catch(() => ({ default: PlainEditor })));
+const PlainEditor = ({ label, value, onChange, paper, invalid, describedBy }: NoteEditorProps) => (
+  <textarea aria-label={label} aria-invalid={invalid} aria-describedby={describedBy} defaultValue={value.body} onChange={(e) => onChange({ body: e.target.value, styles: [] })} rows={5} className={`block w-full resize-y rounded-md border-2 border-field p-4 text-lg leading-snug text-tile-ink ${paper}`} />
+);
 /** Server menyimpan selebar 800px, jadi mengirim lebih dari ini cuma membuang kuota pengunjung. */
 const PHOTO_WIDTH = 1200;
 
 /** Dipakai pengunjung dan admin. Kertasnya memakai warna yang dipilih, jadi hasilnya langsung terlihat. */
 export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?: BoardNote | undefined; hint: string; submitLabel: string; onSave: (draft: NoteDraft, photo: File | null) => Promise<void>; onCancel: () => void }) {
-  const [draft, setDraft] = useState<NoteDraft>({ name: note?.name ?? '', body: note?.body ?? '', color: note?.color ?? 'kuning', website: '' });
+  const id = useId();
+  const [draft, setDraft] = useState<NoteDraft>({ name: note?.name ?? '', body: note?.body ?? '', styles: note?.styles ?? [], color: note?.color ?? 'kuning', website: '' });
   const [error, setError] = useState<ApiError | null>(null);
   const [pending, setPending] = useState(false);
   const [picked, setPicked] = useState<File | undefined>();
@@ -21,6 +28,10 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
   // Gambar lama tetap dipakai sampai dilepas atau diganti.
   const current = !picked && draft.image !== 'lepas' ? note?.image : null;
   const details = error?.details ?? {};
+  const length = noteLength(draft.body);
+  const over = length - MAX_NOTE;
+  const bodyErrors = over > 0 ? [`Kepanjangan ${over} karakter.`] : details.body;
+  const paper = noteColors[draft.color]!.className;
   const set = (change: Partial<NoteDraft>) => setDraft((current) => ({ ...current, ...change }));
 
   function dropPhoto() {
@@ -30,7 +41,7 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (picked && !ready) return;
+    if ((picked && !ready) || over > 0) return;
     setPending(true);
     setError(null);
     try {
@@ -43,10 +54,14 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
 
   return (
     <form onSubmit={submit} noValidate className="mt-4 space-y-5">
-      <Field label="Catatan" errors={details.body}>
-        {(props) => <textarea {...props} value={draft.body} onChange={(e) => set({ body: e.target.value })} rows={5} maxLength={MAX} className={`block w-full resize-y rounded-md border-2 border-field p-4 text-lg leading-snug text-tile-ink ${noteColors[draft.color]!.className}`} />}
-      </Field>
-      <p className="-mt-3 text-right text-sm text-muted tabular-nums">{draft.body.length} dari {MAX} karakter</p>
+      <div>
+        <p aria-hidden className="mb-1.5 font-bold">Catatan</p>
+        <Suspense fallback={<div role="status" className={`min-h-46 rounded-md border-2 border-field p-4 text-tile-ink ${paper}`}>Menyiapkan editor…</div>}>
+          <NoteEditor label="Catatan" value={draft} onChange={({ body, styles }) => set({ body, styles })} paper={paper} invalid={Boolean(bodyErrors?.length)} describedBy={`${id}-count ${id}-error`} />
+        </Suspense>
+        <p id={`${id}-count`} className="mt-2 text-right text-sm text-muted tabular-nums">{length} dari {MAX_NOTE} karakter</p>
+        <p id={`${id}-error`} role="alert" className="text-danger empty:hidden">{bodyErrors?.join(' ')}</p>
+      </div>
       <div>
         <Field label="Gambar" hint="Boleh dikosongkan. Foto otomatis dikecilkan, dan data lokasinya dihapus." errors={details.file}>
           {(props) => <input key={picks} {...props} type="file" accept="image/jpeg,image/png,image/webp" className="field file:mr-3 file:font-bold" onChange={(e) => { setPicked(e.target.files?.[0]); setError(null); }} />}
@@ -78,7 +93,7 @@ export function NoteForm({ note, hint, submitLabel, onSave, onCancel }: { note?:
       {error && !details.body && !details.name && !details.file && <p role="alert" className="text-danger">{error.message}</p>}
       <div className="flex justify-end gap-3">
         <button type="button" className="button button-quiet" onClick={onCancel}>Batal</button>
-        <button disabled={pending || Boolean(picked && !ready)} className="button button-primary">{pending ? 'Mengirim…' : submitLabel}</button>
+        <button disabled={pending || Boolean(picked && !ready) || over > 0} className="button button-primary">{pending ? 'Mengirim…' : submitLabel}</button>
       </div>
     </form>
   );

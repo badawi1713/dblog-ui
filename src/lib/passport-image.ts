@@ -63,7 +63,9 @@ export async function drawPassport(card: PassportCard, photo: string | null, loo
   }
   const top = 118;
   // 70 di bawah data diri adalah tempat stempelnya.
-  const about = 720;
+  // Tanpa keahlian, stempelnya langsung bertemu kaki kartu, jadi perlu tempat lebih.
+  const room = pills.length ? 70 : 128;
+  const about = 650 + room;
   const skills = pills.length ? 88 + (line + 1) * 88 - 18 : 0;
   const foot = 112;
   const cardHeight = top + about + skills + foot + 24;
@@ -110,7 +112,7 @@ export async function drawPassport(card: PassportCard, photo: string | null, loo
   const px = 124;
   const pw = 376;
   const ph = 470;
-  const py = y + top + (about - 70 - ph) / 2 + 6;
+  const py = y + top + (about - room - ph) / 2 + 6;
   box(px, py, pw, ph, 64, look.cream);
   c.save();
   c.beginPath();
@@ -143,7 +145,7 @@ export async function drawPassport(card: PassportCard, photo: string | null, loo
   const rw = 412;
   const rowHeight = 104;
   const greeting = card.greeting.trim();
-  let ry = y + top + (about - 70 - rows.length * rowHeight - (greeting ? 124 : 0)) / 2;
+  let ry = y + top + (about - room - rows.length * rowHeight - (greeting ? 124 : 0)) / 2;
   if (greeting) {
     c.font = `700 42px ${SANS}`;
     const w = Math.min(rw, c.measureText(greeting).width + 72);
@@ -185,7 +187,7 @@ export async function drawPassport(card: PassportCard, photo: string | null, loo
 
   // Stempel di samping umur atau zodiaknya. Bentuknya sama dengan components/arrival-stamp.tsx.
   c.save();
-  c.translate(894, y + top + about - 54);
+  c.translate(894, y + top + about + 16 - room);
   c.rotate((-12 * Math.PI) / 180);
   c.scale(1.72, 1.72);
   c.strokeStyle = look.stamp;
@@ -194,11 +196,12 @@ export async function drawPassport(card: PassportCard, photo: string | null, loo
   c.lineJoin = 'round';
   c.lineWidth = 1.5;
   c.beginPath(); c.arc(0, 0, 49, 0, Math.PI * 2); c.stroke();
-  c.save(); c.translate(-21, -47); c.scale(1.05, 1.05); c.lineWidth = 2.2; c.stroke(new Path2D(logoOutline)); c.restore();
+  c.save(); c.translate(-21, -48.5); c.scale(1.05, 1.05); c.lineWidth = 2.2; c.stroke(new Path2D(logoOutline)); c.restore();
   c.textAlign = 'center';
   c.textBaseline = 'alphabetic';
-  c.font = `700 21px ${DISPLAY}`; c.fillText('ARRIVED', 0, 12);
-  c.font = `700 14px ${DISPLAY}`; c.fillText(look.date, 0, 27.5);
+  c.font = `700 21px ${DISPLAY}`; c.fillText('ARRIVED', 0, 10);
+  c.font = `700 14px ${DISPLAY}`; c.fillText(look.date, 0, 25.5);
+  c.font = `700 11px ${DISPLAY}`; c.fillText('db-log', 0, 41);
   c.lineCap = 'butt'; c.lineWidth = 4; c.setLineDash([96, 3, 58, 2, 121, 4, 40, 28]); c.lineDashOffset = 14;
   c.beginPath(); c.arc(0, 0, 56, 0, Math.PI * 2); c.stroke();
   c.restore();

@@ -5,6 +5,7 @@ import { formatStamp } from '~/lib/format';
 import { noteColors } from '~/lib/mading';
 import { hasWords } from '~/lib/reply';
 import { Dialog } from './form';
+import { NoteText } from './note-text';
 
 const tilts = ['-rotate-1', 'rotate-1', 'rotate-[0.5deg]', '-rotate-[1.5deg]'];
 const moves = { datang: 'animate-arrive', tempel: 'animate-stick', cabut: 'animate-crumple' };
@@ -12,7 +13,6 @@ const statusText = { menunggu: 'Menunggu review', ditolak: 'Nggak ditampilkan', 
 
 const Stamp = ({ label, at }: { label: string; at: string }) => <div className="flex justify-between gap-4 py-2"><dt className="text-muted">{label}</dt><dd className="font-bold"><time dateTime={at}>{formatStamp(at)}</time></dd></div>;
 
-/** Isinya selalu ditulis sebagai teks, jadi HTML dari pengunjung tidak pernah dijalankan. */
 export function StickyNote({ note, index = 0, motion, children }: { note: BoardNote; index?: number; motion?: keyof typeof moves | undefined; children?: ReactNode }) {
   const status = note.status && statusText[note.status];
   return (
@@ -20,7 +20,7 @@ export function StickyNote({ note, index = 0, motion, children }: { note: BoardN
       <svg aria-hidden viewBox="0 0 24 24" className="absolute -top-2 left-1/2 w-7 -translate-x-1/2 [.animate-arrive>&]:animate-arrive-pin [.animate-stick>&]:animate-pin"><circle cx="12" cy="12" r="10" className="fill-wood-frame" /><circle cx="12" cy="11" r="8.5" className="fill-tile-coral" /><circle cx="9.5" cy="8.5" r="2.5" className="fill-on-band" /></svg>
       {status && <p className="mb-2 w-fit rounded-control bg-tile-ink px-2.5 py-0.5 text-sm font-bold text-on-band">{status}</p>}
       {note.image && <img src={mediaUrl(note.image.id)} srcSet={mediaSrcSet(note.image)} sizes="(min-width: 40rem) 340px, 90vw" alt={note.image.alt} width={note.image.width} height={note.image.height} loading="lazy" className="mb-3 h-auto max-h-96 w-full rounded-sm border-4 border-on-band bg-on-band object-cover" />}
-      <p className="text-lg leading-snug wrap-anywhere whitespace-pre-wrap">{note.body}</p>
+      <NoteText note={note} />
       <div className="mt-auto pt-4">
         <p className="flex items-center gap-1.5 font-bold wrap-anywhere">{note.by_admin && <LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />}{note.name || 'Anonim'}{note.by_admin && <span className="sr-only"> (pemilik website)</span>}</p>
         <Detail note={note} />
@@ -43,7 +43,7 @@ function Detail({ note }: { note: BoardNote }) {
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Detail Catatan">
         {note.image && <img src={mediaUrl(note.image.id)} alt={note.image.alt} width={note.image.width} height={note.image.height} className="mt-4 h-auto max-h-[50dvh] w-full rounded-image object-contain" />}
-        <p className="mt-4 text-lg leading-snug wrap-anywhere whitespace-pre-wrap">{note.body}</p>
+        <NoteText note={note} className="mt-4" />
         <dl className="mt-4 divide-y-2 divide-line border-y-2 border-line">
           <div className="flex justify-between gap-4 py-2"><dt className="text-muted">Penulis</dt><dd className="text-right font-bold wrap-anywhere">{name}</dd></div>
           <Stamp label="Ditulis" at={note.created_at} />
@@ -51,7 +51,6 @@ function Detail({ note }: { note: BoardNote }) {
           {note.reviewed_at && !note.by_admin && <Stamp label="Direview" at={note.reviewed_at} />}
           {note.reply && <div className="flex justify-between gap-4 py-2"><dt className="text-muted">Balasan admin</dt><dd className="font-bold">{note.reply}</dd></div>}
         </dl>
-        <button type="button" onClick={() => setOpen(false)} className="button button-quiet mt-5 w-full">Tutup</button>
       </Dialog>
     </>
   );

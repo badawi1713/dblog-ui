@@ -281,6 +281,8 @@ dialog {
   @starting-style { &[open] { opacity: 0; scale: 0.97; } }
 }
 
+/* Editor kecil di kertas Mading. Tampilannya sama dengan components/note-text.tsx. */
+.note-editor .tiptap { min-height: 8rem; max-height: 40dvh; overflow-y: auto; overflow-wrap: anywhere; > * { max-width: none; } ul { list-style: disc; padding-left: 1.5rem; } }
 /* Editor. Judul di editor satu tingkat lebih tinggi dari yang tampil di website, jadi ukurannya digeser supaya sama. */
 .tiptap {
   min-height: 22rem; outline: none; white-space: pre-wrap; word-break: break-word; font-variant-ligatures: none;
