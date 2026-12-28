@@ -217,6 +217,14 @@
   .table-scroll { overflow-x: auto; }
   table { border-collapse: collapse; font-family: var(--font-sans); font-size: 1rem; font-variant-numeric: tabular-nums; }
   th, td { border-bottom: 1px solid var(--color-line); padding: var(--space-xs) var(--space-md) var(--space-xs) 0; text-align: left; } th { font-weight: 700; }
+  /* Di HP kolomnya selebar isinya dan tabelnya digeser, bukan dipersempit sampai satu kata per baris. Kolom pertama tetap terlihat. */
+  @media (width < 40rem) {
+    table { width: max-content; }
+    /* Selebar sisa layar di samping kolom pertama, supaya satu kolom selalu bisa terlihat utuh. */
+    th, td { max-width: clamp(8rem, 100vw - 10.75rem, 13.5rem); }
+    :is(th, td):last-child { padding-right: 0; }
+    :is(th, td):first-child { position: sticky; left: 0; max-width: 9rem; background: var(--color-paper); }
+  }
 }
 
 /* Ikon menunjukkan tema tujuan, dan diatur lewat CSS supaya sama antara server dan browser. */

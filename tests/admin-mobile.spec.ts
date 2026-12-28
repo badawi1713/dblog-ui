@@ -48,3 +48,19 @@ for (const width of [320, 390, 768, 1023, 1024, 1280]) {
     }
   });
 }
+
+test('tabel lebar di isi Log digeser, bukan dipersempit', async ({ page }, info) => {
+  test.skip(info.project.name !== 'hp', 'hanya untuk layar HP');
+  await page.goto('/admin/catatan/baru', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Markdown', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Isi' }).fill('| Pokémon | Item | Nature | Stat point |\n| --- | --- | --- | --- |\n| Annihilape | Leftovers | Adamant | 2 HP, 32 Attack, 32 Speed |');
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  const table = page.getByRole('region', { name: 'Tabel' });
+  const last = table.getByRole('cell').last();
+  // Satu baris tulisan saja.
+  expect((await last.boundingBox())!.height).toBeLessThan(50);
+  await table.evaluate((box) => { box.scrollLeft = box.scrollWidth; });
+  await expect(last).toBeInViewport({ ratio: 0.9 });
+  await expect(table.getByRole('cell', { name: 'Annihilape' })).toBeInViewport({ ratio: 0.9 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

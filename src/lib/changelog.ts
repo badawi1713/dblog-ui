@@ -5,6 +5,7 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.15.1', date: '2026-12-28', title: 'Tabel di HP', changes: ['Tabel di dalam Log bisa digeser di HP, dan barisnya tidak lagi terpecah sempit.'] },
   { version: '1.15.0', date: '2026-12-28', title: 'Bentuk regional dan shiny', changes: ['Pokémon di Mading bisa versi shiny.', 'Bentuk Alola, Galar, Hisui, dan Paldea juga bisa dipilih.', 'Ikon gender Pokémon di Profil sekarang biru dan pink.'] },
   { version: '1.14.0', date: '2026-12-28', title: 'Tim Pokémon', changes: ['Tim Pokémon-ku di halaman Profil: sprite, gender, statistik, dan kelemahan timnya.', 'Timnya juga ada di paspor. Sorot atau ketuk Pokémonnya untuk melihat statistik.', 'Catatan Mading bisa ditempeli satu Pokémon pilihanmu, dan balasanku juga bisa.', 'Isi Log bisa memuat Pokémon, dan gambarnya bisa rata kiri, tengah, atau kanan.'] },
   { version: '1.13.2', date: '2026-12-28', title: 'Wrapped 2026', changes: ['Rekap sekarang bernama Wrapped, dan tombolnya ada di kartu perkenalan beranda.', 'Kartu pembuka Wrapped selebar halaman, dan memuat bulan paling produktif.', 'Daftar jam ngoding dan daftar latihan gym lebih ringkas saat dibuka.', 'Kartu perkenalan dan bintang di beranda tidak bergeser lagi saat ganti bulan.'] },
