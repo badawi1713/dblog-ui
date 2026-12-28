@@ -127,10 +127,17 @@ test.describe('layar pembuka', () => {
     const delays = await starts();
     expect(delays.length).toBeGreaterThan(28);
     expect(Math.min(...delays)).toBeGreaterThan(2700);
-    await page.keyboard.press('Escape');
+    // Dibaca di saat yang sama dengan tombolnya, karena ayunannya bisa keburu selesai kalau komputernya sedang sibuk.
+    const skipped = await page.evaluate(() => new Promise<{ opened: number; swinging: number }>((done) => {
+      addEventListener('keydown', () => done({
+        opened: Number(document.querySelector('.splash')!.getAnimations()[0]!.currentTime),
+        swinging: document.getAnimations().filter((a) => ['sign', 'pop-in', 'rise-in'].includes((a as CSSAnimation).animationName)).length,
+      }), { once: true });
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    }));
     // Dilewati berarti layarnya langsung terbuka, dan papan namanya masih akan berayun.
-    expect(await page.locator(splash).evaluate((node) => Number(node.getAnimations()[0]!.currentTime))).toBeGreaterThanOrEqual(2700);
-    expect((await starts()).length).toBeGreaterThan(0);
+    expect(skipped.opened).toBeGreaterThanOrEqual(2700);
+    expect(skipped.swinging).toBeGreaterThan(0);
     await expect(page.locator(splash)).toHaveCount(0, { timeout: 10_000 });
     expect(await starts()).toEqual([]);
   });
