@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { BriefcaseIcon, type Icon, IdentificationCardIcon, LeafIcon, StarIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ProfileSkeleton } from '~/components/skeletons';
@@ -104,10 +105,38 @@ const Row = ({ icon: Icon, className = rowText, children }: { icon: Icon; classN
   </dd>
 );
 
+/** Hanya terlihat sebentar saat halaman dibuka. Engselnya di kiri, seperti buku paspor. */
+const PassportCover = () => (
+  <div aria-hidden className="pointer-events-none invisible absolute inset-0 z-10 flex origin-left animate-cover flex-col items-center justify-center gap-5 rounded-panel bg-cover p-6 text-on-band">
+    <span className="absolute inset-3 rounded-[22px] border-2 border-on-band/40" />
+    <span className="grid size-32 place-items-center rounded-pill border-4 border-on-band/70"><LeafIcon size={72} weight="fill" /></span>
+    <span className="text-center font-display leading-tight font-bold"><span className="block text-4xl">Paspor</span><span className="block text-xl">Warga db-log</span></span>
+  </div>
+);
+
+/** Di HP paspornya ada di bawah layar, jadi animasinya ditahan sampai kartunya terlihat. Tanpa JavaScript, animasinya tetap selesai sendiri. */
+function useOpenInView() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const card = ref.current!;
+    const box = card.getBoundingClientRect();
+    if (box.top < innerHeight * 0.7 && box.bottom > 0) return;
+    const opening = card.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSAnimation && ['cover', 'sticker'].includes(animation.animationName));
+    if (!opening.length) return;
+    for (const animation of opening) { animation.pause(); animation.currentTime = 0; }
+    const play = () => { observer.disconnect(); for (const animation of opening) animation.play(); };
+    const observer = new IntersectionObserver(([entry]) => entry!.isIntersecting && play(), { threshold: 0.3 });
+    observer.observe(card);
+    return play;
+  }, []);
+  return ref;
+}
+
 function Passport({ profile, projects, entries }: { profile: Profile | null; projects: number; entries: number }) {
+  const card = useOpenInView();
   const counts = [projects && `${projects} proyek`, entries && `${entries} catatan`].filter(Boolean).join(', ');
   return (
-    <div className="mx-auto w-full max-w-md min-w-0 rounded-panel bg-cover p-2.5 pt-0 text-on-band sm:p-3 sm:pt-0">
+    <div ref={card} className="relative mx-auto w-full max-w-md min-w-0 rounded-panel bg-cover p-2.5 pt-0 text-on-band sm:p-3 sm:pt-0">
       <p className="flex items-center gap-4 px-6 py-3 font-display text-2xl font-bold before:h-0.5 before:flex-1 before:rounded-pill before:bg-on-band/40 after:h-0.5 after:flex-1 after:rounded-pill after:bg-on-band/40"><span>Paspor</span></p>
       <div className="overflow-hidden rounded-[22px] bg-raised text-ink">
         <div className="relative grid grid-cols-[minmax(0,11fr)_minmax(0,13fr)] items-center gap-4 bg-moss p-4 pb-6 sm:gap-6 sm:p-5 sm:pb-7">
@@ -121,7 +150,7 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
             ) : (
               <span aria-hidden className="grid aspect-4/5 w-full place-items-center rounded-panel border-6 border-on-band bg-hill text-ink"><LeafIcon size={80} weight="fill" /></span>
             )}
-            <p className="absolute -bottom-3 left-1/2 flex w-max -translate-x-1/2 -rotate-4 items-center gap-1.5 rounded-lg border-2 border-tile-ink bg-on-band px-2 py-1 text-sm font-bold max-[22rem]:gap-1 max-[22rem]:px-1.5 max-[22rem]:text-xs text-tile-ink outline-2 sm:px-2.5 sm:text-base outline-on-band"><LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />Warga db-log</p>
+            <p className="absolute -bottom-3 left-1/2 flex w-max -translate-x-1/2 -rotate-4 animate-sticker items-center gap-1.5 rounded-lg border-2 border-tile-ink bg-on-band px-2 py-1 text-sm font-bold max-[22rem]:gap-1 max-[22rem]:px-1.5 max-[22rem]:text-xs text-tile-ink outline-2 sm:px-2.5 sm:text-base outline-on-band"><LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />Warga db-log</p>
           </div>
           <div className="relative min-w-0">
             {profile?.greeting && (
@@ -145,6 +174,7 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
           <span aria-hidden className="h-6 min-w-0 flex-1 overflow-hidden text-right font-code tracking-[0.35em] break-all">{'<'.repeat(24)}</span>
         </p>
       </div>
+      <PassportCover />
     </div>
   );
 }

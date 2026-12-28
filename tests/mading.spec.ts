@@ -279,6 +279,28 @@ test('widget pengunjung tampil, dan Mading tetap terbuka tanpa angkanya', async 
   await expect(widget).toHaveCount(0);
 });
 
+test('widget fakta memuat tiga fakta beserta sumbernya', async ({ page }) => {
+  await page.goto('/mading');
+  const facts = page.getByRole('region', { name: 'Fakta Hari Ini' }).getByRole('listitem');
+  await expect(facts).toHaveCount(3);
+  for (const fact of await facts.all()) await expect(fact.getByRole('link', { name: /^Sumber: Wikipedia/ })).toHaveAttribute('href', /^https:\/\/en\.wikipedia\.org\/wiki\/\S+$/);
+});
+
+test('sampul paspor terbuka lalu hilang, dan tidak tampil kalau gerak dikurangi', async ({ page }) => {
+  await page.goto('/profil', { waitUntil: 'networkidle' });
+  const cover = page.locator('.animate-cover');
+  await expect(cover).toHaveCount(1);
+  // Di HP paspornya di bawah layar: sampulnya masih tertutup sampai digulir ke sana.
+  if (page.viewportSize()!.width < 1024) await expect(cover).toBeVisible();
+  await cover.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await expect(cover).toBeHidden();
+  await expect(page.getByText('Warga db-log').filter({ visible: true })).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/profil', { waitUntil: 'commit' });
+  await cover.waitFor({ state: 'attached' });
+  expect(await cover.evaluate((element) => getComputedStyle(element).visibility)).toBe('hidden');
+});
+
 test('isi papan ditempel berurutan, dan langsung tampil kalau gerak dikurangi', async ({ page }) => {
   const delays = () => page.locator('.animate-arrive').evaluateAll((notes) => notes.map((note) => note.getAnimations().map((a) => Number(a.effect!.getTiming().delay))[0]));
   await page.goto('/mading', { waitUntil: 'commit' });

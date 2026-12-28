@@ -9,6 +9,7 @@ import { NoteForm } from '~/components/note-form';
 import { Poof } from '~/components/poof';
 import { MadingSkeleton } from '~/components/skeletons';
 import { StickyNote } from '~/components/sticky-note';
+import { FactsWidget } from '~/components/facts-widget';
 import { VisitorWidget } from '~/components/visitor-widget';
 import { WoodBoard } from '~/components/wood-board';
 import { ApiError, apiFetch, type BoardNote, type CalendarEvent, type Page, query, type VisitorStats } from '~/lib/api';
@@ -143,6 +144,7 @@ function Mading() {
             </nav>
           )}
           {visitors && <VisitorWidget stats={visitors} />}
+          <FactsWidget today={today} />
         </section>
         <div className="min-w-0 space-y-6">
           <UpcomingEvents events={upcoming} today={today} />

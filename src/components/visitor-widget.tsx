@@ -30,7 +30,6 @@ export function VisitorWidget({ stats }: { stats: VisitorStats }) {
           </ol>
         )}
       </div>
-      <p className="mt-3 text-sm">Angkanya perkiraan. HP dan laptop dihitung terpisah.</p>
     </section>
   );
 }
