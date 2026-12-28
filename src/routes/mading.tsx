@@ -8,6 +8,7 @@ import { MadingGuide, useFirstVisit } from '~/components/mading-guide';
 import { NoteForm } from '~/components/note-form';
 import { Poof } from '~/components/poof';
 import { MadingSkeleton } from '~/components/skeletons';
+import { ScrollArea } from '~/components/scroll-area';
 import { StickyNote } from '~/components/sticky-note';
 import { FactsWidget } from '~/components/facts-widget';
 import { VisitorWidget } from '~/components/visitor-widget';
@@ -66,6 +67,7 @@ function Mading() {
   const [guide, setGuide] = useState(false);
   // Yang sudah pernah menempel tidak perlu diajari lagi.
   useFirstVisit(own.length > 0, () => setGuide(true));
+  const board = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const [notice, setNotice] = useState('');
   const [failed, setFailed] = useState('');
@@ -80,6 +82,8 @@ function Mading() {
     setMoving(note ? null : { id: data.id, motion: 'tempel' });
     setNotice(note ? 'Tersimpan. Kalau isinya berubah, catatanmu aku cek lagi sebelum tampil.' : 'Terkirim, makasih! Catatanmu tampil di papan setelah aku cek.');
     await router.invalidate();
+    // Catatan baru ada di paling atas.
+    if (!note) board.current?.scrollTo({ top: 0 });
   }
   async function remove(target: BoardNote) {
     setFailed('');
@@ -119,21 +123,23 @@ function Mading() {
             {shown.length === 0 ? (
               <div className="grid min-h-80 place-items-center p-6"><p className="max-w-[30ch] -rotate-1 rounded-md bg-note-yellow p-6 text-center text-lg font-bold text-tile-ink">Papannya masih kosong. Jadi yang pertama nempel, yuk!</p></div>
             ) : (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] items-start gap-x-5 gap-y-11 px-4 pt-7 pb-9 sm:px-6 sm:pt-9 sm:pb-11">
-                {shown.map((item, index) => (
-                  <li key={item.id} className="relative" inert={moving?.id === item.id && moving.motion === 'cabut'}>
-                    <StickyNote note={item} index={index} motion={moving?.id === item.id ? moving.motion : 'datang'}>
-                      {mine.has(item.id) && (
-                        <div className={`-mx-2 mt-2 flex gap-1 ${item.reply ? '' : '-mb-2'}`}>
-                          <button type="button" className="min-h-11 px-2 font-bold underline underline-offset-4 focus-visible:outline-tile-ink" onClick={() => { setNotice(''); setEditing(item); }}>Edit</button>
-                          <button type="button" className="min-h-11 px-2 font-bold underline underline-offset-4 focus-visible:outline-tile-ink" onClick={() => { setFailed(''); setNotice(''); setRemoving(item); }}>Hapus</button>
-                        </div>
-                      )}
-                    </StickyNote>
-                    {moving?.id === item.id && moving.motion === 'cabut' && <Poof />}
-                  </li>
-                ))}
-              </ul>
+              <ScrollArea key={page} ref={board} id="papan-kata-warga" label="Catatan di papan">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] items-start gap-x-5 gap-y-11 px-4 pt-7 pb-9 sm:px-6 sm:pt-9 sm:pb-11">
+                  {shown.map((item, index) => (
+                    <li key={item.id} className="relative" inert={moving?.id === item.id && moving.motion === 'cabut'}>
+                      <StickyNote note={item} index={index} motion={moving?.id === item.id ? moving.motion : 'datang'}>
+                        {mine.has(item.id) && (
+                          <div className={`-mx-2 mt-2 flex gap-1 ${item.reply ? '' : '-mb-2'}`}>
+                            <button type="button" className="min-h-11 px-2 font-bold underline underline-offset-4 focus-visible:outline-tile-ink" onClick={() => { setNotice(''); setEditing(item); }}>Edit</button>
+                            <button type="button" className="min-h-11 px-2 font-bold underline underline-offset-4 focus-visible:outline-tile-ink" onClick={() => { setFailed(''); setNotice(''); setRemoving(item); }}>Hapus</button>
+                          </div>
+                        )}
+                      </StickyNote>
+                      {moving?.id === item.id && moving.motion === 'cabut' && <Poof />}
+                    </li>
+                  ))}
+                </ul>
+              </ScrollArea>
             )}
           </WoodBoard>
           {last > 1 && (

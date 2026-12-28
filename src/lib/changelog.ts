@@ -5,6 +5,7 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.10.0', date: '2026-12-28', title: 'Daftar Lebih Ringkas', changes: ['Daftar di Log dan papan Kata Warga sekarang digulir di dalam kotaknya sendiri.'] },
   { version: '1.9.0', date: '2026-12-28', title: 'GIF di Mading', changes: ['Catatan di Mading bisa ditempeli GIF, maksimal 5 MB.', 'GIF ikut berhenti kalau tombol jeda animasi ditekan.', 'Ada warna putih dan abu-abu buat catatan Mading dan Kustom Paspormu.'] },
   { version: '1.8.0', date: '2026-12-28', title: 'Editor Mading', changes: ['Catatan di Mading bisa pakai tulisan tebal, miring, coret, dan daftar.', 'Ada tombol emoji di editor.', 'Judul dialog tetap kelihatan saat digulir, dan ada tombol X buat menutup.'] },
   { version: '1.7.0', date: '2026-12-28', title: 'Kustom Paspormu', changes: ['Bikin paspormu sendiri di Profil, lalu simpan jadi gambar.', 'Foto dan tulisanmu nggak dikirim ke server.', 'Paspor sekarang dapat stempel kedatangan.'] },

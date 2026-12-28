@@ -53,6 +53,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Paspor dilempar masuk seperti kartu lalu labelnya ditempel (sekitar 1,1 detik) saat kartunya masuk layar | Permintaan owner. Paspor adalah momen utama halaman Profil. Di HP animasinya menunggu sampai kartunya terlihat |
 | Stempel ARRIVED dengan tanggal hari ini, dicap setelah paspor mendarat | Permintaan owner. Digambar sendiri dari garis tepi logo, dengan warna `--color-stamp` yang cuma dipakai di sini |
 | Judul dan tombol X di dialog tetap di tempat, hanya isinya yang digulir | Permintaan owner. Scrollbar dijauhkan dari sudut melengkung |
+| Daftar Log dan papan Kata Warga digulir di dalam kotak, ujungnya memudar | Permintaan owner, supaya halamannya tidak kepanjangan. Pudarnya hanya ada selama masih ada isi di arah itu. Tingginya disisakan supaya di HP halamannya tetap bisa digulir dari luar kotak |
 | Editor Mading cuma tebal, miring, coret, daftar poin, dan emoji | Kertasnya kecil dan maksimal 255 karakter. Emoji di panel ini adalah isi yang dipilih orang, ikon tombolnya tetap Phosphor |
 | Kustom Paspormu: isian langsung di kartu, tanpa label tertulis | Permintaan owner: cukup placeholder. Ikon tetap tampil, dan tiap isian punya nama untuk pembaca layar. Hasilnya digambar dengan canvas, bukan HTML |
 | Panduan tiga langkah di Mading, sekali di kunjungan pertama dan bisa diulang dari ikon tanda tanya | Permintaan owner. Hanya di Mading, karena cuma di sini pengunjung bisa mengisi sesuatu |

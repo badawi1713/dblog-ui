@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { LogSkeleton } from '~/components/skeletons';
 import { CategoryTile } from '~/components/category';
 import { EntryList } from '~/components/entry-list';
+import { ScrollArea } from '~/components/scroll-area';
 import { apiFetch, type Category, type EntrySummary, type Page, query, type Tag } from '~/lib/api';
 import { formatMonth } from '~/lib/format';
 import { pageNumbers } from '~/lib/pages';
@@ -107,12 +108,17 @@ function Archive() {
           {last > 1 && <Pages label="Halaman, atas" search={search} page={page} last={last} className="max-sm:-mx-2 sm:ml-auto" />}
         </div>
         {entries.data.length === 0 && <p className="mt-6 border-y-2 border-line py-16 text-lead text-muted">{search.cari ? 'Nggak ketemu. Coba kata lain, atau hapus filternya.' : filtered ? 'Belum ada catatan di sini.' : 'Belum ada catatan. Nanti mampir lagi, ya.'}</p>}
-        {entries.data.length > 0 && groupByMonth(entries.data, Boolean(search.cari)).map(({ month, entries: own }) => (
-          <div key={month} className={month ? 'mt-10 mb-20 grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]' : 'mt-6'}>
-            {month && <h2 className="self-start text-section lg:sticky lg:top-10">{formatMonth(month)}</h2>}
-            <EntryList entries={own} heading={month ? 'h3' : 'h2'} />
-          </div>
-        ))}
+        {entries.data.length > 0 && (
+          // Kuncinya berganti bersama filter dan halaman, jadi daftar baru selalu mulai dari atas.
+          <ScrollArea key={JSON.stringify(search)} id="daftar-log" label="Daftar catatan" className="mt-6">
+            {groupByMonth(entries.data, Boolean(search.cari)).map(({ month, entries: own }) => (
+              <div key={month} className={month ? 'grid gap-x-16 gap-y-6 not-first:mt-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]' : ''}>
+                {month && <h2 className="self-start text-section lg:sticky lg:top-8">{formatMonth(month)}</h2>}
+                <EntryList entries={own} heading={month ? 'h3' : 'h2'} />
+              </div>
+            ))}
+          </ScrollArea>
+        )}
         {last > 1 && <Pages label="Halaman, bawah" search={search} page={page} last={last} className="mt-6 justify-center" />}
       </section>
     </div>

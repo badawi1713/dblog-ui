@@ -277,6 +277,17 @@ main:has(> .state-page):has(+ footer) { display: flex; flex-direction: column; >
 @keyframes splash-leaf { from { opacity: 0; scale: 0.3; rotate: 12deg; } }
 @keyframes splash-rise { from { opacity: 0; translate: 0 12px; } }
 [data-motion='jeda'] .ambient { animation-play-state: paused; }
+/* Kotak gulir di Log dan Mading. Ujung yang masih ada isinya memudar, jadi orang tahu daftarnya belum habis. */
+.scroll-area {
+  --above: 0px; --below: 0px;
+  max-height: 65dvh; overflow: hidden auto;
+  mask-image: linear-gradient(transparent, black var(--above), black calc(100% - var(--below)), transparent);
+  &[data-above] { --above: 24px; }
+  &[data-below] { --below: 96px; }
+  &:focus-visible { outline-offset: -3px; }
+  @media (width >= 64rem) { max-height: 75dvh; }
+  @media print { max-height: none; mask-image: none; }
+}
 /* GIF di Mading: gambar diamnya menggantikan yang bergerak. */
 .gif-still { display: none; }
 [data-motion='jeda'] { .gif-moving { display: none; } .gif-still { display: block; } }

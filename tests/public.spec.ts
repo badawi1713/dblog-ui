@@ -389,6 +389,23 @@ test('tanggal dengan banyak catatan menampilkan daftarnya', async ({ page, isMob
   await expect(page).toHaveURL(/\/catatan\//);
 });
 
+test('daftar Log digulir di dalam kotak, memudar di bawah, dan ingat posisinya saat kembali', async ({ page }) => {
+  await page.goto('/arsip', { waitUntil: 'networkidle' });
+  const box = page.getByRole('region', { name: 'Daftar catatan' });
+  await expect(box).toHaveAttribute('data-below', 'true');
+  expect((await box.boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height * 0.76);
+  await box.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(box).not.toHaveAttribute('data-below');
+  await expect(box).toHaveAttribute('data-above', 'true');
+  await box.evaluate((el) => el.scrollTo(0, 500));
+  await page.waitForTimeout(300);
+  await box.getByRole('link').nth(4).click();
+  await expect(page).toHaveURL(/\/catatan\//);
+  await page.goBack();
+  await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBeGreaterThan(400);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('nomor halaman ada di atas dan bawah daftar, sampai halaman terakhir', async ({ page }) => {
   await page.goto('/arsip', { waitUntil: 'networkidle' });
   const upper = page.getByRole('navigation', { name: 'Halaman, atas' });
