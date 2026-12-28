@@ -88,6 +88,9 @@
   /* Kertas ditempel ke papan, lalu pinnya ditancapkan. Saat dihapus, kertasnya hilang di balik kepulan debu. Lamanya sama dengan POOF_MS di mading.tsx. */
   --animate-stick: stick 380ms var(--ease-out) backwards;
   --animate-pin: pin 240ms var(--ease-out) 260ms backwards;
+  /* Isi papan ditempel berurutan saat Mading dibuka atau halaman papannya diganti. */
+  --animate-arrive: stick 380ms var(--ease-out) calc(var(--enter, 0ms) + var(--i, 0) * 60ms) backwards;
+  --animate-arrive-pin: pin 240ms var(--ease-out) calc(var(--enter, 0ms) + 260ms + var(--i, 0) * 60ms) backwards;
   --animate-crumple: crumple 160ms var(--ease-out) forwards;
   --animate-poof: poof 460ms var(--ease-out) both;
   --animate-burst: burst 460ms var(--ease-out) both;

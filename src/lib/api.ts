@@ -76,6 +76,8 @@ export interface NoteLog {
   id: string; action: 'created' | 'updated' | 'reviewed' | 'deleted'; by_admin: boolean; actor: string | null; ip: string | null; created_at: string;
   old_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean } | null; new_values: { body?: string; status?: NoteStatus; reply?: string; image?: boolean } | null;
 }
+/** Hanya jumlahnya. Hari sebelum pencatatan dimulai tidak ikut dikirim. */
+export interface VisitorStats { today: number; total: number; since: string; days: { date: string; count: number }[] }
 /** Kritik dan saran anonim. Hanya terbaca di admin. */
 export interface FeedbackMessage { id: string; body: string; read_at: string | null; created_at: string }
 export interface Activity {

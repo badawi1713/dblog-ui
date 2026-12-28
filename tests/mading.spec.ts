@@ -263,3 +263,30 @@ test('kritik dan saran terkirim anonim, lalu ditandai dan dihapus admin', async 
   await expect(message).toHaveCount(0);
   await expect(owner.getByRole('status')).toHaveText('Pesannya sudah dihapus.');
 });
+
+test('widget pengunjung tampil, dan Mading tetap terbuka tanpa angkanya', async ({ page }) => {
+  const { data } = await (await page.request.get('/api/v1/visitors')).json();
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  const widget = page.getByRole('region', { name: 'Pengunjung' });
+  if (!data) return expect(widget).toHaveCount(0);
+  await expect(widget.getByRole('list', { name: 'Pengunjung per hari' }).getByRole('listitem')).toHaveCount(data.days.length);
+  await expect(page.getByRole('region', { name: 'Papan Kayu' })).toContainText('Pengunjung');
+  await expect(widget).toContainText(data.today.toLocaleString('id-ID'));
+  await page.route('**/api/v1/visitors', (route) => route.abort());
+  await page.goto('/profil', { waitUntil: 'networkidle' });
+  await page.getByRole('link', { name: 'Mading' }).filter({ visible: true }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mading' })).toBeVisible();
+  await expect(widget).toHaveCount(0);
+});
+
+test('isi papan ditempel berurutan, dan langsung tampil kalau gerak dikurangi', async ({ page }) => {
+  const delays = () => page.locator('.animate-arrive').evaluateAll((notes) => notes.map((note) => note.getAnimations().map((a) => Number(a.effect!.getTiming().delay))[0]));
+  await page.goto('/mading', { waitUntil: 'commit' });
+  await page.locator('.animate-arrive').first().waitFor();
+  const styles = await page.locator('.animate-arrive').evaluateAll((notes) => notes.map((note) => getComputedStyle(note).animationDelay));
+  expect(styles.slice(0, 3)).toEqual(['0s', '0.06s', '0.12s']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload({ waitUntil: 'networkidle' });
+  expect((await delays()).every((delay) => delay === undefined)).toBe(true);
+  await expect(page.locator('.animate-arrive').first()).toHaveCSS('opacity', '1');
+});

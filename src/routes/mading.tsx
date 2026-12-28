@@ -9,8 +9,9 @@ import { NoteForm } from '~/components/note-form';
 import { Poof } from '~/components/poof';
 import { MadingSkeleton } from '~/components/skeletons';
 import { StickyNote } from '~/components/sticky-note';
+import { VisitorWidget } from '~/components/visitor-widget';
 import { WoodBoard } from '~/components/wood-board';
-import { ApiError, apiFetch, type BoardNote, type CalendarEvent, type Page, query } from '~/lib/api';
+import { ApiError, apiFetch, type BoardNote, type CalendarEvent, type Page, query, type VisitorStats } from '~/lib/api';
 import { todayInJakarta } from '~/lib/format';
 import { arrangeNotes, monthRange, type NoteDraft, noteBody } from '~/lib/mading';
 import { pageHead, siteUrlOf } from '~/lib/seo';
@@ -29,13 +30,15 @@ export const Route = createFileRoute('/mading')({
   loader: async ({ deps }) => {
     const today = todayInJakarta();
     const month = deps.bulan ?? today.slice(0, 7);
-    const [notes, own, events, upcoming] = await Promise.all([
+    const [notes, own, events, upcoming, visitors] = await Promise.all([
       apiFetch<Page<BoardNote>>(`/board/notes${query({ page: deps.halaman })}`),
       apiFetch<{ data: BoardNote[] }>('/board/notes/mine'),
       apiFetch<{ data: CalendarEvent[] }>(`/events${query(monthRange(month))}`),
       apiFetch<{ data: CalendarEvent[] }>('/events/upcoming'),
+      // Pelengkap saja, jadi Mading tetap terbuka walau angkanya tidak bisa diambil.
+      apiFetch<{ data: VisitorStats | null }>('/visitors').catch(() => ({ data: null })),
     ]);
-    return { today, month, notes, own: own.data, events: events.data, upcoming: upcoming.data };
+    return { today, month, notes, own: own.data, events: events.data, upcoming: upcoming.data, visitors: visitors.data };
   },
   head: ({ matches, match }) => {
     const head = pageHead(siteUrlOf(matches), { title: 'Mading', description: 'Papan catatan dari pengunjung, plus kalender libur nasional Indonesia dan acara terdekat.', path: '/mading' });
@@ -53,7 +56,7 @@ const POOF_MS = 460;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function Mading() {
-  const { today, month, notes, own, events, upcoming } = Route.useLoaderData();
+  const { today, month, notes, own, events, upcoming, visitors } = Route.useLoaderData();
   const router = useRouter();
   const [editing, setEditing] = useState<BoardNote | 'baru' | null>(null);
   const [removing, setRemoving] = useState<BoardNote | null>(null);
@@ -118,7 +121,7 @@ function Mading() {
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] items-start gap-x-5 gap-y-11 px-4 pt-7 pb-9 sm:px-6 sm:pt-9 sm:pb-11">
                 {shown.map((item, index) => (
                   <li key={item.id} className="relative" inert={moving?.id === item.id && moving.motion === 'cabut'}>
-                    <StickyNote note={item} index={index} motion={moving?.id === item.id ? moving.motion : undefined}>
+                    <StickyNote note={item} index={index} motion={moving?.id === item.id ? moving.motion : 'datang'}>
                       {mine.has(item.id) && (
                         <div className={`-mx-2 mt-2 flex gap-1 ${item.reply ? '' : '-mb-2'}`}>
                           <button type="button" className="min-h-11 px-2 font-bold underline underline-offset-4 focus-visible:outline-tile-ink" onClick={() => { setNotice(''); setEditing(item); }}>Edit</button>
@@ -139,6 +142,7 @@ function Mading() {
               {page < last && <Link to="/mading" hash="papan" search={(old: Search) => ({ ...old, halaman: page + 1 })} className="button button-quiet">Lebih Lama<CaretRightIcon aria-hidden size={18} weight="bold" /></Link>}
             </nav>
           )}
+          {visitors && <VisitorWidget stats={visitors} />}
         </section>
         <div className="min-w-0 space-y-6">
           <UpcomingEvents events={upcoming} today={today} />

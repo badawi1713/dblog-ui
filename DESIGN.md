@@ -29,6 +29,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Enam warna pastel kertas tempel, sama di kedua tema | Permintaan owner. Penulis memilih sendiri, dan tulisannya selalu tinta gelap supaya terbaca |
 | Emoji hanya di balasan dan isi yang diketik orang | Balasan singkat, teks atau emoji sampai 15 karakter, adalah permintaan owner. Ikon antarmuka tetap Phosphor |
 | Tombol Kritik dan Saran memakai garis tepi, bukan warna penuh, dan tulisannya selalu tampil di samping ikon | Tempel Catatan tetap aksi utama Mading. Ikon balon saja mudah dikira tombol chat |
+| Jumlah pengunjung di kertas pastel dengan selotip | Permintaan owner. Selotip membedakannya dari catatan pengunjung yang memakai pin. Hari sebelum pencatatan dimulai tidak digambar, supaya tidak terbaca sebagai nol |
 | Warna kalender Mading selalu ditemani daftar acaranya | Jenis hari terbaca tanpa mengandalkan warna |
 | Navigasi bawah di HP, juga di admin | Terjangkau jempol. Di halaman edit admin diganti tombol kembali, karena bawah layar dipakai tombol Simpan |
 | Tombol kembali ke atas berwarna papan nama | Beranda panjang. Muncul setelah satu layar, dan bingkai kremnya membuatnya terlihat di atas pita mana pun |
@@ -48,6 +49,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Layar pembuka: batang kayu tergambar, tunas tumbuh, layar terbuka dari tengah (sekitar 3,6 detik, bisa dilewati) | Mengenalkan logo. Sekali sampai browser ditutup, tidak ada di admin, dan bisa dilewati dengan klik atau tombol apa pun. |
 | Kalender naik pelan, lalu tanggal dan kategorinya muncul menyerong (sekitar 1 detik) | Kalender adalah isi utama beranda. Bersama papan nama dan polaroid, geraknya menunggu layar pembuka terbuka. |
 | Catatan baru ditempel lalu pinnya menancap (sekitar 0,5 detik), dan catatan yang dihapus hilang di balik kepulan debu | Permintaan owner. Menunjukkan catatannya sudah masuk papan atau sudah hilang. Hanya catatan itu yang bergerak |
+| Isi papan ditempel berurutan dengan jeda 60 ms (sekitar 1 detik) saat Mading dibuka atau halaman papannya diganti | Permintaan owner. Menunjukkan bahwa isi papannya berganti. Semua catatan langsung ada di halaman, jadi tidak ada yang menunggu digulir |
 | Panduan tiga langkah di Mading, sekali di kunjungan pertama dan bisa diulang dari ikon tanda tanya | Permintaan owner. Hanya di Mading, karena cuma di sini pengunjung bisa mengisi sesuatu |
 | Kerangka halaman memudar pelan | Tanda halaman sedang dimuat. Baru muncul setelah 300 ms. |
 
