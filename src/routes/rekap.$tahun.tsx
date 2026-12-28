@@ -1,3 +1,4 @@
+import { FireIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { Gallery } from '~/components/gallery';
 import { Clouds, Scenery, Stars } from '~/components/scenery';
@@ -76,8 +77,8 @@ function RecapPage() {
               <p className="mt-4 text-lead">
                 {gym.sets > 0 && `Totalnya ${number(gym.sets)} set. `}
                 {gym.favorite && `Yang paling sering ${gym.favorite.name}, di ${gym.favorite.count} latihan. `}
-                {gym.calories && `Perkiraan kalorinya ${number(gym.calories)} kkal.`}
               </p>
+              {gym.calories && <p className="mt-4 flex items-center gap-2 text-lead font-bold"><FireIcon aria-hidden size={28} weight="fill" className="shrink-0 text-flame" />Sekitar {number(gym.calories)} kkal terbakar</p>}
             </div>
             {gym.favorite && <Link to="/gym" className="button button-primary">Lihat Progres Gym</Link>}
           </div>

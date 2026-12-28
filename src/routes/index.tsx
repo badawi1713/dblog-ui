@@ -64,8 +64,9 @@ function Home() {
   return (
     <>
       <section className="relative overflow-hidden bg-sky">
-        <Stars className="inset-x-0 top-0 h-3/5" /><Clouds />
-        <div className="shell relative z-1 grid items-center gap-x-16 gap-y-10 pt-8 pb-10 lg:grid-cols-2 lg:pt-4">
+        {/* Tingginya tetap, supaya bintangnya diam saat kalender ganti jumlah baris. */}
+        <Stars className="inset-x-0 top-0 h-200 lg:h-140" /><Clouds />
+        <div className="shell relative z-1 grid items-start gap-x-16 gap-y-10 pt-8 pb-10 lg:grid-cols-2 lg:pt-4">
           <Greeting recapYear={recapYear} profile={profile} />
           <div className="panel min-w-0 animate-rise-in p-5 sm:p-7">
             {weather && <WeatherStrip weather={weather} />}
@@ -126,7 +127,8 @@ function Home() {
 /** Balon dialog dengan label nama. Nama pemilik menjadi judul halaman. */
 function Greeting({ profile, recapYear }: { profile: Profile | null; recapYear: string | null | undefined }) {
   return (
-    <div className="min-w-0">
+    // Jaraknya tetap, bukan di tengah kalender, supaya tidak bergeser saat pindah ke bulan yang barisnya beda.
+    <div className="min-w-0 lg:mt-24">
       <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 animate-sign rounded-panel bg-sign px-6 pt-3 pb-1.5 text-name leading-tight text-tile-ink sm:ml-8 sm:px-8">{profile?.name ?? site.owner}</h1>
       <div className="-mt-5 rounded-[40px] bg-paper px-7 pt-12 pb-8 sm:px-12 sm:pt-14 sm:pb-10">
         {profile?.headline && <p className="font-display text-title font-bold">{profile.headline}</p>}

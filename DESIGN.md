@@ -44,6 +44,7 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Papan Mading memakai masonry, urutan tetap dari yang terbaru | Permintaan owner 2026-12-28. Catatan pendek di sebelah catatan berfoto meninggalkan ruang kosong |
 | Foto berurutan di isi catatan: dua kolom berakhir rata, tepi foto terpotong paling banyak 20% | Permintaan owner 2026-12-28. Foto Instagram sama besar, jadi jumlah ganjil dulu menyisakan satu foto sendirian |
 | Tombol Wrapped berwarna kuning papan nama | Permintaan owner 2026-12-28. Sama dengan warna judul di halaman tujuannya |
+| Kartu perkenalan dan bintang di beranda berjarak tetap dari atas, tidak mengikuti tinggi kalender | Owner melihat keduanya bergeser saat pindah ke bulan yang barisnya beda (2026-12-28) |
 | Foto catatan berbingkai polaroid dengan selotip | Permintaan owner. Foto tampil utuh dengan tanggalnya, seperti foto yang ditempel di buku harian |
 | Scrollbar tipis berwarna tema | Permintaan owner |
 

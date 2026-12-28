@@ -120,3 +120,20 @@ test('halaman baru tidak melebar di semua ukuran layar', async ({ page }) => {
     }
   }
 });
+
+test('kartu perkenalan dan bintang diam saat bulannya punya jumlah minggu berbeda', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  const look = async (month: string) => {
+    await page.goto(`/?bulan=${month}`, { waitUntil: 'networkidle' });
+    return {
+      weeks: await page.getByRole('table').locator('tbody tr').count(),
+      still: await page.evaluate(() => [document.querySelector('h1')!, ...document.querySelectorAll('main .stars > span')].map((node) => Math.round(node.getBoundingClientRect().top + scrollY))),
+    };
+  };
+  const august = await look('2026-08');
+  const december = await look('2026-12');
+  expect(august.weeks).toBe(6);
+  expect(december.weeks).toBe(5);
+  expect(august.still.length).toBeGreaterThan(5);
+  expect(december.still).toEqual(august.still);
+});

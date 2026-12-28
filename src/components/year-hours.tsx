@@ -3,7 +3,7 @@ import { peakHour } from '~/lib/recap';
 
 const pad = (hour: number) => String(hour).padStart(2, '0');
 
-/** Total ngoding setahun di tiap jam. Hanya jam tersibuk yang diberi angka, sisanya ada saat disorot dan di tabelnya. */
+/** Total ngoding setahun di tiap jam. Hanya jam tersibuk yang diberi angka, sisanya ada saat disorot dan di daftarnya. */
 export function YearHours({ byHour }: { byHour: number[] }) {
   const peak = peakHour(byHour);
   const max = byHour[peak]!;
@@ -21,10 +21,10 @@ export function YearHours({ byHour }: { byHour: number[] }) {
       </div>
       <details className="mt-12">
         <summary className="link w-fit py-2.5">Lihat angkanya</summary>
-        <table className="mt-2 w-full max-w-xs text-left tabular-nums">
-          <thead><tr>{['Jam', 'Ngoding'].map((name) => <th key={name} scope="col" className="border-b-2 border-line py-1.5">{name}</th>)}</tr></thead>
-          <tbody>{byHour.map((minutes, hour) => <tr key={hour}><th scope="row" className="py-1 font-normal">{pad(hour)}.00</th><td>{formatHours(minutes)}</td></tr>)}</tbody>
-        </table>
+        {/* Dibagi beberapa kolom, supaya 24 jam terlihat sekaligus tanpa banyak menggulir. */}
+        <ul className="mt-3 grid max-w-3xl grid-flow-col grid-rows-12 gap-x-8 tabular-nums sm:grid-rows-6 sm:gap-x-12">
+          {byHour.map((minutes, hour) => <li key={hour} className="flex justify-between gap-3 border-b-2 border-line py-1.5"><span className="text-muted">{pad(hour)}.00</span><span className={hour === peak ? 'font-bold' : ''}>{formatHours(minutes)}</span></li>)}
+        </ul>
       </details>
     </div>
   );
