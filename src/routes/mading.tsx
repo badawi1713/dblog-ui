@@ -106,7 +106,7 @@ function Mading() {
         <div className="sm:ml-auto"><Feedback /></div>
       </div>
       <p className="mt-4 font-display text-title font-bold text-primary italic" lang="en">Share your thoughts!</p>
-      <p className="mt-1 max-w-[52ch] text-lead">Lagi capek, kesel, atau punya cerita receh? Tumpahkan aja di sini, boleh anonim. Tiap catatan aku baca dulu, jadi papannya tetap nyaman buat semua. 🙌</p>
+      <p className="mt-1 max-w-[52ch] text-lead">Lagi capek, kesel, atau punya cerita receh? Tumpahkan aja di sini, dan bisa anonim. Tiap catatan aku baca dulu, jadi papannya tetap nyaman buat semua. 🙌</p>
       <nav aria-label="Bagian Mading" className="-mx-2 mt-5 flex gap-1 lg:hidden"><a href="#papan" className={jump}>Kata Warga</a><a href="#kalender" className={jump}>Kalender</a></nav>
       <div className="mt-6 grid items-start gap-x-12 gap-y-14 lg:mt-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
         <section id="papan" aria-labelledby="judul-papan" className="min-w-0 scroll-mt-4">
