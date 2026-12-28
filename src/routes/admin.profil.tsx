@@ -22,7 +22,7 @@ export const Route = createFileRoute('/admin/profil')({
 
 const toForm = (p: AdminProfile | null) => ({
   name: p?.name ?? '', headline: p?.headline ?? '', greeting: p?.greeting ?? '', favorite: p?.favorite ?? '', intro: p?.intro ?? '', about_md: p?.about_md ?? '',
-  skills: p?.skills.join(', ') ?? '', links: p?.links ?? [], photo: p?.photo ?? null, birth_date: p?.birth_date ?? '',
+  skills: p?.skills.join(', ') ?? '', links: p?.links ?? [], photo: p?.photo ?? null, birth_date: p?.birth_date ?? '', passport_badge: p?.passport_badge ?? 'Warga db-log', passport_shows: p?.passport_shows ?? 'umur',
 });
 
 function ProfileForm({ profile }: { profile: AdminProfile | null }) {
@@ -36,7 +36,7 @@ function ProfileForm({ profile }: { profile: AdminProfile | null }) {
   });
   const { form, set, details } = record;
   const photo = usePicture('Foto profil', (image) => set('photo', image));
-  const text = (key: 'name' | 'headline' | 'greeting' | 'favorite' | 'intro' | 'skills' | 'birth_date') => ({ value: form[key], onChange: (e: { target: { value: string } }) => set(key, e.target.value) });
+  const text = (key: 'name' | 'headline' | 'greeting' | 'favorite' | 'intro' | 'skills' | 'birth_date' | 'passport_badge') => ({ value: form[key], onChange: (e: { target: { value: string } }) => set(key, e.target.value) });
   const setLink = (index: number, change: Partial<ProfileLink>) => set('links', form.links.map((link, i) => (i === index ? { ...link, ...change } : link)));
   return (
     <>
@@ -53,6 +53,14 @@ function ProfileForm({ profile }: { profile: AdminProfile | null }) {
         <div className="space-y-6 lg:pt-[60px]">
           <PictureField label="Foto" noun="foto" value={form.photo} errors={details.photo_id} onOpen={photo.open} onClear={() => set('photo', null)} />
           <Field label="Tanggal lahir" hint="Dipakai buat umur dan zodiak di paspor, plus ulang tahun di kalender Mading. Tahun lahirnya nggak ditulis di website." errors={details.birth_date}>{(props) => <input {...props} {...text('birth_date')} type="date" className="field" />}</Field>
+          <Field label="Yang tampil di paspor" hint="Lambang zodiaknya selalu tampil. Pilihan lain nggak dikirim ke pengunjung." errors={details.passport_shows}>
+            {(props) => (
+              <select {...props} value={form.passport_shows} onChange={(e) => set('passport_shows', e.target.value as AdminProfile['passport_shows'])} className="field">
+                <option value="umur">Umur, misalnya 25 Tahun</option><option value="bulan">Bulan lahir, misalnya Agustus</option><option value="zodiak">Nama zodiak, misalnya Leo</option>
+              </select>
+            )}
+          </Field>
+          <Field label="Label foto paspor" hint={`${form.passport_badge.length} dari 14 karakter. Kosongkan kalau nggak mau ada labelnya.`} errors={details.passport_badge}>{(props) => <input {...props} {...text('passport_badge')} maxLength={14} className="field" />}</Field>
           <Field label="Keahlian" hint="Pisahkan pakai koma." errors={errorsOf(details, 'skills')}>{(props) => <textarea {...props} {...text('skills')} rows={3} className="field" />}</Field>
           <fieldset>
             <legend className="mb-1.5 font-bold">Link dan kontak</legend>

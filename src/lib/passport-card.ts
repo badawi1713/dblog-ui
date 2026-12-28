@@ -38,12 +38,14 @@ const lastDays: [string, Zodiac][] = [
   ['07-22', 'cancer'], ['08-22', 'leo'], ['09-22', 'virgo'], ['10-22', 'libra'], ['11-21', 'scorpio'], ['12-21', 'sagittarius'],
 ];
 
-const monthName = new Intl.DateTimeFormat('id-ID', { month: 'long', timeZone: 'UTC' });
+const monthFormat = new Intl.DateTimeFormat('id-ID', { month: 'long', timeZone: 'UTC' });
+/** 8 menjadi Agustus. */
+export const monthName = (month: number) => monthFormat.format(Date.UTC(2000, month - 1));
 
 /** Null kalau tanggalnya belum lengkap, belum terjadi, atau lebih dari 120 tahun lalu. */
 export function birthInfo(born: string, today: string): { sign: Zodiac; month: string; age: number } | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(born) || born > today) return null;
   const age = Number(today.slice(0, 4)) - Number(born.slice(0, 4)) - (today.slice(5) < born.slice(5) ? 1 : 0);
   if (age > 120) return null;
-  return { sign: lastDays.find(([last]) => born.slice(5) <= last)?.[1] ?? 'capricorn', month: monthName.format(new Date(`${born}T00:00:00Z`)), age };
+  return { sign: lastDays.find(([last]) => born.slice(5) <= last)?.[1] ?? 'capricorn', month: monthName(Number(born.slice(5, 7))), age };
 }

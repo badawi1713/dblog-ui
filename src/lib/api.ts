@@ -34,7 +34,12 @@ export interface EntryDetail extends EntrySummary { body_md: string }
 export interface ProfileLink { label: string; url: string }
 export interface Profile {
   name: string; headline: string; intro: string; about_md: string; skills: string[];
-  links: ProfileLink[]; photo: Cover | null; age: number | null; zodiac?: Zodiac | null; greeting: string; favorite: string; created_at: string; updated_at: string; updated_by: string | null;
+  links: ProfileLink[]; photo: Cover | null; age: number | null; zodiac?: Zodiac | null; greeting: string; favorite: string;
+  /** Label di foto paspor. */
+  passport_badge: string; passport_shows: 'umur' | 'bulan' | 'zodiak';
+  /** Angka 1 sampai 12, hanya kalau pemiliknya memilih menampilkan bulan. */
+  month?: number | null;
+  created_at: string; updated_at: string; updated_by: string | null;
 }
 /** Tanggal lahir hanya ada di jawaban admin. Pengunjung cukup menerima umurnya. */
 export type Zodiac = 'aries' | 'taurus' | 'gemini' | 'cancer' | 'leo' | 'virgo' | 'libra' | 'scorpio' | 'sagittarius' | 'capricorn' | 'aquarius' | 'pisces';

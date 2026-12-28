@@ -22,7 +22,7 @@ const fields: Record<string, string> = {
   name: 'Nama', icon: 'Ikon', color: 'Warna', position: 'Urutan', show_in_gallery: 'Tampil di galeri',
   summary: 'Ringkasan', role: 'Peran', year: 'Tahun', stack: 'Teknologi', url: 'Alamat website', repo_url: 'Alamat kode',
   company: 'Tempat', started: 'Mulai', ended: 'Selesai',
-  headline: 'Pekerjaan', greeting: 'Sapaan', favorite: 'Favorit', intro: 'Perkenalan', about_md: 'Tentang', skills: 'Keahlian', links: 'Link', photo_id: 'Foto', birth_date: 'Tanggal lahir',
+  headline: 'Pekerjaan', greeting: 'Sapaan', favorite: 'Favorit', intro: 'Perkenalan', about_md: 'Tentang', skills: 'Keahlian', links: 'Link', photo_id: 'Foto', birth_date: 'Tanggal lahir', passport_badge: 'Label foto paspor', passport_shows: 'Yang tampil di paspor',
   kind: 'Jenis', starts_on: 'Mulai', ends_on: 'Selesai', start_time: 'Jam', note: 'Keterangan', body: 'Isi', styles: 'Format tulisan', reply: 'Balasan', image: 'Gambar', image_replaced: 'Gambar',
 };
 /** Nilainya tidak berguna dibaca (id gambar, posisi huruf) atau sengaja tidak dicatat (tanggal lahir). */

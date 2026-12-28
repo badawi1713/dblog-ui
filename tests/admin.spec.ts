@@ -230,6 +230,7 @@ test('profil tersimpan dan menolak tautan yang bukan https atau mailto', async (
   await page.getByLabel('Sapaan').fill('Halo dari tes');
   await page.getByLabel('Makanan atau minuman favorit').fill('☕ Kopi Susu');
   await page.getByLabel('Tanggal lahir').fill('2000-08-05');
+  await page.getByLabel('Yang tampil di paspor').selectOption('umur');
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.locator('.save-bar').getByRole('status')).toHaveText('Tersimpan.');
   // Umurnya tampil, tetapi tanggal lahir lengkapnya tidak boleh ikut terkirim ke pengunjung.
@@ -239,6 +240,24 @@ test('profil tersimpan dan menolak tautan yang bukan https atau mailto', async (
   expect(html).toContain('>Kopi Susu<');
   expect(html).toContain('title="Leo"');
   expect(html).not.toContain('2000-08-05');
+  // Yang tidak dipilih tampil juga tidak dikirim.
+  const passport = async (shows: string, badge: string) => {
+    await page.getByLabel('Yang tampil di paspor').selectOption(shows);
+    await page.getByLabel('Label foto paspor').fill(badge);
+    const saved = page.waitForResponse((r) => r.url().endsWith('/admin/profile') && r.request().method() === 'PUT');
+    await page.getByRole('button', { name: 'Simpan' }).click();
+    expect((await saved).status()).toBe(200);
+    await expect(page.locator('.save-bar').getByRole('status')).toHaveText('Tersimpan.');
+    return (await page.request.get('/profil')).text();
+  };
+  const month = await passport('bulan', 'Kuli <b>Koding');
+  expect(month).toContain('Kuli &lt;b&gt;Koding');
+  expect(month).toContain('Agustus</dd>');
+  expect(month).not.toMatch(/\d+ Tahun<|age:\d/);
+  const sign = await passport('zodiak', '');
+  expect(sign).toContain('Leo</dd>');
+  expect(sign).not.toMatch(/Warga db-log<\/p>|Agustus<\/dd>|\d+ Tahun<|age:\d/);
+  expect(await passport('umur', 'Warga db-log')).toMatch(/\d+ Tahun<\/dd>/);
   // Ulang tahunnya muncul di kalender Mading setiap tahun, tanpa ditambah sebagai acara.
   for (const year of [2027, 2028]) {
     await page.goto(`/mading?bulan=${year}-08`);

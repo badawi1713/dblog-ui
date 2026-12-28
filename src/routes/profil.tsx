@@ -8,6 +8,7 @@ import { PassportMaker } from '~/components/passport-maker';
 import { ProjectList, TagRow } from '~/components/project-list';
 import { Clouds, Scenery, Stars } from '~/components/scenery';
 import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
+import { monthName } from '~/lib/passport-card';
 import { formatPeriod, todayInJakarta, withoutEmoji } from '~/lib/format';
 import { plainText, renderMarkdown } from '~/lib/markdown';
 import { pageHead, siteUrlOf } from '~/lib/seo';
@@ -127,6 +128,9 @@ function useTossInView() {
 
 function Passport({ today, profile, projects, entries }: { today: string; profile: Profile | null; projects: number; entries: number }) {
   const card = useTossInView();
+  const badge = profile ? profile.passport_badge : 'Warga db-log';
+  const sign = profile?.zodiac;
+  const born = profile?.age ? `${profile.age} Tahun` : profile?.month ? monthName(profile.month) : '';
   const counts = [projects && `${projects} proyek`, entries && `${entries} catatan`].filter(Boolean).join(', ');
   return (
     <div ref={card} className="mx-auto w-full max-w-md min-w-0">
@@ -144,7 +148,7 @@ function Passport({ today, profile, projects, entries }: { today: string; profil
             ) : (
               <span aria-hidden className="grid aspect-4/5 w-full place-items-center rounded-panel border-6 border-on-band bg-hill text-ink"><LeafIcon size={80} weight="fill" /></span>
             )}
-            <p className="absolute -bottom-3 left-1/2 flex w-max -translate-x-1/2 -rotate-4 animate-sticker items-center gap-1.5 rounded-lg border-2 border-tile-ink bg-on-band px-2 py-1 text-sm font-bold max-[22rem]:gap-1 max-[22rem]:px-1.5 max-[22rem]:text-xs text-tile-ink outline-2 sm:px-2.5 sm:text-base outline-on-band"><LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />Warga db-log</p>
+            {badge && <p className="absolute -bottom-3 left-1/2 flex w-max -translate-x-1/2 -rotate-4 animate-sticker items-center gap-1.5 rounded-lg border-2 border-tile-ink bg-on-band px-2 py-1 text-sm font-bold max-[22rem]:gap-1 max-[22rem]:px-1.5 max-[22rem]:text-xs text-tile-ink outline-2 sm:px-2.5 sm:text-base outline-on-band"><LeafIcon aria-hidden size={18} weight="fill" className="shrink-0" />{badge}</p>}
           </div>
           <div className="relative min-w-0">
             {profile?.greeting && (
@@ -158,7 +162,7 @@ function Passport({ today, profile, projects, entries }: { today: string; profil
               {profile?.favorite && <div className="pb-3"><dt className="sr-only">Makanan atau minuman favorit</dt><Row icon={StarIcon}>{withoutEmoji(profile.favorite)}</Row></div>}
               {profile?.headline && <div className="py-3 first:pt-0"><dt className="sr-only">Pekerjaan</dt><Row icon={BriefcaseIcon}>{profile.headline}</Row></div>}
               <div className="py-3"><dt className="sr-only">Nama</dt><Row icon={IdentificationCardIcon} className="font-display text-[clamp(1.0625rem,13cqw,1.5rem)] leading-tight">{profile?.name || site.owner}</Row></div>
-              {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className={`flex items-center gap-1.5 font-bold ${rowText}`}>{profile.zodiac && <span className="text-primary" title={zodiacs[profile.zodiac].name}><ZodiacIcon sign={profile.zodiac} size={18} /><span className="sr-only">{zodiacs[profile.zodiac].name}, </span></span>}{`${profile.age} Tahun`}</dd></div>}
+              {sign && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className={`flex items-center gap-1.5 font-bold ${rowText}`}><span className="text-primary" title={zodiacs[sign].name}><ZodiacIcon sign={sign} size={18} />{born && <span className="sr-only">{zodiacs[sign].name}, </span>}</span>{born || zodiacs[sign].name}</dd></div>}
             </dl>
           </div>
           <ArrivalStamp date={today} className="absolute right-1 -bottom-2 size-18 animate-stamp sm:right-1.5 sm:-bottom-4 sm:size-21" />
