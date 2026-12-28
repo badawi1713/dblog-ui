@@ -5,6 +5,7 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.11.0', date: '2026-12-28', title: 'Pratinjau Catatan', changes: ['Daftar Log menampilkan potongan isi catatan, dan nama latihannya untuk catatan gym.'] },
   { version: '1.10.2', date: '2026-12-28', title: 'Gulir Dialog', changes: ['Halaman di belakang dialog nggak ikut tergulir lagi.', 'Tombol Escape menutup dialog walau kamu lagi mengetik catatan.'] },
   { version: '1.10.1', date: '2026-12-28', title: 'Gulir Log', changes: ['Pindah halaman di Log dan Mading selalu mulai dari catatan paling atas.', 'Menggulir daftar Log nggak lagi ikut menggeser halamannya.'] },
   { version: '1.10.0', date: '2026-12-28', title: 'Daftar Lebih Ringkas', changes: ['Daftar di Log dan papan Kata Warga sekarang digulir di dalam kotaknya sendiri.'] },

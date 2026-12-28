@@ -68,7 +68,7 @@ export function DayPopover({ cell, hours, label, className, children }: { cell: 
                 <CategoryTile category={entry.category} className="size-9 rounded-control" size={20} />
                 <span className="min-w-0">
                   <span className="block font-bold wrap-anywhere">{entry.title}</span>
-                  <span className="line-clamp-2 text-sm text-muted">{entry.excerpt || entry.category.name}</span>
+                  <span className="line-clamp-2 text-sm text-muted">{entry.excerpt || entry.preview || entry.category.name}</span>
                 </span>
               </Link>
             </li>

@@ -110,7 +110,7 @@ function Archive() {
         {entries.data.length === 0 && <p className="mt-6 border-y-2 border-line py-16 text-lead text-muted">{search.cari ? 'Nggak ketemu. Coba kata lain, atau hapus filternya.' : filtered ? 'Belum ada catatan di sini.' : 'Belum ada catatan. Nanti mampir lagi, ya.'}</p>}
         {entries.data.length > 0 && (
           // Kuncinya berganti bersama filter dan halaman, jadi daftar baru selalu mulai dari atas.
-          <ScrollArea key={JSON.stringify(search)} id="daftar-log" label="Daftar catatan" main className="mt-6">
+          <ScrollArea key={JSON.stringify(search)} id="daftar-log" label="Daftar catatan" main className="-mx-2 mt-6 px-2">
             {groupByMonth(entries.data, Boolean(search.cari)).map(({ month, entries: own }) => (
               <div key={month} className={month ? 'grid gap-x-16 gap-y-6 not-first:mt-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]' : ''}>
                 {month && <h2 className="self-start text-section lg:sticky lg:top-8">{formatMonth(month)}</h2>}

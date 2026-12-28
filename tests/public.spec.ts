@@ -406,6 +406,13 @@ test('daftar Log digulir di dalam kotak, memudar di bawah, dan ingat posisinya s
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('daftar Log menampilkan potongan isi catatan', async ({ page, request }) => {
+  const { data } = await (await request.get('/api/v1/entries')).json() as { data: { title: string; preview: string }[] };
+  const entry = data.find(({ preview }) => preview)!;
+  await page.goto('/arsip', { waitUntil: 'networkidle' });
+  await expect(page.locator('#hasil').getByText(entry.preview, { exact: true }).first()).toBeAttached();
+});
+
 test('pindah halaman dan filter di Log selalu mulai dari atas daftar', async ({ page }) => {
   await page.goto('/arsip', { waitUntil: 'networkidle' });
   const box = page.getByRole('region', { name: 'Daftar catatan' });

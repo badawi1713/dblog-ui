@@ -15,6 +15,8 @@ export interface EntrySummary {
   title: string;
   slug: string;
   excerpt: string;
+  /** Potongan isi, hanya ada di daftar. */
+  preview?: string;
   category: CategoryRef;
   status: Status;
   entry_date: string;
