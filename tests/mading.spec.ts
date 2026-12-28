@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 const admin = 'test-results/admin.json';
@@ -286,19 +287,63 @@ test('widget fakta memuat tiga fakta beserta sumbernya', async ({ page }) => {
   for (const fact of await facts.all()) await expect(fact.getByRole('link', { name: /^Sumber: Wikipedia/ })).toHaveAttribute('href', /^https:\/\/en\.wikipedia\.org\/wiki\/\S+$/);
 });
 
-test('sampul paspor terbuka lalu hilang, dan tidak tampil kalau gerak dikurangi', async ({ page }) => {
+test('paspor dilempar masuk saat terlihat, dan langsung tampil kalau gerak dikurangi', async ({ page }) => {
+  // Layar pendek di HP: paspornya di bawah layar, jadi animasinya menunggu sampai digulir ke sana.
+  const phone = page.viewportSize()!.width < 1024;
+  if (phone) await page.setViewportSize({ width: 390, height: 400 });
   await page.goto('/profil', { waitUntil: 'networkidle' });
-  const cover = page.locator('.animate-cover');
-  await expect(cover).toHaveCount(1);
-  // Di HP paspornya di bawah layar: sampulnya masih tertutup sampai digulir ke sana.
-  if (page.viewportSize()!.width < 1024) await expect(cover).toBeVisible();
-  await cover.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-  await expect(cover).toBeHidden();
-  await expect(page.getByText('Warga db-log').filter({ visible: true })).toHaveCount(1);
+  const card = page.locator('.animate-toss');
+  if (phone) await expect(card).toHaveCSS('opacity', '0');
+  await card.locator('..').evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await expect(card).toHaveCSS('opacity', '1');
+  await expect.poll(() => card.evaluate((element) => element.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && ['toss', 'sticker', 'stamp'].includes(a.animationName)).length)).toBe(0);
+  await expect(card.getByRole('img', { name: /^Stempel kedatangan, \d+ [A-Z]{3} \d{4}$/ })).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/profil', { waitUntil: 'commit' });
-  await cover.waitFor({ state: 'attached' });
-  expect(await cover.evaluate((element) => getComputedStyle(element).visibility)).toBe('hidden');
+  await card.waitFor({ state: 'attached' });
+  expect(await card.evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+});
+
+test('paspor pengunjung diedit di kartunya dan disimpan sebagai PNG 9:16 tanpa mengirim apa pun', async ({ page }) => {
+  // Di layar sentuh ada menu Bagikan. Di sini dimatikan, supaya gambarnya selalu diunduh.
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: () => false }); });
+  await page.goto('/profil', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Kustom Paspormu' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Kustom Paspormu' });
+  const sent: string[] = [];
+  page.on('request', (request) => { if (/^https?:/.test(request.url()) && !/\.(js|css|woff2)(\?|$)/.test(request.url()) && !request.url().includes('/pantau/')) sent.push(request.url()); });
+  await dialog.getByRole('button', { name: 'Simpan Gambar' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('Isi namamu dulu, ya.');
+  await expect(dialog.getByLabel('Nama')).toBeFocused();
+
+  const html = '<img src=x onerror=alert(1)>';
+  await dialog.getByLabel('Nama').fill(html);
+  await expect(dialog.getByLabel('Nama')).toHaveValue(html.slice(0, 20));
+  for (const [label, value] of [['Judul kartu', 'Paspor Tes'], ['Label di foto', 'Warga Tes'], ['Salam', 'Halo!'], ['Favorit', 'Es kopi'], ['Pekerjaan', 'Tukang kebun'], ['Tulisan di bawah kartu', 'Sampai jumpa']] as const) await dialog.getByLabel(label).fill(value);
+  const shown = dialog.getByLabel('Yang tampil di kartu');
+  await expect(shown).toHaveCount(0);
+  await dialog.getByLabel('Tanggal lahir').fill('2000-08-05');
+  await expect(shown.getByRole('option')).toHaveText(['Leo', 'Leo, Agustus', /^\d+ Tahun$/]);
+  await shown.selectOption('bulan');
+  await dialog.getByRole('textbox', { name: 'Keahlian' }).fill('React, <b>tebal</b>, , react');
+  await expect(dialog.getByRole('list', { name: 'Keahlian di kartu' }).getByRole('listitem')).toHaveText(['React', '<b>tebal</b>']);
+  await dialog.getByRole('radio', { name: 'Pink' }).check();
+  const photo = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 80; c.height = 100; const x = c.getContext('2d')!; x.fillStyle = '#ff0000'; x.fillRect(0, 0, 80, 100); return c.toDataURL('image/png').split(',')[1]!; }), 'base64');
+  await dialog.locator('input[type=file]').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: photo });
+  await expect(dialog.getByRole('img', { name: 'Fotomu di paspor' })).toBeVisible();
+  expect(await dialog.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+
+  const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Simpan Gambar' }).click()]);
+  expect(download.suggestedFilename()).toBe('paspor-img-src-x-onerror-a.png');
+  const png = await readFile(await download.path());
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
+  await expect(dialog.getByRole('status')).toContainText('Paspormu sudah jadi.');
+  expect(sent).toEqual([]);
+
+  // Tertutup tidak sengaja pun isinya masih ada.
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Kustom Paspormu' }).click();
+  await expect(dialog.getByLabel('Judul kartu')).toHaveValue('Paspor Tes');
 });
 
 test('isi papan ditempel berurutan, dan langsung tampil kalau gerak dikurangi', async ({ page }) => {

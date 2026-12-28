@@ -41,3 +41,7 @@ export const formatPeriod = (started: string, ended: string | null) => `${format
 
 /** Emoji di depan teks dilepas, dipakai di tempat yang sudah punya ikon sendiri. */
 export const withoutEmoji = (text: string) => text.replace(/^(?:\p{Extended_Pictographic}[\p{Emoji_Modifier}\u{fe0f}\u{200d}]*)+\s*/u, '') || text;
+
+const stampDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+/** Untuk stempel paspor: 28 DES 2026. */
+export const formatStampDate = (date: string) => stampDate.format(new Date(`${date}T00:00:00Z`)).toUpperCase();

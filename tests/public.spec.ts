@@ -210,8 +210,8 @@ test('beranda berisi log, dan Profil berisi portofolio', async ({ page }) => {
   await page.getByRole('link', { name: 'Proyek dan pengalaman' }).click();
   await expect(page).toHaveURL('/profil');
   // Barisan tanda di kaki paspor panjang, jadi jangan sampai melebarkan kartunya di HP.
-  const passport = (await page.getByText('Paspor', { exact: true }).first().locator('xpath=../..').boundingBox())!;
-  expect(passport.x + passport.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  // Diukur tanpa putaran animasinya.
+  expect(await page.locator('.animate-toss').evaluate((card) => (card as HTMLElement).offsetWidth <= card.parentElement!.clientWidth && card.parentElement!.getBoundingClientRect().right <= innerWidth)).toBe(true);
   for (const name of ['Proyek Pilihan', 'Pengalaman kerja']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   expect(await page.getByRole('region', { name: 'Proyek Pilihan' }).getByRole('heading', { level: 3 }).count()).toBeLessThanOrEqual(3);
   const project = page.getByRole('region', { name: 'Proyek Pilihan' }).getByRole('link').first();

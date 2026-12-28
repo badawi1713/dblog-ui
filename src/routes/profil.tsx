@@ -3,10 +3,12 @@ import { BriefcaseIcon, type Icon, IdentificationCardIcon, LeafIcon, StarIcon } 
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ProfileSkeleton } from '~/components/skeletons';
 import { ZodiacIcon, zodiacs } from '~/components/zodiac-icon';
+import { ArrivalStamp } from '~/components/arrival-stamp';
+import { PassportMaker } from '~/components/passport-maker';
 import { ProjectList, TagRow } from '~/components/project-list';
 import { Clouds, Scenery, Stars } from '~/components/scenery';
 import { apiFetch, type EntrySummary, type Experience, mediaSrcSet, mediaUrl, type Page, type Profile, type ProjectSummary } from '~/lib/api';
-import { formatPeriod, withoutEmoji } from '~/lib/format';
+import { formatPeriod, todayInJakarta, withoutEmoji } from '~/lib/format';
 import { plainText, renderMarkdown } from '~/lib/markdown';
 import { pageHead, siteUrlOf } from '~/lib/seo';
 import { site } from '~/lib/site';
@@ -19,7 +21,7 @@ export const Route = createFileRoute('/profil')({
       apiFetch<{ data: Experience[] }>('/experiences'),
       apiFetch<Page<EntrySummary>>('/entries?per_page=1'),
     ]);
-    return { profile: profile.data, projects: projects.data, experiences: experiences.data, entryCount: entries.meta.total };
+    return { today: todayInJakarta(), profile: profile.data, projects: projects.data, experiences: experiences.data, entryCount: entries.meta.total };
   },
   head: ({ matches, loaderData }) => {
     const profile = loaderData?.profile;
@@ -35,7 +37,7 @@ export const Route = createFileRoute('/profil')({
 });
 
 function About() {
-  const { profile, projects, experiences, entryCount } = Route.useLoaderData();
+  const { today, profile, projects, experiences, entryCount } = Route.useLoaderData();
   const story = profile?.about_md || profile?.intro;
   return (
     <>
@@ -49,7 +51,7 @@ function About() {
               {story ? <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(story) }} /> : <p className="text-lead text-muted">Belum kuisi. Nanti mampir lagi, ya.</p>}
             </div>
           </div>
-          <Passport profile={profile} projects={projects.length} entries={entryCount} />
+          <Passport today={today} profile={profile} projects={projects.length} entries={entryCount} />
         </div>
         <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
       </section>
@@ -105,23 +107,14 @@ const Row = ({ icon: Icon, className = rowText, children }: { icon: Icon; classN
   </dd>
 );
 
-/** Hanya terlihat sebentar saat halaman dibuka. Engselnya di kiri, seperti buku paspor. */
-const PassportCover = () => (
-  <div aria-hidden className="pointer-events-none invisible absolute inset-0 z-10 flex origin-left animate-cover flex-col items-center justify-center gap-5 rounded-panel bg-cover p-6 text-on-band">
-    <span className="absolute inset-3 rounded-[22px] border-2 border-on-band/40" />
-    <span className="grid size-32 place-items-center rounded-pill border-4 border-on-band/70"><LeafIcon size={72} weight="fill" /></span>
-    <span className="text-center font-display leading-tight font-bold"><span className="block text-4xl">Paspor</span><span className="block text-xl">Warga db-log</span></span>
-  </div>
-);
-
 /** Di HP paspornya ada di bawah layar, jadi animasinya ditahan sampai kartunya terlihat. Tanpa JavaScript, animasinya tetap selesai sendiri. */
-function useOpenInView() {
+function useTossInView() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const card = ref.current!;
     const box = card.getBoundingClientRect();
     if (box.top < innerHeight * 0.7 && box.bottom > 0) return;
-    const opening = card.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSAnimation && ['cover', 'sticker'].includes(animation.animationName));
+    const opening = card.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSAnimation && ['toss', 'sticker', 'stamp'].includes(animation.animationName));
     if (!opening.length) return;
     for (const animation of opening) { animation.pause(); animation.currentTime = 0; }
     const play = () => { observer.disconnect(); for (const animation of opening) animation.play(); };
@@ -132,14 +125,15 @@ function useOpenInView() {
   return ref;
 }
 
-function Passport({ profile, projects, entries }: { profile: Profile | null; projects: number; entries: number }) {
-  const card = useOpenInView();
+function Passport({ today, profile, projects, entries }: { today: string; profile: Profile | null; projects: number; entries: number }) {
+  const card = useTossInView();
   const counts = [projects && `${projects} proyek`, entries && `${entries} catatan`].filter(Boolean).join(', ');
   return (
-    <div ref={card} className="relative mx-auto w-full max-w-md min-w-0 rounded-panel bg-cover p-2.5 pt-0 text-on-band sm:p-3 sm:pt-0">
+    <div ref={card} className="mx-auto w-full max-w-md min-w-0">
+    <div className="relative animate-toss rounded-panel bg-cover p-2.5 pt-0 text-on-band sm:p-3 sm:pt-0">
       <p className="flex items-center gap-4 px-6 py-3 font-display text-2xl font-bold before:h-0.5 before:flex-1 before:rounded-pill before:bg-on-band/40 after:h-0.5 after:flex-1 after:rounded-pill after:bg-on-band/40"><span>Paspor</span></p>
       <div className="overflow-hidden rounded-[22px] bg-raised text-ink">
-        <div className="relative grid grid-cols-[minmax(0,11fr)_minmax(0,13fr)] items-center gap-4 bg-moss p-4 pb-6 sm:gap-6 sm:p-5 sm:pb-7">
+        <div className="relative grid grid-cols-[minmax(0,11fr)_minmax(0,13fr)] items-center gap-4 bg-moss p-4 pb-15 sm:gap-6 sm:p-5 sm:pb-7">
           <svg aria-hidden viewBox="0 0 200 110" className="absolute right-0 bottom-0 w-3/5 fill-raised opacity-45">
             <path d="M0 110Q60 66 120 84T200 72V110Z" /><rect x="169" y="74" width="6" height="20" rx="3" />
             <circle cx="172" cy="68" r="11" /><circle cx="163.5" cy="75" r="7.5" /><circle cx="180.5" cy="75" r="7.5" />
@@ -167,6 +161,7 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
               {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className={`flex items-center gap-1.5 font-bold ${rowText}`}>{profile.zodiac && <span className="text-primary" title={zodiacs[profile.zodiac].name}><ZodiacIcon sign={profile.zodiac} size={18} /><span className="sr-only">{zodiacs[profile.zodiac].name}, </span></span>}{`${profile.age} Tahun`}</dd></div>}
             </dl>
           </div>
+          <ArrivalStamp date={today} className="absolute right-1 -bottom-2 size-18 animate-stamp sm:right-1.5 sm:-bottom-4 sm:size-21" />
         </div>
         {profile && profile.skills.length > 0 && <div className="px-4 py-5 sm:px-5"><TagRow names={profile.skills.slice(0, 8)} label="Keahlian" /></div>}
         <p className="flex items-center gap-4 border-t-2 border-dashed border-line px-4 py-3 text-muted sm:px-5">
@@ -174,7 +169,8 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
           <span aria-hidden className="h-6 min-w-0 flex-1 overflow-hidden text-right font-code tracking-[0.35em] break-all">{'<'.repeat(24)}</span>
         </p>
       </div>
-      <PassportCover />
+      <PassportMaker className="absolute right-4 -bottom-7" />
+    </div>
     </div>
   );
 }
