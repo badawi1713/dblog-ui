@@ -270,7 +270,7 @@ test('widget pengunjung tampil, dan Mading tetap terbuka tanpa angkanya', async 
   const widget = page.getByRole('region', { name: 'Pengunjung' });
   if (!data) return expect(widget).toHaveCount(0);
   await expect(widget.getByRole('list', { name: 'Pengunjung per hari' }).getByRole('listitem')).toHaveCount(data.days.length);
-  await expect(page.getByRole('region', { name: 'Papan Kayu' })).toContainText('Pengunjung');
+  await expect(page.getByRole('region', { name: 'Kata Warga' })).toContainText('Pengunjung');
   await expect(widget).toContainText(data.today.toLocaleString('id-ID'));
   await page.route('**/api/v1/visitors', (route) => route.abort());
   await page.goto('/profil', { waitUntil: 'networkidle' });

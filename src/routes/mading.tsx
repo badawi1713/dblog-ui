@@ -104,13 +104,13 @@ function Mading() {
         <button type="button" aria-label="Cara pakai Mading" title="Cara pakai Mading" onClick={() => setGuide(true)} className="grid size-11 place-items-center rounded-control text-muted hover:bg-raised hover:text-ink active:translate-y-px"><QuestionIcon aria-hidden size={28} weight="bold" /></button>
         <div className="sm:ml-auto"><Feedback /></div>
       </div>
-      <p className="mt-4 font-display text-title font-bold text-primary" lang="en">Share your thoughts!</p>
-      <p className="mt-1 max-w-[52ch] text-lead">Tumpahkan aja keluh kesahmu, atau hal apa pun yang pengen kamu bagikan. Bebas, dan nggak perlu pakai nama.</p>
-      <nav aria-label="Bagian Mading" className="-mx-2 mt-5 flex gap-1 lg:hidden"><a href="#papan" className={jump}>Papan Kayu</a><a href="#kalender" className={jump}>Kalender</a></nav>
+      <p className="mt-4 font-display text-title font-bold text-primary italic" lang="en">Share your thoughts!</p>
+      <p className="mt-1 max-w-[52ch] text-lead">Lagi capek, kesel, atau punya cerita receh? Tumpahkan aja di sini, boleh anonim. Tiap catatan aku baca dulu, jadi papannya tetap nyaman buat semua. 🙌</p>
+      <nav aria-label="Bagian Mading" className="-mx-2 mt-5 flex gap-1 lg:hidden"><a href="#papan" className={jump}>Kata Warga</a><a href="#kalender" className={jump}>Kalender</a></nav>
       <div className="mt-6 grid items-start gap-x-12 gap-y-14 lg:mt-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
         <section id="papan" aria-labelledby="judul-papan" className="min-w-0 scroll-mt-4">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <h2 id="judul-papan" className="text-section">Papan Kayu</h2>
+            <h2 id="judul-papan" className="text-section">Kata Warga</h2>
             <button ref={addButton} type="button" className="button button-primary" onClick={() => { setNotice(''); setEditing('baru'); }}><PushPinIcon aria-hidden size={20} weight="fill" />Tempel Catatan</button>
           </div>
           <p role="status" className={notice ? 'mb-4 rounded-control bg-moss px-4 py-3 font-bold' : 'sr-only'}>{notice}</p>

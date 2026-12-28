@@ -107,7 +107,7 @@ export function EventCalendar({ month, events, today }: { month: string; events:
           </li>
         ))}
       </ul>
-      {month !== today.slice(0, 7) && <Link {...go(today.slice(0, 7))} className="link mt-3 flex min-h-11 w-fit items-center">Kembali ke Bulan Ini</Link>}
+      {month !== today.slice(0, 7) && <Link {...go(today.slice(0, 7))} className="link mt-3 flex min-h-11 w-fit items-center">Kembali ke Bulan Sekarang</Link>}
     </section>
   );
 }
