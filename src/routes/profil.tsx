@@ -95,10 +95,11 @@ function About() {
 }
 
 /** Susunannya terinspirasi halaman paspor di gim desa: foto berlabel, data bergaris, dan pemandangan samar. Semua gambarnya digambar sendiri. */
-/** Ikonnya sejajar dengan baris pertama, jadi tulisan yang turun baris tetap rata. */
-const Row = ({ icon: Icon, className = 'text-lg leading-snug max-[22rem]:text-base', children }: { icon: Icon; className?: string; children: string }) => (
-  <dd className={`flex gap-2 font-bold max-[22rem]:gap-1.5 ${className}`}>
-    <span className="flex h-[1lh] shrink-0 items-center text-primary"><Icon aria-hidden size={24} weight="fill" className="max-[22rem]:size-5" /></span>
+/** Ukurannya mengikuti lebar kolom data, supaya nama pemilik muat sebaris. Ikonnya sejajar dengan baris pertama. */
+const rowText = 'text-[clamp(1rem,10cqw,1.125rem)] leading-snug';
+const Row = ({ icon: Icon, className = rowText, children }: { icon: Icon; className?: string; children: string }) => (
+  <dd className={`flex gap-1.5 font-bold ${className}`}>
+    <span className="flex h-[1lh] shrink-0 items-center text-primary"><Icon aria-hidden size={18} weight="fill" /></span>
     <span className="min-w-0 wrap-break-word">{children}</span>
   </dd>
 );
@@ -109,7 +110,7 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
     <div className="mx-auto w-full max-w-md min-w-0 rounded-panel bg-cover p-2.5 pt-0 text-on-band sm:p-3 sm:pt-0">
       <p className="flex items-center gap-4 px-6 py-3 font-display text-2xl font-bold before:h-0.5 before:flex-1 before:rounded-pill before:bg-on-band/40 after:h-0.5 after:flex-1 after:rounded-pill after:bg-on-band/40"><span>Paspor</span></p>
       <div className="overflow-hidden rounded-[22px] bg-raised text-ink">
-        <div className="relative grid grid-cols-[minmax(0,6fr)_minmax(0,6fr)] items-center gap-4 bg-moss p-4 pb-6 sm:gap-6 sm:p-5 sm:pb-7">
+        <div className="relative grid grid-cols-[minmax(0,11fr)_minmax(0,13fr)] items-center gap-4 bg-moss p-4 pb-6 sm:gap-6 sm:p-5 sm:pb-7">
           <svg aria-hidden viewBox="0 0 200 110" className="absolute right-0 bottom-0 w-3/5 fill-raised opacity-45">
             <path d="M0 110Q60 66 120 84T200 72V110Z" /><rect x="169" y="74" width="6" height="20" rx="3" />
             <circle cx="172" cy="68" r="11" /><circle cx="163.5" cy="75" r="7.5" /><circle cx="180.5" cy="75" r="7.5" />
@@ -130,11 +131,11 @@ function Passport({ profile, projects, entries }: { profile: Profile | null; pro
                 <span className="relative">{profile.greeting}</span>
               </p>
             )}
-            <dl className="divide-y-2 divide-ink/15">
+            <dl className="@container divide-y-2 divide-ink/15">
               {profile?.favorite && <div className="pb-3"><dt className="sr-only">Makanan atau minuman favorit</dt><Row icon={StarIcon}>{withoutEmoji(profile.favorite)}</Row></div>}
               {profile?.headline && <div className="py-3 first:pt-0"><dt className="sr-only">Pekerjaan</dt><Row icon={BriefcaseIcon}>{profile.headline}</Row></div>}
-              <div className="py-3"><dt className="sr-only">Nama</dt><Row icon={IdentificationCardIcon} className="font-display text-title leading-tight">{profile?.name || site.owner}</Row></div>
-              {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className="flex items-center gap-2 text-lg font-bold max-[22rem]:gap-1.5 max-[22rem]:text-base">{profile.zodiac && <span className="text-primary" title={zodiacs[profile.zodiac].name}><ZodiacIcon sign={profile.zodiac} size={24} /><span className="sr-only">{zodiacs[profile.zodiac].name}, </span></span>}{`${profile.age} Tahun`}</dd></div>}
+              <div className="py-3"><dt className="sr-only">Nama</dt><Row icon={IdentificationCardIcon} className="font-display text-[clamp(1.0625rem,13cqw,1.5rem)] leading-tight">{profile?.name || site.owner}</Row></div>
+              {profile?.age && <div className="pt-3"><dt className="sr-only">Zodiak dan umur</dt><dd className={`flex items-center gap-1.5 font-bold ${rowText}`}>{profile.zodiac && <span className="text-primary" title={zodiacs[profile.zodiac].name}><ZodiacIcon sign={profile.zodiac} size={18} /><span className="sr-only">{zodiacs[profile.zodiac].name}, </span></span>}{`${profile.age} Tahun`}</dd></div>}
             </dl>
           </div>
         </div>
