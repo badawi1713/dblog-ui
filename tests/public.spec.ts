@@ -406,6 +406,42 @@ test('daftar Log digulir di dalam kotak, memudar di bawah, dan ingat posisinya s
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('pindah halaman dan filter di Log selalu mulai dari atas daftar', async ({ page }) => {
+  await page.goto('/arsip', { waitUntil: 'networkidle' });
+  const box = page.getByRole('region', { name: 'Daftar catatan' });
+  const top = () => box.evaluate((el) => el.scrollTop);
+  const toEnd = async () => { await box.evaluate((el) => el.scrollTo(0, el.scrollHeight)); await expect(box).not.toHaveAttribute('data-below'); };
+  for (const [nav, link, url] of [['Halaman, bawah', 'Halaman berikutnya', /halaman=2/], ['Halaman, atas', 'Halaman berikutnya', /halaman=3/], ['Kategori', 'Kode', /kategori=/]] as const) {
+    await toEnd();
+    await page.getByRole('navigation', { name: nav }).getByRole('link', { name: link }).click();
+    await expect(page).toHaveURL(url);
+    await page.waitForTimeout(500);
+    expect(await top()).toBe(0);
+  }
+});
+
+test('menggulir daftar Log merapikan halamannya, dan tidak menggesernya saat mentok', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'memakai roda mouse');
+  await page.goto('/arsip', { waitUntil: 'networkidle' });
+  const box = page.getByRole('region', { name: 'Daftar catatan' });
+  const area = (await box.boundingBox())!;
+  await page.mouse.move(area.x + 300, area.y + 60);
+  await page.mouse.wheel(0, 200);
+  await expect(page.getByRole('navigation', { name: 'Halaman, bawah' })).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(700);
+  const before = await page.evaluate(() => scrollY);
+  await box.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await page.mouse.move(area.x + 300, 400);
+  await page.waitForTimeout(300);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  await box.evaluate((el) => el.scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await page.mouse.wheel(0, -600);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(before);
+});
+
 test('nomor halaman ada di atas dan bawah daftar, sampai halaman terakhir', async ({ page }) => {
   await page.goto('/arsip', { waitUntil: 'networkidle' });
   const upper = page.getByRole('navigation', { name: 'Halaman, atas' });

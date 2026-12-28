@@ -14,6 +14,8 @@ export function getRouter() {
     routeTree,
     ...(nonce ? { ssr: { nonce } } : {}),
     scrollRestoration: true,
+    // Tanpa ini posisi kotak gulir di halaman lama disalin ke halaman baru. Tombol kembali tetap mengembalikan posisinya.
+    scrollToTopSelectors: ['[data-scroll-restoration-id]'],
     // Pindah halaman memudar halus. Filter, pencarian, dan admin tetap berganti seketika.
     defaultViewTransition: {
       types: ({ fromLocation, toLocation, pathChanged }) =>

@@ -13,6 +13,7 @@ import { StickyNote } from '~/components/sticky-note';
 import { FactsWidget } from '~/components/facts-widget';
 import { VisitorWidget } from '~/components/visitor-widget';
 import { WoodBoard } from '~/components/wood-board';
+import { calm } from '~/lib/calm';
 import { ApiError, apiFetch, type BoardNote, type CalendarEvent, type Page, query, type VisitorStats } from '~/lib/api';
 import { todayInJakarta } from '~/lib/format';
 import { arrangeNotes, monthRange, type NoteDraft, noteBody } from '~/lib/mading';
@@ -55,7 +56,6 @@ const HINT = 'Catatanmu aku cek dulu sebelum tampil. Maksimal satu catatan per h
 
 /** Sama dengan lama --animate-poof di styles.css. */
 const POOF_MS = 460;
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function Mading() {
   const { today, month, notes, own, events, upcoming, visitors } = Route.useLoaderData();
