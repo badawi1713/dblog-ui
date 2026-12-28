@@ -82,6 +82,7 @@ test('progres gym menampilkan grafik gerakan yang dipilih', async ({ page }) => 
   await expect(chart.getByRole('heading')).toBeInViewport();
   await chart.getByText('Lihat semua latihannya').click();
   await expect(chart.getByRole('row')).toHaveCount(4);
+  expect(await chart.locator('.scroll-area').evaluate((box) => box.clientHeight)).toBeLessThanOrEqual(320);
 });
 
 test('progres gym tanpa catatan menjelaskan keadaannya', async ({ page }) => {

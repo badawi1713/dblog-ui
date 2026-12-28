@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { type PointerEvent, useState } from 'react';
+import { ScrollArea } from '~/components/scroll-area';
 import type { GymExercise } from '~/lib/api';
 import { formatDay, formatShortDay } from '~/lib/format';
 import { axis, formatValue, points, usesWeight, valueOf } from '~/lib/gym';
@@ -38,8 +39,10 @@ export function GymChart({ exercise }: { exercise: GymExercise }) {
       )}
       <details>
         <summary className="link w-fit py-2.5">Lihat semua latihannya</summary>
-        <table className="mt-2 w-full max-w-lg text-left tabular-nums">
-          <thead><tr>{['Tanggal', usesWeight(exercise) ? (exercise.assisted ? 'Bantuan' : 'Beban') : 'Repetisi', ...(usesWeight(exercise) ? ['Repetisi'] : [])].map((name) => <th key={name} scope="col" className="border-b-2 border-line py-1.5 pr-4">{name}</th>)}</tr></thead>
+        {/* Daftarnya terus bertambah, jadi digulir di kotaknya sendiri. Judul kolomnya menempel, jadi ujung atasnya tidak dipudarkan. */}
+        <ScrollArea id="latihan-gerakan" label="Semua latihan" className="mt-2 max-h-80! max-w-lg [--above:0px]!">
+        <table className="w-full border-separate border-spacing-0 text-left tabular-nums">
+          <thead><tr>{['Tanggal', usesWeight(exercise) ? (exercise.assisted ? 'Bantuan' : 'Beban') : 'Repetisi', ...(usesWeight(exercise) ? ['Repetisi'] : [])].map((name) => <th key={name} scope="col" className="sticky top-0 z-1 border-b-2 border-line bg-raised py-1.5 pr-4">{name}</th>)}</tr></thead>
           <tbody>
             {exercise.sessions.toReversed().map((session, i) => (
               <tr key={`${session.slug}-${i}`}>
@@ -49,6 +52,7 @@ export function GymChart({ exercise }: { exercise: GymExercise }) {
             ))}
           </tbody>
         </table>
+        </ScrollArea>
       </details>
     </div>
   );
