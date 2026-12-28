@@ -1,3 +1,4 @@
+import { CalendarDotsIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { HomeSkeleton } from '~/components/skeletons';
 import { order } from '~/lib/motion';
@@ -8,31 +9,39 @@ import { MonthTracker } from '~/components/month-tracker';
 import { Clouds, Scenery, Stars } from '~/components/scenery';
 import { WeatherStrip } from '~/components/weather-strip';
 import { apiFetch, type Category, type DailyHours, type EntrySummary, mediaUrl, type Page, type Profile, type Weather } from '~/lib/api';
-import { formatMonth, todayInJakarta } from '~/lib/format';
+import { formatMonth, formatShortDay, todayInJakarta } from '~/lib/format';
 import { pageHead, personJsonLd, siteUrlOf } from '~/lib/seo';
 import { site } from '~/lib/site';
 import { categoryTotals } from '~/lib/tracker';
 
 export const Route = createFileRoute('/')({
-  loader: async () => {
-    const [profile, categories, gallery, recent, weather] = await Promise.all([
+  validateSearch: (raw: Record<string, unknown>): { bulan?: string | undefined } =>
+    (typeof raw.bulan === 'string' && /^20\d{2}-(0[1-9]|1[0-2])$/.test(raw.bulan) ? { bulan: raw.bulan } : {}),
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps }) => {
+    const now = todayInJakarta();
+    const [profile, categories, gallery, recent, months, weather, past] = await Promise.all([
       apiFetch<{ data: Profile | null }>('/profile'),
       apiFetch<{ data: Category[] }>('/categories'),
       apiFetch<Page<EntrySummary>>('/entries?gallery=true&per_page=12'),
       apiFetch<Page<EntrySummary>>('/entries?per_page=6'),
-      // Pelengkap saja. Kalau gagal, beranda tetap tampil tanpa bagian ini.
+      apiFetch<{ data: { month: string }[] }>('/archive-months'),
+      // Dua ini pelengkap saja. Kalau gagal, beranda tetap tampil tanpa bagian ini.
       apiFetch<{ data: Weather | null }>('/weather').catch(() => ({ data: null })),
+      apiFetch<{ data: EntrySummary[] }>(`/on-this-day?date=${now}`).catch(() => ({ data: [] })),
     ]);
-    const now = todayInJakarta();
     // Kalender mengikuti bulan catatan terbaru, supaya tidak kosong di awal bulan.
-    const month = (recent.data[0]?.entry_date ?? now).slice(0, 7);
+    const home = (recent.data[0]?.entry_date ?? now).slice(0, 7);
+    const oldest = months.data.at(-1)?.month ?? home;
+    // Bulan di luar jangkauan, misalnya dari tautan lama, kembali ke bulan bawaannya.
+    const month = deps.bulan && deps.bulan >= oldest && deps.bulan <= now.slice(0, 7) ? deps.bulan : home;
     const [tracked, hours] = await Promise.all([
       recent.data.length > 0 ? apiFetch<Page<EntrySummary>>(`/entries?per_page=100&month=${month}`).then(({ data }) => data) : [],
       apiFetch<{ data: DailyHours[] }>(`/daily-hours?month=${month}`).then(({ data }) => data, () => []),
     ]);
-    return { profile: profile.data, categories: categories.data, gallery: gallery.data, recent, month, tracked, weather: weather.data, hours, now };
+    return { profile: profile.data, categories: categories.data, gallery: gallery.data, recent, home, oldest, month, tracked, weather: weather.data, hours, now, past: past.data, recapYear: months.data.some((own) => own.month.startsWith(month.slice(0, 4))) ? month.slice(0, 4) : null };
   },
-  head: ({ matches, loaderData }) => {
+  head: ({ matches, match, loaderData }) => {
     const profile = loaderData?.profile;
     const siteUrl = siteUrlOf(matches);
     const head = pageHead(siteUrl, {
@@ -41,6 +50,8 @@ export const Route = createFileRoute('/')({
       path: '/',
       ...(profile?.photo ? { image: mediaUrl(profile.photo.id) } : {}),
     });
+    // Kalender bulan lain isinya sama dengan arsip bulan itu, jadi tidak perlu masuk Google.
+    if (Object.keys(match.search).length) return { ...head, meta: [...head.meta, { name: 'robots', content: 'noindex, follow' }] };
     return profile ? { ...head, scripts: [personJsonLd(siteUrl, profile)] } : head;
   },
   pendingComponent: HomeSkeleton,
@@ -48,7 +59,7 @@ export const Route = createFileRoute('/')({
 });
 
 function Home() {
-  const { profile, categories, gallery, recent, month, tracked, weather, hours, now } = Route.useLoaderData();
+  const { profile, categories, gallery, recent, home, oldest, month, tracked, weather, hours, now, past, recapYear } = Route.useLoaderData();
   const galleries = categories.filter((category) => category.show_in_gallery);
   const allEntries = recent.meta.total > recent.data.length && <Link to="/arsip" className="button button-quiet">Buka semua {recent.meta.total} catatan</Link>;
   return (
@@ -59,7 +70,7 @@ function Home() {
           <Greeting profile={profile} />
           <div className="panel min-w-0 animate-rise-in p-5 sm:p-7">
             {weather && <WeatherStrip weather={weather} />}
-            <MonthTracker month={month} entries={tracked} hours={hours} today={now} />
+            <MonthTracker month={month} home={home} oldest={oldest} entries={tracked} hours={hours} today={now} />
                 <ul aria-label={`Catatan ${formatMonth(month)} per kategori`} className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-2 gap-y-5 border-t-2 border-line pt-5">
                   {categoryTotals(categories, tracked).map(({ category, count }, i) => (
                     <li key={category.slug} className="animate-pop-in" style={order(8 + i)}>
@@ -70,6 +81,7 @@ function Home() {
                     </li>
                   ))}
                 </ul>
+            {recapYear && <Link to="/rekap/$tahun" params={{ tahun: recapYear }} className="button button-quiet mt-6 w-full"><CalendarDotsIcon aria-hidden size={22} weight="fill" />Buka Rekap {recapYear}</Link>}
           </div>
         </div>
         <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
@@ -90,6 +102,14 @@ function Home() {
           <p className="panel p-8 text-lead sm:p-12">Belum ada catatan. Sambil nunggu, <Link to="/profil" className="link">lihat proyek dan pengalamanku</Link>.</p>
         )}
       </section>
+
+      {past.length > 0 && (
+        <section aria-labelledby="judul-dulu" className="shell mt-(--section-gap)">
+          <h2 id="judul-dulu" className="text-section">Hari ini, dulu</h2>
+          <p className="mt-3 mb-10 text-lead text-muted">Catatanku tanggal {formatShortDay(now)} di tahun sebelumnya.</p>
+          <EntryList entries={past} heading="h3" />
+        </section>
+      )}
 
       {gallery.length > 0 && (
         <section aria-labelledby="judul-galeri" className="shell mt-(--section-gap)">

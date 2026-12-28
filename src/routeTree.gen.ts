@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArsipRouteImport } from './routes/arsip'
+import { Route as GymRouteImport } from './routes/gym'
 import { Route as MadingRouteImport } from './routes/mading'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -26,6 +27,7 @@ import { Route as AdminMasukRouteImport } from './routes/admin_.masuk'
 import { Route as CatatanSlugRouteImport } from './routes/catatan.$slug'
 import { Route as ProyekIndexRouteImport } from './routes/proyek.index'
 import { Route as ProyekSlugRouteImport } from './routes/proyek.$slug'
+import { Route as RekapTahunRouteImport } from './routes/rekap.$tahun'
 import { Route as AdminCatatanIdRouteImport } from './routes/admin.catatan.$id'
 import { Route as AdminKategoriIndexRouteImport } from './routes/admin.kategori.index'
 import { Route as AdminKategoriIdRouteImport } from './routes/admin.kategori.$id'
@@ -51,6 +53,11 @@ const AdminRoute = AdminRouteImport.update({
 const ArsipRoute = ArsipRouteImport.update({
   id: '/arsip',
   path: '/arsip',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GymRoute = GymRouteImport.update({
+  id: '/gym',
+  path: '/gym',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MadingRoute = MadingRouteImport.update({
@@ -123,6 +130,11 @@ const ProyekSlugRoute = ProyekSlugRouteImport.update({
   path: '/proyek/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RekapTahunRoute = RekapTahunRouteImport.update({
+  id: '/rekap/$tahun',
+  path: '/rekap/$tahun',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminCatatanIdRoute = AdminCatatanIdRouteImport.update({
   id: '/catatan/$id',
   path: '/catatan/$id',
@@ -184,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/arsip': typeof ArsipRoute
+  '/gym': typeof GymRoute
   '/mading': typeof MadingRoute
   '/profil': typeof ProfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -196,6 +209,7 @@ export interface FileRoutesByFullPath {
   '/admin/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
   '/proyek/$slug': typeof ProyekSlugRoute
+  '/rekap/$tahun': typeof RekapTahunRoute
   '/admin/': typeof AdminIndexRoute
   '/proyek/': typeof ProyekIndexRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
@@ -213,6 +227,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/arsip': typeof ArsipRoute
+  '/gym': typeof GymRoute
   '/mading': typeof MadingRoute
   '/profil': typeof ProfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -225,6 +240,7 @@ export interface FileRoutesByTo {
   '/admin/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
   '/proyek/$slug': typeof ProyekSlugRoute
+  '/rekap/$tahun': typeof RekapTahunRoute
   '/admin': typeof AdminIndexRoute
   '/proyek': typeof ProyekIndexRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
@@ -244,6 +260,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/arsip': typeof ArsipRoute
+  '/gym': typeof GymRoute
   '/mading': typeof MadingRoute
   '/profil': typeof ProfilRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -256,6 +273,7 @@ export interface FileRoutesById {
   '/admin_/masuk': typeof AdminMasukRoute
   '/catatan/$slug': typeof CatatanSlugRoute
   '/proyek/$slug': typeof ProyekSlugRoute
+  '/rekap/$tahun': typeof RekapTahunRoute
   '/admin/': typeof AdminIndexRoute
   '/proyek/': typeof ProyekIndexRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
@@ -276,6 +294,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arsip'
+    | '/gym'
     | '/mading'
     | '/profil'
     | '/robots.txt'
@@ -288,6 +307,7 @@ export interface FileRouteTypes {
     | '/admin/masuk'
     | '/catatan/$slug'
     | '/proyek/$slug'
+    | '/rekap/$tahun'
     | '/admin/'
     | '/proyek/'
     | '/admin/catatan/$id'
@@ -305,6 +325,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/arsip'
+    | '/gym'
     | '/mading'
     | '/profil'
     | '/robots.txt'
@@ -317,6 +338,7 @@ export interface FileRouteTypes {
     | '/admin/masuk'
     | '/catatan/$slug'
     | '/proyek/$slug'
+    | '/rekap/$tahun'
     | '/admin'
     | '/proyek'
     | '/admin/catatan/$id'
@@ -335,6 +357,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arsip'
+    | '/gym'
     | '/mading'
     | '/profil'
     | '/robots.txt'
@@ -347,6 +370,7 @@ export interface FileRouteTypes {
     | '/admin_/masuk'
     | '/catatan/$slug'
     | '/proyek/$slug'
+    | '/rekap/$tahun'
     | '/admin/'
     | '/proyek/'
     | '/admin/catatan/$id'
@@ -366,6 +390,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   ArsipRoute: typeof ArsipRoute
+  GymRoute: typeof GymRoute
   MadingRoute: typeof MadingRoute
   ProfilRoute: typeof ProfilRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -376,6 +401,7 @@ export interface RootRouteChildren {
   AdminMasukRoute: typeof AdminMasukRoute
   CatatanSlugRoute: typeof CatatanSlugRoute
   ProyekSlugRoute: typeof ProyekSlugRoute
+  RekapTahunRoute: typeof RekapTahunRoute
   ProyekIndexRoute: typeof ProyekIndexRoute
 }
 
@@ -400,6 +426,13 @@ declare module '@tanstack/react-router' {
       path: '/arsip'
       fullPath: '/arsip'
       preLoaderRoute: typeof ArsipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gym': {
+      id: '/gym'
+      path: '/gym'
+      fullPath: '/gym'
+      preLoaderRoute: typeof GymRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mading': {
@@ -498,6 +531,13 @@ declare module '@tanstack/react-router' {
       path: '/proyek/$slug'
       fullPath: '/proyek/$slug'
       preLoaderRoute: typeof ProyekSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rekap/$tahun': {
+      id: '/rekap/$tahun'
+      path: '/rekap/$tahun'
+      fullPath: '/rekap/$tahun'
+      preLoaderRoute: typeof RekapTahunRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/catatan/$id': {
@@ -620,6 +660,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   ArsipRoute: ArsipRoute,
+  GymRoute: GymRoute,
   MadingRoute: MadingRoute,
   ProfilRoute: ProfilRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
@@ -630,6 +671,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminMasukRoute: AdminMasukRoute,
   CatatanSlugRoute: CatatanSlugRoute,
   ProyekSlugRoute: ProyekSlugRoute,
+  RekapTahunRoute: RekapTahunRoute,
   ProyekIndexRoute: ProyekIndexRoute,
 }
 export const routeTree = rootRouteImport

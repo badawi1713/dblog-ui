@@ -16,6 +16,9 @@ export function monthWeeks(month: string, entries: EntrySummary[]): (TrackedDay 
   return Array.from({ length: cells.length / 7 }, (_, week) => cells.slice(week * 7, week * 7 + 7));
 }
 
+/** Catatan yang dibuka dari satu tanggal: yang kategorinya sama dengan catatan yang sedang dibaca, atau yang terbaru. */
+export const noteToOpen = (entries: EntrySummary[], category: string) => entries.find((entry) => entry.category.slug === category) ?? entries[0];
+
 export const countDays = (entries: EntrySummary[]) => new Set(entries.map((entry) => entry.entry_date)).size;
 
 export const categoryTotals = (categories: Category[], entries: EntrySummary[]) =>

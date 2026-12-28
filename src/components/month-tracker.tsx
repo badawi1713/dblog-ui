@@ -1,26 +1,31 @@
 import { Link } from '@tanstack/react-router';
-import { ChartBarIcon } from '@phosphor-icons/react';
+import { CaretLeftIcon, CaretRightIcon, ChartBarIcon } from '@phosphor-icons/react';
 import type { DailyHours, EntrySummary } from '~/lib/api';
 import { CategoryIcon, categoryColor } from './category';
 import { DayPopover } from './day-popover';
 import { formatMonth, formatNumber, formatShortDay } from '~/lib/format';
 import { hasHours, hoursSummary } from '~/lib/hours';
+import { shiftMonth } from '~/lib/mading';
 import { countDays, monthWeeks, type TrackedDay } from '~/lib/tracker';
 import { order } from '~/lib/motion';
+import type { ReactNode } from 'react';
 
 const weekdays = [['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']] as const;
 
-/** Kalender satu bulan. Hari yang punya catatan memakai warna dan ikon kategorinya, dan membuka catatan itu. Kalau isinya lebih dari satu atau ada grafik jamnya, semuanya muncul dulu di daftar kecil. */
-export function MonthTracker({ month, entries, hours, today }: { month: string; entries: EntrySummary[]; hours: DailyHours[]; today: string }) {
+/** Kalender satu bulan, dari bulan catatan tertua sampai bulan ini. Hari yang punya catatan memakai warna dan ikon kategorinya, dan membuka catatan itu. Kalau isinya lebih dari satu atau ada grafik jamnya, semuanya muncul dulu di daftar kecil. */
+export function MonthTracker({ month, home, oldest, entries, hours, today }: { month: string; home: string; oldest: string; entries: EntrySummary[]; hours: DailyHours[]; today: string }) {
   const byDate = new Map(hours.filter(hasHours).map((day) => [day.date, day]));
   return (
-    <table className="w-full table-fixed border-separate border-spacing-1 sm:border-spacing-1.5">
-      <caption className="mb-4 text-left">
-        <span className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <span className="font-display text-title font-bold">{formatMonth(month)}</span>
-          <span className="text-muted">{countDays(entries)} hari tercatat</span>
-        </span>
-      </caption>
+    <>
+    <div className="mb-3 flex items-center gap-1">
+      <div className="mr-auto flex min-w-0 flex-wrap items-baseline gap-x-4">
+        <h2 id="bulan-log" className="text-title">{formatMonth(month)}</h2>
+        <p className="text-muted">{countDays(entries)} hari tercatat</p>
+      </div>
+      <Step to={shiftMonth(month, -1)} home={home} label="Bulan sebelumnya" ended={month <= oldest}><CaretLeftIcon aria-hidden size={20} weight="bold" /></Step>
+      <Step to={shiftMonth(month, 1)} home={home} label="Bulan berikutnya" ended={month >= today.slice(0, 7)}><CaretRightIcon aria-hidden size={20} weight="bold" /></Step>
+    </div>
+    <table aria-labelledby="bulan-log" className="w-full table-fixed border-separate border-spacing-1 sm:border-spacing-1.5">
       <thead>
         <tr>{weekdays.map(([short, long]) => <th key={short} scope="col" abbr={long} className="pb-1 text-left text-sm font-bold text-muted">{short}</th>)}</tr>
       </thead>
@@ -32,7 +37,15 @@ export function MonthTracker({ month, entries, hours, today }: { month: string; 
         ))}
       </tbody>
     </table>
+    </>
   );
+}
+
+/** Di ujung, panahnya tetap ada tapi tidak bisa ditekan, supaya panah satunya tidak bergeser. */
+function Step({ to, home, label, ended, children }: { to: string; home: string; label: string; ended: boolean; children: ReactNode }) {
+  const box = 'grid size-11 shrink-0 place-items-center rounded-control';
+  if (ended) return <span aria-hidden className={`${box} text-line`}>{children}</span>;
+  return <Link to="/" search={{ bulan: to === home ? undefined : to }} resetScroll={false} aria-label={label} className={`${box} hover:bg-moss`}>{children}</Link>;
 }
 
 function Day({ cell, hours, isToday }: { cell: TrackedDay; hours: DailyHours | undefined; isToday: boolean }) {

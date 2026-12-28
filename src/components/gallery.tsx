@@ -11,7 +11,7 @@ export function rowSpan({ width, height }: { width: number; height: number }) {
 }
 
 /** Masonry: "dense" menaruh tiap gambar di kolom yang paling pendek, dan urutan bacanya tetap dari kiri ke kanan. */
-export function Gallery({ entries }: { entries: EntrySummary[] }) {
+export function Gallery({ entries }: { entries: Pick<EntrySummary, 'id' | 'slug' | 'title' | 'cover'>[] }) {
   return (
     <div className="@container">
       <ul className="masonry">

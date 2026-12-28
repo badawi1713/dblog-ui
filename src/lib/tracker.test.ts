@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Category, EntrySummary } from './api';
-import { categoryTotals, countDays, monthWeeks } from './tracker';
+import { categoryTotals, countDays, monthWeeks, noteToOpen } from './tracker';
 
 const entry = (entry_date: string, category: string, number = 1) => ({ entry_date, category: { slug: category }, number }) as EntrySummary;
 
@@ -29,4 +29,11 @@ it('menghitung hari dan kategori', () => {
   expect(countDays(entries)).toBe(2);
   const categories = ['gym', 'buku', 'kode'].map((slug) => ({ slug })) as Category[];
   expect(categoryTotals(categories, entries).map((t) => t.count)).toEqual([2, 0, 1]);
+});
+
+it('membuka catatan dari kategori yang sama dulu, lalu yang terbaru', () => {
+  const notes = [entry('2026-12-01', 'kode'), entry('2026-12-01', 'gym')];
+  expect(noteToOpen(notes, 'gym')).toBe(notes[1]);
+  expect(noteToOpen(notes, 'cafe')).toBe(notes[0]);
+  expect(noteToOpen([], 'gym')).toBeUndefined();
 });

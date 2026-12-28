@@ -1,7 +1,9 @@
+import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { EntryMeta, EntryNumber } from '~/components/entry-list';
+import { NoteMonth } from '~/components/note-month';
 import { HoursChart } from '~/components/hours-chart';
-import { ApiError, apiFetch, type DailyHours, type EntryDetail, mediaSrcSet, mediaUrl } from '~/lib/api';
+import { ApiError, apiFetch, type DailyHours, type EntryDetail, type EntrySummary, mediaSrcSet, mediaUrl, type Neighbor, type Neighbors, type Page } from '~/lib/api';
 import { formatDay } from '~/lib/format';
 import { hasHours } from '~/lib/hours';
 import { renderMarkdown } from '~/lib/markdown';
@@ -10,12 +12,21 @@ import { entryHead, siteUrlOf } from '~/lib/seo';
 export const Route = createFileRoute('/catatan/$slug')({
   loader: async ({ params }) => {
     try {
-      const { data: entry } = await apiFetch<{ data: EntryDetail }>(`/entries/${encodeURIComponent(params.slug)}`);
+      const path = `/entries/${encodeURIComponent(params.slug)}`;
+      const [{ data: entry }, { data: beside }] = await Promise.all([
+        apiFetch<{ data: EntryDetail }>(path),
+        // Pelengkap saja, jadi catatannya tetap terbuka walau tetangganya gagal dimuat.
+        apiFetch<{ data: Neighbors }>(`${path}/neighbors`).catch(() => ({ data: { older: null, newer: null } })),
+      ]);
       // Grafik jam hanya untuk catatan ngoding. Kalau gagal dimuat, catatannya tetap tampil.
-      const hours = entry.slug === `ngoding-${entry.entry_date}`
-        ? await apiFetch<{ data: DailyHours[] }>(`/daily-hours?month=${entry.entry_date.slice(0, 7)}`).then(({ data }) => data.find(({ date }) => date === entry.entry_date), () => undefined)
-        : undefined;
-      return { entry, hours };
+      const month = entry.entry_date.slice(0, 7);
+      const [hours, tracked] = await Promise.all([
+        entry.slug === `ngoding-${entry.entry_date}`
+          ? apiFetch<{ data: DailyHours[] }>(`/daily-hours?month=${month}`).then(({ data }) => data.find(({ date }) => date === entry.entry_date), () => undefined)
+          : undefined,
+        apiFetch<Page<EntrySummary>>(`/entries?per_page=100&month=${month}`).then(({ data }) => data, () => []),
+      ]);
+      return { entry, hours, beside, tracked };
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) throw notFound();
       throw error;
@@ -26,7 +37,7 @@ export const Route = createFileRoute('/catatan/$slug')({
 });
 
 function Entry() {
-  const { entry, hours } = Route.useLoaderData();
+  const { entry, hours, beside, tracked } = Route.useLoaderData();
   return (
     <article className="shell pt-6 pb-24 sm:pt-12">
       <header className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-end">
@@ -47,7 +58,8 @@ function Entry() {
           </figure>
         </div>
       )}
-      <div className="mt-12 grid gap-x-16 sm:mt-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+      <div className="mt-12 grid items-start gap-x-16 sm:mt-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <NoteMonth entry={entry} entries={tracked} />
         <div className="min-w-0 lg:col-start-2">
           {/* renderMarkdown mematikan HTML mentah, lihat lib/markdown.ts dan tesnya. */}
           {hasHours(hours) && <section aria-label="Jam per jam" className="panel mb-10 p-5 sm:p-8"><HoursChart day={hours} /></section>}
@@ -57,8 +69,30 @@ function Entry() {
               {entry.tags.map((tag) => <li key={tag.slug}><Link to="/arsip" search={{ tag: tag.slug }} className="link flex min-h-11 items-center text-lg">{tag.name}</Link></li>)}
             </ul>
           )}
+          {entry.category.slug === 'gym' && <p className="mt-10"><Link to="/gym" className="button button-quiet">Lihat Progres Gym</Link></p>}
         </div>
       </div>
+      {(beside.older || beside.newer) && (
+        <nav aria-label={`Catatan ${entry.category.name} lainnya`} className="mt-20 grid gap-4 sm:grid-cols-2">
+          {beside.older && <Beside entry={beside.older} category={entry.category.name} />}
+          {beside.newer && <Beside entry={beside.newer} category={entry.category.name} newer />}
+        </nav>
+      )}
     </article>
+  );
+}
+
+/** Panahnya menunjukkan arah waktu: kiri lebih lama, kanan lebih baru. */
+function Beside({ entry, category, newer = false }: { entry: Neighbor; category: string; newer?: boolean }) {
+  const Arrow = newer ? CaretRightIcon : CaretLeftIcon;
+  return (
+    <Link to="/catatan/$slug" params={{ slug: entry.slug }} rel={newer ? 'next' : 'prev'} className={`group flex items-center gap-4 rounded-image border-2 border-line bg-raised p-5 hover:border-primary active:translate-y-px ${newer ? 'flex-row-reverse text-right sm:col-start-2' : ''}`}>
+      <Arrow aria-hidden size={24} weight="bold" className="shrink-0 text-primary" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-muted">{category} {newer ? 'berikutnya' : 'sebelumnya'}</span>
+        <span className="mt-1 line-clamp-2 font-display text-xl leading-tight font-bold group-hover:underline">{entry.title}</span>
+        <span className="mt-1 block text-sm text-muted">{formatDay(entry.entry_date)}</span>
+      </span>
+    </Link>
   );
 }

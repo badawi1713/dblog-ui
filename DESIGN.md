@@ -33,6 +33,12 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Warna kalender Mading selalu ditemani daftar acaranya | Jenis hari terbaca tanpa mengandalkan warna |
 | Navigasi bawah di HP, juga di admin | Terjangkau jempol. Di halaman edit admin diganti tombol kembali, karena bawah layar dipakai tombol Simpan |
 | Tombol kembali ke atas berwarna papan nama | Beranda panjang. Muncul setelah satu layar, dan bingkai kremnya membuatnya terlihat di atas pita mana pun |
+| Rekap setahun memakai papan nama dan langit beranda, lalu kalender dua belas bulan | Kalender adalah ciri beranda, jadi rekapnya terasa seperti beranda yang ditarik menjadi setahun |
+| Satu hari di kalender setahun hanya satu warna, dari kategori yang paling jarang | Catatan ngoding ada hampir tiap hari dan akan menutupi kejadian lain |
+| Grafik jam rekap: hanya jam tersibuk yang berwarna penuh dan diberi angka | Satu hal yang dibaca lebih dulu. Angka lainnya ada di tabel |
+| Grafik gym mulai dari nol, dan jarak titiknya mengikuti tanggal | Kenaikan beban tidak terlihat lebih besar dari kenyataannya, dan masa libur kelihatan |
+| Kalender bulan di kolom kiri halaman catatan, hanya di layar lebar | Owner menunjukkan catatan pendek terlihat kosong di kiri. Di HP tidak ada kolom kiri |
+| Tautan sebelum dan sesudahnya tetap di kategori yang sama | Pembaca catatan cafe lanjut ke cafe lain, bukan ke catatan ngoding otomatis |
 | Foto catatan berbingkai polaroid dengan selotip | Permintaan owner. Foto tampil utuh dengan tanggalnya, seperti foto yang ditempel di buku harian |
 | Scrollbar tipis berwarna tema | Permintaan owner |
 

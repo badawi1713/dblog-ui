@@ -5,6 +5,15 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  {
+    version: '1.12.0', date: '2026-12-28', title: 'Rekap 2026', changes: [
+      'Ada rekap setahun: kalender, jam ngoding, gym, dan satu foto tiap bulan.',
+      'Progres Gym menampilkan beban tiap gerakan dan rekornya.',
+      'Kalender di beranda bisa digeser ke bulan lain.',
+      'Halaman catatan punya kalender bulan itu dan tautan ke catatan sebelum dan sesudahnya.',
+      'Beranda menampilkan catatan di tanggal yang sama dari tahun sebelumnya, kalau ada.',
+    ],
+  },
   { version: '1.11.1', date: '2026-12-28', title: 'Urutan Kata Warga', changes: ['Papan Kata Warga selalu urut dari yang terbaru, termasuk catatanmu sendiri.'] },
   { version: '1.11.0', date: '2026-12-28', title: 'Pratinjau Catatan', changes: ['Daftar Log menampilkan potongan isi catatan, dan nama latihannya untuk catatan gym.'] },
   { version: '1.10.2', date: '2026-12-28', title: 'Gulir Dialog', changes: ['Halaman di belakang dialog nggak ikut tergulir lagi.', 'Tombol Escape menutup dialog walau kamu lagi mengetik catatan.'] },

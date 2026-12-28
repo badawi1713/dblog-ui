@@ -61,6 +61,22 @@ export interface Weather {
 }
 /** Menit di tiap jam, 24 angka dari jam 00. Null berarti belum tercatat. */
 export interface DailyHours { date: string; coding: number[] | null; screen: number[] | null }
+export interface Neighbor { slug: string; title: string; entry_date: string }
+export interface Neighbors { older: Neighbor | null; newer: Neighbor | null }
+export interface Recap {
+  year: number; total: number;
+  categories: (CategoryRef & { count: number })[];
+  days: { date: string; categories: string[] }[];
+  streak: { days: number; from: string; to: string } | null;
+  photos: { id: string; slug: string; title: string; entry_date: string; cover: Cover }[];
+  /** Menit ngoding di tiap jam, dijumlah setahun. */
+  coding: { minutes: number; by_hour: number[]; busiest: { date: string; minutes: number } } | null;
+  gym: { workouts: number; sets: number; calories: number | null; favorite: { name: string; count: number } | null } | null;
+}
+/** Set terberat di satu latihan. Beban kosong berarti memakai berat badan. */
+export interface GymSession { date: string; slug: string; sets: number; weight: number | null; reps: number }
+/** Di gerakan bantuan, bebannya adalah bantuan mesin, jadi makin kecil makin berat. */
+export interface GymExercise { name: string; assisted: boolean; sessions: GymSession[]; best: GymSession }
 export interface CalendarEvent {
   id: string; title: string; kind: 'libur' | 'cuti' | 'ulang-tahun' | 'acara'; starts_on: string; ends_on: string;
   /** Jam WIB, JJ:MM. */
