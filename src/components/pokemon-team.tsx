@@ -39,10 +39,10 @@ const Stats = ({ stats }: { stats: readonly number[] }) => (
 
 /** Sprite tim di paspor. Statistiknya muncul saat disorot atau ditekan. */
 export const PassportTeam = ({ team }: { team: TeamMember[] }) => (
-  <ul aria-label="Tim Pokémon" className="grid grid-cols-3 gap-1 px-3 pb-3 sm:px-4">
+  <ul aria-label="Tim Pokémon" className="grid grid-cols-6 px-2 pb-3 max-[359px]:grid-cols-3">
     {team.map((member) => (
       <li key={member.id} className="min-w-0">
-        <HoverPopover label={`${member.nickname || member.name}, lihat statistik`} width={300} tall={300} className="grid w-full place-items-center rounded-control hover:bg-moss" trigger={<Sprite pokemon={member} className="-my-2 size-28 max-w-full" />}>
+        <HoverPopover label={`${member.nickname || member.name}, lihat statistik`} width={300} tall={300} className="grid h-16 w-full place-items-center rounded-control hover:bg-moss" trigger={/* Pinggir sprite-nya kosong, jadi boleh sedikit melewati kotaknya supaya tidak terlalu kecil. */ <Sprite pokemon={member} className="-m-3 size-15 max-w-none sm:size-19" />}>
           <div className="px-2 pb-1">
             <p className="flex items-center gap-1.5 font-display text-lg leading-tight font-bold wrap-anywhere">{member.nickname || member.name}<Gender value={member.gender} /></p>
             <p className="mb-2 text-sm text-muted">{about(member)}</p>
