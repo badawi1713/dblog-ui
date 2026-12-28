@@ -42,9 +42,9 @@ test('kalender di samping catatan menandai harinya dan membuka hari lain', async
 
 test('rekap terbuka dari beranda, dan tahun kosong menjawab 404', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-  await page.getByRole('link', { name: 'Buka Rekap 2026' }).click();
+  await page.getByRole('link', { name: 'Wrapped 2026' }).click();
   await expect(page).toHaveURL('/rekap/2026');
-  await expect(page.getByRole('heading', { level: 1, name: 'Rekap 2026' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Wrapped 2026' })).toBeVisible();
   await expect(page.getByRole('list').filter({ has: page.getByRole('heading', { level: 3 }) }).first().getByRole('heading', { level: 3 })).toHaveCount(12);
   await page.getByRole('link', { name: 'Desember', exact: true }).click();
   await expect(page).toHaveURL('/arsip?bulan=2026-12');

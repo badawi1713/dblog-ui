@@ -21,7 +21,7 @@ export const Route = createFileRoute('/rekap/$tahun')({
     }
   },
   head: ({ loaderData, matches }) => (loaderData ? pageHead(siteUrlOf(matches), {
-    title: `Rekap ${loaderData.recap.year}`,
+    title: `Wrapped ${loaderData.recap.year}`,
     description: `Setahun di log harianku: ${loaderData.recap.days.length} hari tercatat, jam ngoding, gym, dan foto dari tahun ${loaderData.recap.year}.`,
     path: `/rekap/${loaderData.recap.year}`,
   }) : {}),
@@ -43,13 +43,13 @@ function RecapPage() {
       <section className="relative overflow-hidden bg-sky">
         <Stars className="inset-x-0 top-0 h-3/5" /><Clouds />
         <div className="shell relative z-1 pt-8 pb-10 lg:pt-10">
-          <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 animate-sign rounded-panel bg-sign px-6 pt-3 pb-1.5 text-name leading-tight text-tile-ink sm:ml-8 sm:px-8">Rekap {year}</h1>
-          <div className="-mt-5 max-w-4xl rounded-[40px] bg-paper px-7 pt-12 pb-8 sm:px-12 sm:pt-14 sm:pb-10">
+          <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 animate-sign rounded-panel bg-sign px-6 pt-3 pb-1.5 text-name leading-tight text-tile-ink sm:ml-8 sm:px-8">Wrapped {year}</h1>
+          <div className="-mt-5 grid items-center gap-x-16 gap-y-7 rounded-[40px] bg-paper px-7 pt-12 pb-8 sm:px-12 sm:pt-14 sm:pb-10 lg:grid-cols-[minmax(0,1fr)_auto]">
             <p className="font-display text-section leading-tight font-bold text-balance">{days.length} hari tercatat{running && ` sampai ${formatShortDay(today)}`}</p>
-            <p className="mt-3 max-w-[60ch] text-lead">
-              {streak && streak.days > 1 && `Paling lama ${streak.days} hari berturut-turut, dari ${formatShortDay(streak.from)} sampai ${formatShortDay(streak.to)}. `}
-              Bulan paling rajin {formatMonth(busiest.month).split(' ')[0]}, {busiest.tracked} hari.
-            </p>
+            <dl className="grid gap-x-12 gap-y-5 sm:grid-cols-2">
+              {streak && streak.days > 1 && <Fact label="Paling lama berturut-turut" value={`${streak.days} hari`} detail={`${formatShortDay(streak.from)} sampai ${formatShortDay(streak.to)}`} />}
+              <Fact label="Bulan paling produktif" value={formatMonth(busiest.month).split(' ')[0]!} detail={`${busiest.tracked} hari tercatat`} />
+            </dl>
           </div>
           <div className="mt-8"><h2 className="sr-only">Kalender {year}</h2><YearCalendar months={months} categories={categories} /></div>
         </div>
@@ -93,10 +93,17 @@ function RecapPage() {
       )}
 
       {others.length > 0 && (
-        <nav aria-label="Rekap tahun lain" className="shell mt-(--section-gap-s) flex flex-wrap gap-3">
-          {others.map((other) => <Link key={other} to="/rekap/$tahun" params={{ tahun: String(other) }} className="button button-quiet">Rekap {other}</Link>)}
+        <nav aria-label="Wrapped tahun lain" className="shell mt-(--section-gap-s) flex flex-wrap gap-3">
+          {others.map((other) => <Link key={other} to="/rekap/$tahun" params={{ tahun: String(other) }} className="button button-quiet">Wrapped {other}</Link>)}
         </nav>
       )}
     </>
   );
 }
+
+const Fact = ({ label, value, detail }: { label: string; value: string; detail: string }) => (
+  <div>
+    <dt>{label}</dt>
+    <dd className="font-display text-title leading-tight font-bold">{value}<span className="block font-sans text-base leading-normal font-normal text-muted">{detail}</span></dd>
+  </div>
+);

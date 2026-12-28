@@ -1,4 +1,3 @@
-import { CalendarDotsIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { HomeSkeleton } from '~/components/skeletons';
 import { order } from '~/lib/motion';
@@ -67,7 +66,7 @@ function Home() {
       <section className="relative overflow-hidden bg-sky">
         <Stars className="inset-x-0 top-0 h-3/5" /><Clouds />
         <div className="shell relative z-1 grid items-center gap-x-16 gap-y-10 pt-8 pb-10 lg:grid-cols-2 lg:pt-4">
-          <Greeting profile={profile} />
+          <Greeting recapYear={recapYear} profile={profile} />
           <div className="panel min-w-0 animate-rise-in p-5 sm:p-7">
             {weather && <WeatherStrip weather={weather} />}
             <MonthTracker month={month} home={home} oldest={oldest} entries={tracked} hours={hours} today={now} />
@@ -81,7 +80,6 @@ function Home() {
                     </li>
                   ))}
                 </ul>
-            {recapYear && <Link to="/rekap/$tahun" params={{ tahun: recapYear }} className="button button-quiet mt-6 w-full"><CalendarDotsIcon aria-hidden size={22} weight="fill" />Buka Rekap {recapYear}</Link>}
           </div>
         </div>
         <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />
@@ -126,16 +124,17 @@ function Home() {
 }
 
 /** Balon dialog dengan label nama. Nama pemilik menjadi judul halaman. */
-function Greeting({ profile }: { profile: Profile | null }) {
+function Greeting({ profile, recapYear }: { profile: Profile | null; recapYear: string | null | undefined }) {
   return (
     <div className="min-w-0">
       <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 animate-sign rounded-panel bg-sign px-6 pt-3 pb-1.5 text-name leading-tight text-tile-ink sm:ml-8 sm:px-8">{profile?.name ?? site.owner}</h1>
       <div className="-mt-5 rounded-[40px] bg-paper px-7 pt-12 pb-8 sm:px-12 sm:pt-14 sm:pb-10">
         {profile?.headline && <p className="font-display text-title font-bold">{profile.headline}</p>}
         <p className="mt-2 max-w-[48ch] text-lead">{profile?.intro || (profile ? site.description : site.lead)}</p>
-        <p className="mt-7 flex flex-wrap gap-3">
-          <Link to="/arsip" className="button button-primary">Baca Log</Link>
-          <Link to="/profil" className="button button-quiet">Proyek dan Pengalaman</Link>
+        <p className="mt-7 flex flex-wrap gap-2.5">
+          <Link to="/arsip" className="button button-primary px-4">Baca Log</Link>
+          {recapYear && <Link to="/rekap/$tahun" params={{ tahun: recapYear }} className="button bg-sign px-4 text-tile-ink hover:brightness-95">Wrapped {recapYear}</Link>}
+          <Link to="/profil" className="button button-quiet px-4">Proyek dan Pengalaman</Link>
         </p>
       </div>
     </div>
