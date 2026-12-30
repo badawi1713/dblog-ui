@@ -18,3 +18,13 @@ describe('Markdown tidak berubah setelah lewat editor visual', () => {
     expect(survivesVisualEditor('- [ ] tugas')).toBe(false);
   });
 });
+
+it('kartu lokasi tetap sama setelah disimpan lewat editor visual', () => {
+  const url = 'https://maps.app.goo.gl/ataAvrFunNJ1gYiZ7';
+  for (const source of [url, `[Kopi Senja](${url})`, `📍 [Kopi Senja](${url})`]) expect(survivesVisualEditor(source)).toBe(true);
+});
+
+it.each([
+  'Ini ==penting== ya', '=={pink}satu== =={biru}dua==', '=={pink}satu===={biru}dua==', '==a **b** c==', '**a ==b== c**', '=={hijau}**semua**==',
+  '[==tautan==](https://contoh.id)', '==baca [tautan](https://contoh.id) ini==', '- =={biru}butir==', '| A |\n|---|\n| ==b== |', 'a == b == c', '# =={pink}Judul==',
+])('stabilo tetap sama setelah disimpan: %s', (source) => expect(survivesVisualEditor(source)).toBe(true));

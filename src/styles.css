@@ -210,6 +210,20 @@
     > div { display: flex; flex-direction: column; gap: 12px; }
     img[style] { flex: 1 1 auto; min-height: 0; object-fit: cover; }
   }
+  /* Stabilo. Warnanya sama di kedua tema, jadi tulisan di atasnya selalu tinta gelap. */
+  mark { border-radius: 4px; background: var(--color-tile-yellow); color: var(--color-tile-ink); padding: 0.05em 0.2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .mark-hijau { background: var(--color-tile-green); } .mark-biru { background: var(--color-tile-sky); } .mark-pink { background: var(--color-tile-pink); }
+  mark :is(a, a:hover, code) { background: none; color: inherit; }
+  /* Kartu lokasi dari link Google Maps, lihat lib/markdown.ts. */
+  .place-card a {
+    display: flex; align-items: center; gap: var(--space-sm); width: fit-content; max-width: 100%; border: 2px solid var(--color-line); border-radius: var(--radius-image); background: var(--color-raised);
+    padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm); font-family: var(--font-sans); line-height: 1.35; text-decoration: none;
+    &:hover { border-color: var(--color-primary); }
+    svg { flex-shrink: 0; }
+    > span { min-width: 0; overflow-wrap: anywhere; }
+    strong { display: block; color: var(--color-ink); font-weight: 700; }
+    strong + span { font-size: 1rem; text-decoration: underline; text-underline-offset: 3px; }
+  }
   blockquote { padding-left: 1.4em; color: var(--color-muted); font-style: italic; }
   code { font-family: var(--font-code); font-size: 0.875em; background: var(--color-raised); border-radius: 4px; padding: 0.15em 0.35em; }
   pre { overflow-x: auto; background: var(--color-raised); border-radius: var(--radius-control); padding: var(--space-md); line-height: 1.55; code { background: none; padding: 0; } }

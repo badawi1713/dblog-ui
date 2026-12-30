@@ -2,10 +2,10 @@ import Image from '@tiptap/extension-image';
 import { TableKit } from '@tiptap/extension-table';
 import { MarkdownManager } from '@tiptap/markdown';
 import StarterKit from '@tiptap/starter-kit';
-import type { JSONContent, MarkdownRendererHelpers, RenderContext } from '@tiptap/core';
+import { type JSONContent, Mark, markInputRule, type MarkdownRendererHelpers, type RenderContext } from '@tiptap/core';
 import Paragraph from '@tiptap/extension-paragraph';
 import { imageView } from './editor-image';
-import { isSafeLink, OWN_IMAGE, POKEMON_IMAGE, renderMarkdown } from './markdown';
+import { HIGHLIGHT, HIGHLIGHTS, isSafeLink, OWN_IMAGE, POKEMON_IMAGE, renderMarkdown } from './markdown';
 
 /**
  * Editor hanya mengenal elemen di daftar ini. HTML yang ditempel dari tempat lain dibaca ulang lewat daftar yang sama,
@@ -19,8 +19,35 @@ const SafeParagraph = Paragraph.extend({
   },
 });
 
+/** Stabilo. Disimpan sebagai ==teks==, lihat HIGHLIGHT di lib/markdown.ts. */
+const HighlightMark = Mark.create({
+  name: 'highlight',
+  addAttributes: () => ({
+    color: {
+      default: 'kuning',
+      parseHTML: (element) => HIGHLIGHTS.find((color) => element.classList.contains(`mark-${color}`)) ?? 'kuning',
+      renderHTML: ({ color }) => ({ class: `mark-${color}` }),
+    },
+  }),
+  parseHTML: () => [{ tag: 'mark' }],
+  renderHTML: ({ HTMLAttributes }) => ['mark', HTMLAttributes, 0],
+  addInputRules() { return [markInputRule({ find: /(?:^|\s)(==([^\s=](?:[^=]*[^\s=])?)==)$/, type: this.type })]; },
+  markdownTokenizer: {
+    name: 'highlight',
+    level: 'inline',
+    start: (source) => source.indexOf('=='),
+    tokenize(source, _tokens, lexer) {
+      const match = HIGHLIGHT.exec(source);
+      return match ? { type: 'highlight', raw: match[0], color: match[1] ?? 'kuning', tokens: lexer.inlineTokens(match[2]!) } : undefined;
+    },
+  },
+  parseMarkdown: (token, helpers) => helpers.applyMark('highlight', helpers.parseInline(token.tokens ?? []), { color: token.color }),
+  renderMarkdown: (node, helpers) => `==${node.attrs?.color && node.attrs.color !== 'kuning' ? `{${node.attrs.color}}` : ''}${helpers.renderChildren(node)}==`,
+});
+
 export const contentExtensions = [
   SafeParagraph,
+  HighlightMark,
   // Markdown tidak punya garis bawah, jadi formatnya akan hilang saat disimpan.
   StarterKit.configure({
     underline: false,

@@ -46,6 +46,8 @@ Tema: desa pulau, dibuat khusus. Pada 27 Desember 2026 owner meminta suasana sep
 | Tombol Wrapped berwarna kuning papan nama | Permintaan owner 2026-12-28. Sama dengan warna judul di halaman tujuannya |
 | Kartu perkenalan dan bintang di beranda berjarak tetap dari atas, tidak mengikuti tinggi kalender | Owner melihat keduanya bergeser saat pindah ke bulan yang barisnya beda (2026-12-28) |
 | Foto catatan berbingkai polaroid dengan selotip | Permintaan owner. Foto tampil utuh dengan tanggalnya, seperti foto yang ditempel di buku harian |
+| Link Google Maps yang berdiri sendiri menjadi kartu lokasi, bukan peta | Pilihan owner 2026-12-30. Ringan, dan tidak ada data pengunjung yang dikirim ke Google sebelum diklik |
+| Stabilo empat warna di isi Log, dengan tinta gelap di kedua tema | Permintaan owner 2026-12-30. Warna hurufnya tidak bisa diubah, supaya tetap terbaca di tema terang dan gelap |
 | Scrollbar tipis berwarna tema | Permintaan owner |
 
 **Gerak** (permintaan owner 27 Desember 2026: halus, sebagai suasana)

@@ -1,6 +1,6 @@
 import {
   AlignCenterHorizontalIcon, AlignLeftIcon, AlignRightIcon, ArrowDownIcon, ArrowUpIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon,
-  ArrowUUpLeftIcon, ArrowUUpRightIcon, CodeBlockIcon, CodeIcon, type Icon, ImageIcon, LinkIcon, ListBulletsIcon, ListNumbersIcon,
+  ArrowUUpLeftIcon, ArrowUUpRightIcon, CodeBlockIcon, CodeIcon, HighlighterIcon, type Icon, ImageIcon, LinkIcon, ListBulletsIcon, ListNumbersIcon,
   MinusIcon, QuotesIcon, TableIcon, TextHOneIcon, TextHThreeIcon, TextHTwoIcon,
 } from '@phosphor-icons/react';
 import { type ChainedCommands, type Editor, Extension } from '@tiptap/core';
@@ -12,7 +12,7 @@ import { Suggestion } from '@tiptap/suggestion';
 import { type Ref, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { contentExtensions } from '~/lib/editor-extensions';
 import { type Align, readLayout, writeLayout } from '~/lib/image-layout';
-import { isSafeLink } from '~/lib/markdown';
+import { type Highlight, HIGHLIGHTS, isSafeLink } from '~/lib/markdown';
 import { PokeballIcon } from './pokeball-icon';
 import { basicMarks, EmojiPanel, EmojiTool, type MarkTool, Tool } from './editor-tools';
 
@@ -53,6 +53,7 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage, 
   const [slash, setSlash] = useState<SlashState | null>(null);
   const [linking, setLinking] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [marking, setMarking] = useState(false);
   // Tiptap menyimpan fungsi dari render pertama, jadi versi terbaru dibaca lewat ref.
   const latest = useRef({ onChange, onImage, onPokemon, slash });
   latest.current = { onChange, onImage, onPokemon, slash };
@@ -102,6 +103,7 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage, 
       marks: marks.map(({ name }) => e.isActive(name)),
       blocks: items.map((item) => item.active?.(e) ?? false),
       align: e.isActive('image') ? readLayout(String(e.getAttributes('image').src))?.align : undefined, up: canShift(e, -1), down: canShift(e, 1),
+      highlight: e.isActive('highlight') ? e.getAttributes('highlight').color as Highlight : undefined,
       link: e.isActive('link'), table: e.isActive('table'), undo: e.can().undo(), redo: e.can().redo(),
     }),
   });
@@ -109,6 +111,7 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage, 
   const markButtons = marks.map(({ label: name, Icon: MarkIcon, run }, i) => (
     <Tool key={name} label={name} pressed={state.marks[i]!} onClick={() => run(chain())}><MarkIcon aria-hidden size={20} /></Tool>
   ));
+  const highlightButton = <Tool label="Stabilo" pressed={Boolean(state.highlight)} expanded={marking} onClick={() => setMarking(!marking)}><HighlighterIcon aria-hidden size={20} /></Tool>;
   const linkButton = <Tool label="Link" pressed={state.link} onClick={() => setLinking(true)}><LinkIcon aria-hidden size={20} /></Tool>;
 
   return (
@@ -119,6 +122,7 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage, 
           <Tool label="Undo" disabled={!state.undo} onClick={() => chain().undo().run()}><ArrowUUpLeftIcon aria-hidden size={20} /></Tool>
           <Tool label="Redo" disabled={!state.redo} onClick={() => chain().redo().run()}><ArrowUUpRightIcon aria-hidden size={20} /></Tool>
           {markButtons}
+          {highlightButton}
           {linkButton}
           <EmojiTool open={picking} onToggle={() => setPicking(!picking)} />
           {items.map(({ label: name, Icon: BlockIcon, run, active }, i) => (
@@ -130,12 +134,14 @@ export function RichEditor({ ref, label, value, describedBy, onChange, onImage, 
             {tableActions.map(([name, run]) => <button key={name} type="button" onClick={() => run(chain())} className="min-h-11 rounded-control px-3 font-semibold hover:bg-moss">{name}</button>)}
           </div>
         )}
+        {marking && <HighlightBar current={state.highlight} onClose={() => { setMarking(false); editor.commands.focus(); }}
+          onPick={(color) => { if (color) chain().setMark('highlight', { color }).run(); else chain().extendMarkRange('highlight').unsetMark('highlight').run(); setMarking(false); }} />}
         {picking && <EmojiPanel editor={editor} onClose={() => { setPicking(false); editor.commands.focus(); }} />}
         {linking && <LinkBar editor={editor} onClose={() => { setLinking(false); editor.commands.focus(); }} />}
       </div>
       <BubbleMenu editor={editor} shouldShow={({ editor: e, state: s }) => !s.selection.empty && !e.isActive('image') && !e.isActive('codeBlock')}
         className="z-20 flex gap-0.5 rounded-image border-2 border-line bg-raised p-1 max-sm:hidden">
-        {markButtons}{linkButton}
+        {markButtons}{highlightButton}{linkButton}
       </BubbleMenu>
       <BubbleMenu editor={editor} pluginKey="menuGambar" updateDelay={0} shouldShow={({ editor: e }) => e.isActive('image')} className="z-20 flex max-w-[calc(100vw-24px)] flex-wrap gap-0.5 rounded-image border-2 border-line bg-raised p-1">
         <Tool label="Rata kiri" pressed={state.align === 'kiri'} onClick={() => arrange(editor, { align: 'kiri' })}><AlignLeftIcon aria-hidden size={20} /></Tool>
@@ -190,6 +196,23 @@ function shift(editor: Editor, by: 1 | -1) {
   if (!next || !node) return;
   const target = from + next.nodeSize * by;
   editor.chain().command(({ tr }) => { tr.delete(from, to).insert(target, node); return true; }).setNodeSelection(target).focus().scrollIntoView().run();
+}
+
+const swatches: Record<Highlight, { label: string; className: string }> = {
+  kuning: { label: 'Kuning', className: 'bg-tile-yellow' }, hijau: { label: 'Hijau', className: 'bg-tile-green' },
+  biru: { label: 'Biru', className: 'bg-tile-sky' }, pink: { label: 'Pink', className: 'bg-tile-pink' },
+};
+function HighlightBar({ current, onPick, onClose }: { current: Highlight | undefined; onPick: (color: Highlight | null) => void; onClose: () => void }) {
+  return (
+    <div role="group" aria-label="Warna stabilo" className="mt-1 flex flex-wrap gap-2 border-t border-line p-1 pt-2"
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } }}>
+      {HIGHLIGHTS.map((color) => (
+        <button key={color} type="button" aria-pressed={current === color} onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(color)}
+          className={`min-h-11 rounded-control border-2 border-transparent px-4 font-semibold text-tile-ink active:translate-y-px aria-pressed:border-ink aria-pressed:underline ${swatches[color].className}`}>{swatches[color].label}</button>
+      ))}
+      {current && <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(null)} className="button button-quiet">Hapus stabilo</button>}
+    </div>
+  );
 }
 
 function LinkBar({ editor, onClose }: { editor: Editor; onClose: () => void }) {

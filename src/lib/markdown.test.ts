@@ -77,3 +77,61 @@ describe('kisi foto', () => {
     }
   });
 });
+
+describe('kartu lokasi', () => {
+  const url = 'https://maps.app.goo.gl/ataAvrFunNJ1gYiZ7';
+
+  it.each([`[Kopi Senja](${url})`, `📍 [Kopi Senja](${url})`, '[Kopi Senja](https://www.google.com/maps/place/Kopi+Senja)', '[Kopi Senja](https://maps.google.co.id/?q=kopi)'])('mengubah %s menjadi kartu bernama', (source) => {
+    const html = renderMarkdown(source);
+    expect(html).toContain('<p class="place-card"><a href="https://');
+    expect(html).toContain('<strong>Kopi Senja</strong><span>Buka di Google Maps</span>');
+    expect(html).toContain('rel="noopener"');
+    expect(html).not.toContain('📍');
+  });
+
+  it('memakai nama umum untuk alamat yang ditempel begitu saja', () => {
+    for (const source of [url, `[${url}](${url})`]) expect(renderMarkdown(source)).toContain('<strong>Lihat lokasi</strong>');
+  });
+
+  it('tidak menjalankan HTML di nama tempat', () => {
+    expect(renderMarkdown(`[<img src=x onerror=alert(1)>](${url})`)).toContain('<strong>&lt;img src=x onerror=alert(1)&gt;</strong>');
+  });
+
+  it.each([
+    `Ngopi di [Kopi Senja](${url}) sore ini.`,
+    `- [Kopi Senja](${url})`,
+    '[Kopi Senja](https://contoh.id/maps)',
+    '[Kopi Senja](https://maps.app.goo.gl.jahat.example/a)',
+    '[Kopi Senja](https://www.google.com.jahat.example/maps/a)',
+    '[Kopi Senja](https://www.google.com/mapsjahat)',
+    '[Kopi Senja](https://maps.app.goo.gl@jahat.example/a)',
+  ])('membiarkan %s sebagai tautan biasa', (source) => {
+    const html = renderMarkdown(source);
+    expect(html).not.toContain('place-card');
+    expect(html).toContain('<a href=');
+  });
+
+  it('nama tempat tetap masuk ringkasan teks', () => {
+    expect(plainText(`[Kopi Senja](${url})`)).toBe('Kopi Senja');
+  });
+});
+
+describe('stabilo', () => {
+  it('memberi warna, dan format di dalamnya tetap jalan', () => {
+    expect(renderMarkdown('Ini ==penting== ya')).toContain('Ini <mark class="mark-kuning">penting</mark> ya');
+    expect(renderMarkdown('=={pink}sangat **tebal**== lalu =={biru}b==')).toBe('<p><mark class="mark-pink">sangat <strong>tebal</strong></mark> lalu <mark class="mark-biru">b</mark></p>\n');
+  });
+
+  it.each(['a == b dan c == d', '`a ==b== c`', '```\n==a==\n```', '====', '===a===', '\\==a=='])('membiarkan %s', (source) => {
+    expect(renderMarkdown(source)).not.toContain('<mark');
+  });
+
+  it('warna di luar daftar dan HTML tidak menjadi atribut', () => {
+    const html = renderMarkdown('=={x" onclick="a}teks== ==<img src=x onerror=alert(1)>==');
+    expect(html).not.toMatch(/<mark[^>]*onclick|<img/);
+  });
+
+  it('tandanya tidak ikut ke ringkasan teks', () => {
+    expect(plainText('Ini =={hijau}penting== sekali')).toBe('Ini penting sekali');
+  });
+});

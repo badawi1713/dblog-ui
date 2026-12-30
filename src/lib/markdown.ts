@@ -88,6 +88,54 @@ md.renderer.rules.photo_grid_close = () => '</div>\n';
 md.renderer.rules.photo_column_open = () => '<div>';
 md.renderer.rules.photo_column_close = () => '</div>';
 
+export const HIGHLIGHTS = ['kuning', 'hijau', 'biru', 'pink'] as const;
+export type Highlight = (typeof HIGHLIGHTS)[number];
+/** ==teks== berwarna kuning, =={pink}teks== berwarna lain. Dipakai juga oleh editor visual, supaya keduanya selalu membaca hal yang sama. */
+export const HIGHLIGHT = new RegExp(String.raw`^==(?:\{(${HIGHLIGHTS.join('|')})\})?(?=[^\s=])((?:(?!==)[^\n])*[^\s=])==(?!=)`);
+
+md.inline.ruler.before('emphasis', 'highlight', (state, silent) => {
+  if (state.src.charCodeAt(state.pos) !== 0x3d) return false;
+  const match = HIGHLIGHT.exec(state.src.slice(state.pos, state.posMax));
+  if (!match) return false;
+  const [all, color = 'kuning', inner = ''] = match;
+  const { pos, posMax } = state;
+  if (!silent) {
+    state.push('mark_open', 'mark', 1).attrSet('class', `mark-${color}`);
+    state.pos = pos + all.length - 2 - inner.length;
+    state.posMax = state.pos + inner.length;
+    state.md.inline.tokenize(state);
+    state.push('mark_close', 'mark', -1);
+  }
+  state.pos = pos + all.length;
+  state.posMax = posMax;
+  return true;
+});
+
+/** Hanya alamat Google Maps yang dikenal. Garis miring setelah domain mencegah domain lain menyamar. */
+const MAPS_LINK = /^https?:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(?:www\.)?google\.(?:com|co\.id)\/maps(?:[/?]|$)|maps\.google\.(?:com|co\.id)\/)/i;
+// MapPin dari Phosphor. Ditulis di sini karena isi catatan berupa teks HTML, bukan komponen React.
+const PIN = '<svg aria-hidden="true" width="28" height="28" viewBox="0 0 256 256" fill="currentColor"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"/></svg>';
+
+// Link Google Maps yang sendirian di satu paragraf menjadi kartu lokasi. Tidak ada yang dimuat dari Google sebelum diklik.
+md.core.ruler.push('place_card', (state) => {
+  state.tokens.forEach((token, i) => {
+    const inline = state.tokens[i + 1];
+    if (token.type !== 'paragraph_open' || token.level !== 0 || !inline?.children) return;
+    // Pin yang diketik sendiri di depan link dibuang, karena kartunya sudah punya ikon.
+    const parts = inline.children.filter((part) => part.type !== 'text' || !/^\s*(?:📍\s*)?$/u.test(part.content));
+    const [open, ...rest] = parts;
+    const close = rest.pop();
+    if (open?.type !== 'link_open' || close?.type !== 'link_close' || !MAPS_LINK.test(String(open.attrGet('href') ?? ''))) return;
+    if (rest.some((part) => part.type === 'link_open' || part.type === 'image')) return;
+    const typed = rest.map((part) => part.content).join('').trim();
+    const label = new state.Token('place_label', '', 0);
+    label.content = !typed || /^https?:\/\//i.test(typed) ? 'Lihat lokasi' : typed;
+    token.attrSet('class', 'place-card');
+    inline.children = [open, label, close];
+  });
+});
+md.renderer.rules.place_label = (tokens, index) => `${PIN}<span><strong>${md.utils.escapeHtml(tokens[index]!.content)}</strong><span>Buka di Google Maps</span></span>`;
+
 // Tabel lebar digeser di dalam kotaknya sendiri, bukan melebarkan halaman.
 md.renderer.rules.table_open = () => '<div class="table-scroll" tabindex="0" role="region" aria-label="Tabel"><table>';
 md.renderer.rules.table_close = () => '</table></div>';
@@ -97,7 +145,7 @@ export const renderMarkdown = (source: string): string => md.render(source);
 /** Ringkasan teks polos untuk meta description saat cuplikan kosong. */
 export function plainText(source: string, max = 155): string {
   const text = md.parse(source, {}).filter((t) => t.type === 'inline')
-    .flatMap((t) => t.children ?? []).map((t) => (t.type === 'text' || t.type === 'code_inline' ? t.content : ' '))
+    .flatMap((t) => t.children ?? []).map((t) => (t.type === 'text' || t.type === 'code_inline' || t.type === 'place_label' ? t.content : ' '))
     .join(' ').replace(/\s+/g, ' ').trim();
   return text.length <= max ? text : `${text.slice(0, max).replace(/\s+\S*$/, '')}...`;
 }
