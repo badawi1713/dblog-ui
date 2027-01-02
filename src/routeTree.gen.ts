@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArsipRouteImport } from './routes/arsip'
+import { Route as GaleriRouteImport } from './routes/galeri'
 import { Route as GymRouteImport } from './routes/gym'
 import { Route as MadingRouteImport } from './routes/mading'
 import { Route as ProfilRouteImport } from './routes/profil'
@@ -62,6 +63,11 @@ const AdminRoute = AdminRouteImport.update({
 const ArsipRoute = ArsipRouteImport.update({
   id: '/arsip',
   path: '/arsip',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GaleriRoute = GaleriRouteImport.update({
+  id: '/galeri',
+  path: '/galeri',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GymRoute = GymRouteImport.update({
@@ -249,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/arsip': typeof ArsipRoute
+  '/galeri': typeof GaleriRoute
   '/gym': typeof GymRoute
   '/mading': typeof MadingRoute
   '/profil': typeof ProfilRoute
@@ -289,6 +296,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/arsip': typeof ArsipRoute
+  '/galeri': typeof GaleriRoute
   '/gym': typeof GymRoute
   '/mading': typeof MadingRoute
   '/profil': typeof ProfilRoute
@@ -331,6 +339,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/arsip': typeof ArsipRoute
+  '/galeri': typeof GaleriRoute
   '/gym': typeof GymRoute
   '/mading': typeof MadingRoute
   '/profil': typeof ProfilRoute
@@ -374,6 +383,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arsip'
+    | '/galeri'
     | '/gym'
     | '/mading'
     | '/profil'
@@ -414,6 +424,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/arsip'
+    | '/galeri'
     | '/gym'
     | '/mading'
     | '/profil'
@@ -455,6 +466,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arsip'
+    | '/galeri'
     | '/gym'
     | '/mading'
     | '/profil'
@@ -497,6 +509,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   ArsipRoute: typeof ArsipRoute
+  GaleriRoute: typeof GaleriRoute
   GymRoute: typeof GymRoute
   MadingRoute: typeof MadingRoute
   ProfilRoute: typeof ProfilRoute
@@ -533,6 +546,13 @@ declare module '@tanstack/react-router' {
       path: '/arsip'
       fullPath: '/arsip'
       preLoaderRoute: typeof ArsipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/galeri': {
+      id: '/galeri'
+      path: '/galeri'
+      fullPath: '/galeri'
+      preLoaderRoute: typeof GaleriRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gym': {
@@ -916,6 +936,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   ArsipRoute: ArsipRoute,
+  GaleriRoute: GaleriRoute,
   GymRoute: GymRoute,
   MadingRoute: MadingRoute,
   ProfilRoute: ProfilRoute,

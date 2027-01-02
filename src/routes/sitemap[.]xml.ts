@@ -12,7 +12,7 @@ export const Route = createFileRoute('/sitemap.xml')({
           `<url><loc>${escapeXml(new URL(path, base).href)}</loc>${modified ? `<lastmod>${modified}</lastmod>` : ''}</url>`;
         const [entries, projects, years] = await Promise.all([allPublicEntries(), apiFetch<{ data: ProjectSummary[] }>('/projects'), apiFetch<{ data: number[] }>('/recap')]);
         return xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[
-          url('/'), url('/proyek'), url('/arsip'), url('/mading'), url('/profil'), url('/versi'), ...(entries.some((e) => e.category.slug === 'gym') ? [url('/gym')] : []), ...years.data.map((year) => url(`/rekap/${year}`)), ...projects.data.map((p) => url(`/proyek/${p.slug}`, p.updated_at)), ...entries.map((e) => url(`/catatan/${e.slug}`, e.updated_at)),
+          url('/'), url('/proyek'), url('/arsip'), url('/galeri'), url('/mading'), url('/profil'), url('/versi'), ...(entries.some((e) => e.category.slug === 'gym') ? [url('/gym')] : []), ...years.data.map((year) => url(`/rekap/${year}`)), ...projects.data.map((p) => url(`/proyek/${p.slug}`, p.updated_at)), ...entries.map((e) => url(`/catatan/${e.slug}`, e.updated_at)),
         ].join('')}</urlset>`, 'application/xml');
       },
     },

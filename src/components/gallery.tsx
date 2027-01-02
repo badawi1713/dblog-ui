@@ -11,7 +11,7 @@ export function rowSpan({ width, height }: { width: number; height: number }) {
 }
 
 /** Masonry: "dense" menaruh tiap gambar di kolom yang paling pendek, dan urutan bacanya tetap dari kiri ke kanan. */
-export function Gallery({ entries }: { entries: Pick<EntrySummary, 'id' | 'slug' | 'title' | 'cover'>[] }) {
+export function Gallery({ entries, heading: Heading = 'h3' }: { entries: Pick<EntrySummary, 'id' | 'slug' | 'title' | 'cover'>[]; heading?: 'h2' | 'h3' }) {
   return (
     <div className="@container">
       <ul className="masonry">
@@ -19,9 +19,9 @@ export function Gallery({ entries }: { entries: Pick<EntrySummary, 'id' | 'slug'
           <li key={entry.id} style={{ gridRowEnd: `span ${rowSpan(entry.cover)}` }} className="group relative isolate flex items-end p-2 sm:p-3">
             <img src={mediaUrl(entry.cover.id)} srcSet={mediaSrcSet(entry.cover)} sizes="(min-width: 64rem) 400px, 50vw" alt={entry.cover.alt} width={entry.cover.width} height={entry.cover.height} loading="lazy" style={{ viewTransitionName: `foto-${entry.id}`, viewTransitionClass: 'foto' }}
               className="absolute inset-0 -z-10 size-full rounded-panel border-2 border-line object-cover transition-[scale] duration-300 ease-out group-hover:scale-[1.015] group-hover:border-primary" />
-            <h3 className="min-w-0 rounded-control bg-paper px-2.5 pt-1.5 pb-1 text-sm sm:px-3 sm:text-lg">
+            <Heading className="min-w-0 rounded-control bg-paper px-2.5 pt-1.5 pb-1 text-sm sm:px-3 sm:text-lg">
               <Link to="/catatan/$slug" params={{ slug: entry.slug }} className="after:absolute after:inset-0 group-hover:underline"><span className="line-clamp-1 sm:line-clamp-2">{entry.title}</span></Link>
-            </h3>
+            </Heading>
           </li>
         ))}
       </ul>

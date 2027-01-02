@@ -63,7 +63,6 @@ export const Route = createFileRoute('/')({
 
 function Home() {
   const { profile, categories, gallery, galleryFresh, recent, home, oldest, month, tracked, weather, hours, now, past, recapYear } = Route.useLoaderData();
-  const galleries = categories.filter((category) => category.show_in_gallery);
   const allEntries = recent.meta.total > recent.data.length && <Link to="/arsip" className="button button-quiet">Buka semua {recent.meta.total} catatan</Link>;
   return (
     <>
@@ -109,7 +108,7 @@ function Home() {
         <section aria-labelledby="judul-galeri" className="shell mt-(--section-gap)">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
             <div><h2 id="judul-galeri" className="text-section">Galeri gambar</h2>{galleryFresh && <p className="mt-3 text-lead text-muted">Dari {GALLERY_DAYS} hari terakhir.</p>}</div>
-            {galleries.length === 1 && <Link to="/arsip" search={{ kategori: galleries[0]!.slug }} className="button button-quiet">Lihat semua gambar</Link>}
+            <Link to="/galeri" className="button button-quiet">Lihat semua gambar</Link>
           </div>
           <Gallery entries={gallery} />
         </section>

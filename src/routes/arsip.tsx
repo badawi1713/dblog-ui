@@ -1,12 +1,12 @@
-import { CaretDownIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { LogSkeleton } from '~/components/skeletons';
 import { CategoryTile } from '~/components/category';
 import { EntryList } from '~/components/entry-list';
+import { Pages } from '~/components/pages';
 import { ScrollArea } from '~/components/scroll-area';
 import { apiFetch, type Category, type EntrySummary, type Page, query, type Tag } from '~/lib/api';
 import { formatMonth } from '~/lib/format';
-import { pageNumbers } from '~/lib/pages';
 import { pageHead, siteUrlOf } from '~/lib/seo';
 
 interface Search { cari?: string; kategori?: string; tag?: string; bulan?: string; halaman?: number }
@@ -106,7 +106,7 @@ function Archive() {
           <p role="status" className="text-lg">{total} catatan{search.cari ? ` untuk "${search.cari}"` : ''}</p>
           {filtered && <Link to="/arsip" className="link flex min-h-11 items-center">Hapus filter</Link>}
           {search.kategori === 'gym' && total > 0 && <Link to="/gym" className="link flex min-h-11 items-center">Lihat progres gym</Link>}
-          {last > 1 && <Pages label="Halaman, atas" search={search} page={page} last={last} className="max-sm:-mx-2 sm:ml-auto" />}
+          {last > 1 && <Pages to="/arsip" label="Halaman, atas" search={search} page={page} last={last} className="max-sm:-mx-2 sm:ml-auto" />}
         </div>
         {entries.data.length === 0 && <p className="mt-6 border-y-2 border-line py-16 text-lead text-muted">{search.cari ? 'Nggak ketemu. Coba kata lain, atau hapus filternya.' : filtered ? 'Belum ada catatan di sini.' : 'Belum ada catatan. Nanti mampir lagi, ya.'}</p>}
         {entries.data.length > 0 && (
@@ -120,33 +120,8 @@ function Archive() {
             ))}
           </ScrollArea>
         )}
-        {last > 1 && <Pages label="Halaman, bawah" search={search} page={page} last={last} className="mt-6 justify-center" />}
+        {last > 1 && <Pages to="/arsip" label="Halaman, bawah" search={search} page={page} last={last} className="mt-6 justify-center" />}
       </section>
     </div>
-  );
-}
-
-/** Tautannya menuju awal daftar, supaya pindah halaman tidak perlu menggulir melewati filter lagi. */
-function Pages({ label, search, page, last, className }: { label: string; search: Search; page: number; last: number; className: string }) {
-  const to = (halaman: number) => ({ to: '/arsip', hash: 'hasil', search: { ...search, halaman: halaman > 1 ? halaman : undefined } }) as const;
-  const box = 'grid min-h-11 min-w-11 place-items-center rounded-control px-2 font-bold tabular-nums';
-  const step = `${box} hover:bg-moss`;
-  return (
-    <nav aria-label={label} className={`flex items-center gap-1 ${className}`}>
-      {page > 1 ? <Link {...to(page - 1)} aria-label="Halaman sebelumnya" className={step}><CaretLeftIcon aria-hidden size={20} weight="bold" /></Link> : <span aria-hidden className={`${box} text-line`}><CaretLeftIcon size={20} weight="bold" /></span>}
-      <ol className="flex items-center gap-1">
-        {pageNumbers(page, last).map((n, i) => n === null
-          ? <li key={`lompat-${i}`} aria-hidden className="w-4 text-center text-muted">…</li>
-          : (
-            // Di HP cukup halaman pertama, halaman ini, dan terakhir.
-            <li key={n} className={n === 1 || n === page || n === last ? '' : 'max-sm:hidden'}>
-              {n === page
-                ? <span aria-current="page" className={`${box} bg-primary text-on-primary`}><span className="sr-only">Halaman </span>{n}</span>
-                : <Link {...to(n)} aria-label={`Halaman ${n}${n === last ? ', terakhir' : n === 1 ? ', pertama' : ''}`} className={step}>{n}</Link>}
-            </li>
-          ))}
-      </ol>
-      {page < last ? <Link {...to(page + 1)} aria-label="Halaman berikutnya" className={step}><CaretRightIcon aria-hidden size={20} weight="bold" /></Link> : <span aria-hidden className={`${box} text-line`}><CaretRightIcon size={20} weight="bold" /></span>}
-    </nav>
   );
 }
