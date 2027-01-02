@@ -1,9 +1,10 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { type FormEvent, useState } from 'react';
-import { type AdminBook, type ApiError, apiFetch, type EntryDetail } from '~/lib/api';
+import { type AdminBook, type ApiError, apiFetch, type Cover, type EntryDetail } from '~/lib/api';
 import { readElsewhere } from '~/lib/book';
 import { ReadingBar } from './book-progress';
 import { Dialog, Field } from './form';
+import { PictureField, usePicture } from './record-form';
 
 const MAX_PAGES = 10_000;
 
@@ -46,16 +47,24 @@ export function BookFields({ books, bookId, pagesRead, saved, errors, onPick, on
   );
 }
 
-export interface BookForm { title: string; author: string; pages: string }
+export interface BookForm { title: string; author: string; pages: string; year: string; synopsis: string; cover: Cover | null }
+export const toBookForm = (book: AdminBook | null): BookForm => ({
+  title: book?.title ?? '', author: book?.author ?? '', pages: book?.pages.toString() ?? '', year: book?.year?.toString() ?? '', synopsis: book?.synopsis ?? '', cover: book?.cover ?? null,
+});
 /** Isian kosong menjadi null, supaya API menolaknya alih-alih menganggapnya 0. */
-export const bookPayload = ({ pages, ...form }: BookForm) => ({ ...form, pages: pages.trim() ? Number(pages) : null });
+export const bookPayload = ({ pages, year, cover, ...form }: BookForm) => ({ ...form, cover_id: cover?.id ?? null, pages: pages.trim() ? Number(pages) : null, year: year.trim() ? Number(year) : null });
 
-export function BookInputs({ form, set, errors }: { form: BookForm; set: (key: keyof BookForm, value: string) => void; errors: Record<string, string[]> }) {
+export function BookInputs({ form, set, errors, onPickCover }: { form: BookForm; set: <K extends keyof BookForm>(key: K, value: BookForm[K]) => void; onPickCover: () => void; errors: Record<string, string[]> }) {
   return (
     <>
       <Field label="Judul buku" errors={errors.title}>{(props) => <input {...props} value={form.title} maxLength={150} onChange={(e) => set('title', e.target.value)} className="field font-bold" />}</Field>
       <Field label="Penulis" hint="Boleh dikosongkan." errors={errors.author}>{(props) => <input {...props} value={form.author} maxLength={120} onChange={(e) => set('author', e.target.value)} className="field" />}</Field>
-      <Field label="Jumlah halaman" errors={errors.pages}>{(props) => <input {...props} type="number" inputMode="numeric" min={1} max={MAX_PAGES} value={form.pages} onChange={(e) => set('pages', e.target.value)} className="field max-w-40" />}</Field>
+      <div className="grid grid-cols-2 items-start gap-3">
+        <Field label="Jumlah halaman" errors={errors.pages}>{(props) => <input {...props} type="number" inputMode="numeric" min={1} max={MAX_PAGES} value={form.pages} onChange={(e) => set('pages', e.target.value)} className="field" />}</Field>
+        <Field label="Tahun rilis" hint="Boleh dikosongkan." errors={errors.year}>{(props) => <input {...props} inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set('year', e.target.value)} className="field" />}</Field>
+      </div>
+      <Field label="Sinopsis" hint="Boleh dikosongkan. Tampil di catatan buku ini." errors={errors.synopsis}>{(props) => <textarea {...props} rows={5} maxLength={2000} value={form.synopsis} onChange={(e) => set('synopsis', e.target.value)} className="field" />}</Field>
+      <PictureField label="Sampul" noun="sampul" small value={form.cover} errors={errors.cover_id} onOpen={onPickCover} onClear={() => set('cover', null)} />
     </>
   );
 }
@@ -66,7 +75,9 @@ export function BookDialog({ open, onClose, onAdded }: { open: boolean; onClose:
 }
 
 function NewBook({ onAdded }: { onAdded: (book: AdminBook) => void }) {
-  const [form, setForm] = useState<BookForm>({ title: '', author: '', pages: '' });
+  const [form, setForm] = useState(() => toBookForm(null));
+  const set = <K extends keyof BookForm>(key: K, value: BookForm[K]) => setForm((old) => ({ ...old, [key]: value }));
+  const cover = usePicture('Sampul buku', (image) => set('cover', image));
   const [error, setError] = useState<ApiError | null>(null);
   const [pending, setPending] = useState(false);
   async function submit(event: FormEvent) {
@@ -81,10 +92,13 @@ function NewBook({ onAdded }: { onAdded: (book: AdminBook) => void }) {
     }
   }
   return (
-    <form onSubmit={submit} noValidate className="mt-3 space-y-5">
-      <BookInputs form={form} set={(key, value) => setForm((old) => ({ ...old, [key]: value }))} errors={error?.details ?? {}} />
-      {error && <p role="alert" className="text-danger">{error.message}</p>}
-      <button disabled={pending} className="button button-primary">{pending ? 'Menyimpan…' : 'Simpan buku'}</button>
-    </form>
+    <>
+      <form onSubmit={submit} noValidate className="mt-3 space-y-5">
+        <BookInputs form={form} set={set} errors={error?.details ?? {}} onPickCover={cover.open} />
+        {error && <p role="alert" className="text-danger">{error.message}</p>}
+        <button disabled={pending} className="button button-primary">{pending ? 'Menyimpan…' : 'Simpan buku'}</button>
+      </form>
+      {cover.dialog}
+    </>
   );
 }

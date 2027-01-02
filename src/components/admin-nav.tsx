@@ -1,17 +1,16 @@
 import {
-  BookOpenIcon, BrowserIcon, BriefcaseIcon, CaretLeftIcon, ClockCounterClockwiseIcon, DotsThreeCircleIcon, KanbanIcon, NotebookIcon, PushPinIcon, SignOutIcon, TagIcon, UserIcon,
+  BookOpenIcon, BrowserIcon, BriefcaseIcon, CaretDownIcon, CaretLeftIcon, ClockCounterClockwiseIcon, DotsThreeCircleIcon, KanbanIcon, NotebookIcon, PushPinIcon, SignOutIcon, TagIcon, UserIcon,
 } from '@phosphor-icons/react';
 import { Link, useLocation } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { backTarget } from '~/lib/admin-back';
 import { Dialog } from './form';
+import { HoverPopover } from './hover-popover';
 import { PokeballIcon } from './pokeball-icon';
 
 /** `daily` tampil langsung di menu bawah HP, sisanya di balik tombol Lainnya. */
 const menu = [
   { to: '/admin', label: 'Catatan', Icon: NotebookIcon, exact: true, daily: true },
-  { to: '/admin/kategori', label: 'Kategori', Icon: TagIcon, exact: false, daily: false },
-  { to: '/admin/buku', label: 'Buku', Icon: BookOpenIcon, exact: false, daily: false },
   { to: '/admin/proyek', label: 'Proyek', Icon: KanbanIcon, exact: false, daily: false },
   { to: '/admin/pengalaman', label: 'Pengalaman', Icon: BriefcaseIcon, exact: false, daily: false },
   { to: '/admin/tim', label: 'Tim', Icon: PokeballIcon, exact: false, daily: false },
@@ -19,16 +18,41 @@ const menu = [
   { to: '/admin/profil', label: 'Profil', Icon: UserIcon, exact: false, daily: false },
   { to: '/admin/aktivitas', label: 'Aktivitas', Icon: ClockCounterClockwiseIcon, exact: false, daily: true },
 ] as const;
+/** Data yang dipilih di form catatan. */
+const master = [
+  { to: '/admin/kategori', label: 'Kategori', Icon: TagIcon },
+  { to: '/admin/buku', label: 'Buku', Icon: BookOpenIcon },
+] as const;
+const inMaster = (pathname: string) => master.some(({ to }) => pathname.startsWith(to));
 const more = menu.filter(({ daily }) => !daily);
 
 const Waiting = ({ count, className }: { count: number; className: string }) => (count > 0 ? <span className={`rounded-pill bg-primary text-on-primary ${className}`}>{count}<span className="sr-only"> menunggu review</span></span> : null);
+
+const top = 'flex min-h-11 items-center px-2 font-bold whitespace-nowrap hover:text-primary xl:px-3 xl:text-lg';
+const topActive = 'text-primary underline decoration-2 underline-offset-8';
+
+function MasterMenu() {
+  const inside = useLocation({ select: ({ pathname }) => inMaster(pathname) });
+  return (
+    <HoverPopover label="Master" width={200} className={`${top} gap-1 ${inside ? topActive : ''}`} trigger={<>Master<CaretDownIcon aria-hidden size={14} weight="bold" /></>}>
+      <ul>
+        {master.map(({ to, label, Icon }) => (
+          <li key={to}><Link to={to} onClick={(e) => e.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover()} className="flex min-h-11 items-center gap-3 rounded-control px-3 font-bold hover:bg-moss aria-[current=page]:text-primary"><Icon aria-hidden size={22} />{label}</Link></li>
+        ))}
+      </ul>
+    </HoverPopover>
+  );
+}
 
 export function AdminTopNav({ waiting }: { waiting: number }) {
   return (
     <nav aria-label="Admin" className="max-lg:hidden">
       <ul className="flex">
         {menu.map(({ to, label, exact }) => (
-          <li key={to}><Link to={to} activeOptions={{ exact, includeSearch: false }} className="flex min-h-11 items-center px-3 text-lg font-bold hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"><span>{label}{to === '/admin/mading' && <Waiting count={waiting} className="ml-1.5 inline-block px-2 text-sm leading-6" />}</span></Link></li>
+          <Fragment key={to}>
+            <li><Link to={to} activeOptions={{ exact, includeSearch: false }} className={top} activeProps={{ className: topActive }}><span>{label}{to === '/admin/mading' && <Waiting count={waiting} className="ml-1.5 inline-block px-2 text-sm leading-6" />}</span></Link></li>
+            {to === '/admin' && <li><MasterMenu /></li>}
+          </Fragment>
         ))}
       </ul>
     </nav>
@@ -50,7 +74,7 @@ export function AdminBottomNav({ waiting, onLogout }: { waiting: number; onLogou
   const [open, setOpen] = useState(false);
   const pathname = useLocation({ select: (location) => location.pathname });
   if (backTarget(pathname)) return null;
-  const inside = more.some(({ to }) => pathname.startsWith(to));
+  const inside = inMaster(pathname) || more.some(({ to }) => pathname.startsWith(to));
   const close = () => setOpen(false);
   return (
     <>
@@ -68,6 +92,10 @@ export function AdminBottomNav({ waiting, onLogout }: { waiting: number; onLogou
       </nav>
       <Dialog open={open} onClose={close} title="Menu Lainnya" low>
         <ul className="-mx-3 mt-3">
+          <li className="mb-2 border-b-2 border-line pb-2">
+            <p id="menu-master" className="px-3 pt-1 text-sm text-muted">Master</p>
+            <ul aria-labelledby="menu-master">{master.map(({ to, label, Icon }) => <li key={to}><Link to={to} onClick={close} className={row}><Icon aria-hidden size={24} />{label}</Link></li>)}</ul>
+          </li>
           {more.map(({ to, label, Icon }) => <li key={to}><Link to={to} onClick={close} className={row}><Icon aria-hidden size={24} />{label}</Link></li>)}
           <li className="mt-2 border-t-2 border-line pt-2"><Link to="/" onClick={close} className={row}><BrowserIcon aria-hidden size={24} />Lihat Website</Link></li>
           <li><button type="button" onClick={() => { close(); onLogout(); }} className={row}><SignOutIcon aria-hidden size={24} />Keluar</button></li>

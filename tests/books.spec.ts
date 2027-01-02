@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
 test.use({ storageState: 'test-results/admin.json' });
 
 test('buku dibuat sekali, lalu halamannya dijumlah dari tiap catatan', async ({ page }, info) => {
@@ -12,6 +14,17 @@ test('buku dibuat sekali, lalu halamannya dijumlah dari tiap catatan', async ({ 
   await expect(dialog.getByText('Judul bukunya belum diisi.')).toBeVisible();
   await dialog.getByLabel('Judul buku').fill(book);
   await dialog.getByLabel('Jumlah halaman').fill('200');
+  await dialog.getByLabel('Tahun rilis').fill('2005');
+  await dialog.getByLabel('Sinopsis').fill('Sepuluh anak di Belitung.');
+  await dialog.getByRole('button', { name: 'Pilih sampul' }).click();
+  const upload = page.getByRole('dialog', { name: 'Sampul buku' });
+  await upload.getByLabel('File gambar').setInputFiles({ name: 'sampul.png', mimeType: 'image/png', buffer: PNG });
+  await upload.getByLabel('Keterangan gambar').fill('Sampul uji');
+  await upload.getByRole('button', { name: 'Upload gambar' }).click();
+  await expect(upload).toBeHidden();
+  // Isian bukunya tetap ada setelah dialog gambar tertutup.
+  await expect(dialog.getByLabel('Judul buku')).toHaveValue(book);
+  await expect(dialog.getByAltText('Sampul uji')).toBeVisible();
   await dialog.getByRole('button', { name: 'Simpan buku' }).click();
   await expect(dialog).toBeHidden();
 
@@ -43,11 +56,15 @@ test('buku dibuat sekali, lalu halamannya dijumlah dari tiap catatan', async ({ 
   const section = page.getByRole('region', { name: 'Buku yang dibaca' });
   await expect(section).toContainText(book);
   await expect(section).toContainText('80 dari 200 halaman, 40%');
+  await expect(section).toContainText('2005');
+  await expect(section).toContainText('Sepuluh anak di Belitung.');
+  await expect(section.getByAltText('Sampul uji')).toHaveJSProperty('naturalWidth', 1);
 
   await page.goto('/admin/buku', { waitUntil: 'networkidle' });
   await expect(page.getByRole('listitem').filter({ hasText: book })).toContainText('2 catatan');
   await page.getByRole('link', { name: book }).click();
   const edit = page.getByRole('dialog', { name: 'Edit buku' });
+  await expect(edit.getByLabel('Sinopsis')).toHaveValue('Sepuluh anak di Belitung.');
   await edit.getByLabel('Jumlah halaman').fill('79');
   await edit.getByRole('button', { name: 'Simpan', exact: true }).click();
   await expect(edit.getByText(/sudah dibaca 80 halaman/)).toBeVisible();
@@ -88,4 +105,35 @@ test('beranda menampilkan enam ubin, sisanya di popover Lainnya', async ({ page,
   await more.click();
   await panel.getByRole('link').first().click();
   await expect(page).toHaveURL(/\/arsip\?kategori=/);
+});
+
+test('menu admin tetap satu baris di laptop kecil', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'di HP menunya ada di bawah');
+  for (const width of [1024, 1100, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/admin/buku', { waitUntil: 'networkidle' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px`).toBeLessThanOrEqual(width);
+    for (const link of await page.locator('header').getByRole('link').all()) expect((await link.boundingBox())!.height, `${await link.innerText()} ${width}px`).toBeLessThan(50);
+  }
+});
+
+test('Kategori dan Buku ada di menu Master', async ({ page, isMobile }) => {
+  await page.goto('/admin', { waitUntil: 'networkidle' });
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Lainnya' }).click();
+    const list = page.getByRole('dialog', { name: 'Menu Lainnya' }).getByRole('list', { name: 'Master' });
+    await expect(list.getByRole('link')).toHaveText(['Kategori', 'Buku']);
+    await list.getByRole('link', { name: 'Buku' }).click();
+  } else {
+    const button = page.getByRole('navigation', { name: 'Admin' }).getByRole('button', { name: 'Master' });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    const panel = page.getByRole('group', { name: 'Master' });
+    await expect(panel.getByRole('link')).toHaveText(['Kategori', 'Buku']);
+    await panel.getByRole('link', { name: 'Buku' }).click();
+    // Panelnya tertutup walau menunya tetap ada di halaman berikutnya.
+    await page.mouse.move(600, 700);
+    await expect(panel).toBeHidden();
+  }
+  await expect(page).toHaveURL('/admin/buku');
 });

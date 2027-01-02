@@ -122,11 +122,11 @@ export function usePicture(title: string, onPick: (image: Cover) => void): { ope
   return { open: () => setOpen(true), dialog: <ImageDialog open={open} title={title} onClose={() => setOpen(false)} onUploaded={onPick} /> };
 }
 
-export function PictureField({ label, noun, value, errors, onOpen, onClear }: { label: string; noun: string; value: Cover | null; errors?: string[] | undefined; onOpen: () => void; onClear: () => void }) {
+export function PictureField({ label, noun, value, errors, onOpen, onClear, small = false }: { /** Untuk gambar tegak seperti sampul buku, supaya tidak memenuhi dialog. */ small?: boolean; label: string; noun: string; value: Cover | null; errors?: string[] | undefined; onOpen: () => void; onClear: () => void }) {
   return (
     <div>
       <p className="mb-1.5 font-bold">{label}</p>
-      {value && <img src={mediaUrl(value.id)} srcSet={mediaSrcSet(value)} sizes="(min-width: 64rem) 400px, 100vw" alt={value.alt} width={value.width} height={value.height} className="mb-3 h-auto w-full rounded-image" />}
+      {value && <img src={mediaUrl(value.id)} srcSet={mediaSrcSet(value)} sizes={small ? '144px' : '(min-width: 64rem) 400px, 100vw'} alt={value.alt} width={value.width} height={value.height} className={`mb-3 h-auto rounded-image ${small ? 'w-36' : 'w-full'}`} />}
       <div className="flex flex-wrap gap-3">
         <button type="button" className="button button-quiet" onClick={onOpen}>{value ? `Ganti ${noun}` : `Pilih ${noun}`}</button>
         {value && <button type="button" className="button button-quiet" onClick={onClear}>Lepas {noun}</button>}

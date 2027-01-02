@@ -36,7 +36,7 @@ export interface EntrySummary {
   cover: Cover | null;
 }
 /** `read` adalah halaman yang sudah dibaca sampai catatan ini. */
-export interface EntryBook { id: string; title: string; author: string; pages: number; read: number }
+export interface EntryBook { id: string; title: string; author: string; pages: number; year: number | null; synopsis: string; cover: Cover | null; read: number }
 export interface AdminBook extends EntryBook { entry_count: number; last_read_on: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 export interface EntryDetail extends EntrySummary { body_md: string; book: EntryBook | null }
 export interface ProfileLink { label: string; url: string }

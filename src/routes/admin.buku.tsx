@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router';
-import { ReadingBar } from '~/components/book-progress';
+import { BookCover, ReadingBar } from '~/components/book-progress';
 import { ListNotice } from '~/components/record-dialog';
 import { AdminSkeleton } from '~/components/skeletons';
 import { Stamps } from '~/components/stamps';
@@ -21,10 +21,13 @@ export const Route = createFileRoute('/admin/buku')({
           <ul className="mt-6 divide-y-2 divide-line border-y-2 border-line">
             {books.map((book) => (
               <li key={book.id} className="group relative grid items-center gap-x-8 gap-y-3 py-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
-                <div className="min-w-0">
+                <div className="flex min-w-0 gap-4">
+                  {book.cover && <BookCover cover={book.cover} className="w-14" />}
+                  <div className="min-w-0">
                   <Link to="/admin/buku/$id" params={{ id: book.id }} resetScroll={false} className="text-lg font-bold wrap-anywhere after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{book.title}</Link>
-                  <p className="text-muted wrap-anywhere">{book.author && `${book.author}, `}{book.entry_count} catatan</p>
+                  <p className="text-muted wrap-anywhere">{[book.author, book.year, `${book.entry_count} catatan`].filter(Boolean).join(', ')}</p>
                   <Stamps record={book} />
+                  </div>
                 </div>
                 <ReadingBar read={book.read} pages={book.pages} />
               </li>

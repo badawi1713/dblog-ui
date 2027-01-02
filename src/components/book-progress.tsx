@@ -1,4 +1,4 @@
-import type { EntryBook } from '~/lib/api';
+import { type Cover, type EntryBook, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { bookPercent } from '~/lib/book';
 
 /** Batang progres satu buku. Angkanya tertulis di bawahnya, jadi batangnya tidak dibacakan. */
@@ -11,12 +11,22 @@ export function ReadingBar({ read, pages }: { read: number; pages: number }) {
   );
 }
 
+export function BookCover({ cover, className }: { cover: Cover; className: string }) {
+  return <img src={mediaUrl(cover.id)} srcSet={mediaSrcSet(cover)} sizes="144px" alt={cover.alt} width={cover.width} height={cover.height} loading="lazy" className={`h-auto shrink-0 self-start rounded-control ${className}`} />;
+}
+
 export function BookProgress({ book }: { book: EntryBook }) {
   return (
     <>
-      <p className="font-display text-title leading-tight font-bold wrap-anywhere">{book.title}</p>
-      {book.author && <p className="mt-1 text-muted wrap-anywhere">{book.author}</p>}
-      <div className="mt-4"><ReadingBar read={book.read} pages={book.pages} /></div>
+      <div className="flex gap-4 sm:gap-6">
+        {book.cover && <BookCover cover={book.cover} className="w-24 sm:w-36" />}
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-title leading-tight font-bold wrap-anywhere">{book.title}</p>
+          {(book.author || book.year) && <p className="mt-1 text-muted wrap-anywhere">{[book.author, book.year].filter(Boolean).join(', ')}</p>}
+          <div className="mt-4"><ReadingBar read={book.read} pages={book.pages} /></div>
+        </div>
+      </div>
+      {book.synopsis && <p className="mt-5 max-w-[65ch] whitespace-pre-line wrap-anywhere">{book.synopsis}</p>}
     </>
   );
 }

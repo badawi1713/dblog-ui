@@ -22,4 +22,6 @@ export const categoryColors: Record<string, { className: string; label: string }
   coral: { className: 'bg-tile-coral', label: 'Koral' }, yellow: { className: 'bg-tile-yellow', label: 'Kuning' }, lilac: { className: 'bg-tile-lilac', label: 'Lila' },
   teal: { className: 'bg-tile-teal', label: 'Toska' }, green: { className: 'bg-tile-green', label: 'Hijau' }, sky: { className: 'bg-tile-sky', label: 'Biru' },
   pink: { className: 'bg-tile-pink', label: 'Merah muda' }, sand: { className: 'bg-tile-sand', label: 'Pasir' },
+  peach: { className: 'bg-tile-peach', label: 'Persik' }, lemon: { className: 'bg-tile-lemon', label: 'Lemon' }, mint: { className: 'bg-tile-mint', label: 'Mint' },
+  periwinkle: { className: 'bg-tile-periwinkle', label: 'Nila muda' }, orchid: { className: 'bg-tile-orchid', label: 'Anggrek' }, stone: { className: 'bg-tile-stone', label: 'Abu batu' },
 };
