@@ -20,6 +20,15 @@ export function useRecordForm<F extends object, R extends Stamped>({ initial, re
   const baseline = useRef(JSON.stringify(form));
   const typed = useRef(false);
 
+  // Setelah data baru tersimpan, halamannya pindah ke alamat editnya dan form ini dipasang ulang.
+  // Ketikan di sela itu akan hilang, jadi formnya dikunci sejak dikirim.
+  const frozen = Boolean(onCreated) && !record && (pending || Boolean(saved));
+  const focused = useRef<Element | null>(null);
+  useEffect(() => {
+    // Kalau gagal disimpan, keyboard kembali ke tempatnya semula.
+    if (!frozen && focused.current instanceof HTMLElement) focused.current.focus();
+  }, [frozen]);
+
   const isDirty = () => JSON.stringify(form) !== baseline.current;
   const leaving = useBlocker({
     shouldBlockFn: ({ current, next }) => current.pathname !== next.pathname && isDirty(),
@@ -58,6 +67,7 @@ export function useRecordForm<F extends object, R extends Stamped>({ initial, re
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    focused.current = document.activeElement;
     const sent = JSON.stringify(form);
     await run(async () => {
       const data = await save(form, saved);
@@ -69,7 +79,7 @@ export function useRecordForm<F extends object, R extends Stamped>({ initial, re
     });
   }
 
-  return { form, set, saved, error, pending, notice, submit, leaving, details: error?.details ?? {}, remove: () => run(() => remove!(saved!)) };
+  return { form, set, saved, error, pending, frozen, notice, submit, leaving, details: error?.details ?? {}, remove: () => run(() => remove!(saved!)) };
 }
 
 export type RecordForm = Pick<ReturnType<typeof useRecordForm<object, Stamped>>, 'saved' | 'error' | 'pending' | 'notice' | 'remove'> & { leaving: ReturnType<typeof useRecordForm<object, Stamped>>['leaving'] };

@@ -49,7 +49,7 @@ function ProjectForm({ project, justCreated }: { project: ProjectDetail | null; 
   const text = (key: 'title' | 'summary' | 'role' | 'year' | 'stack' | 'url' | 'repo_url' | 'position') => ({ value: form[key], onChange: (e: { target: { value: string } }) => set(key, e.target.value) });
   return (
     <>
-      <form onSubmit={record.submit} noValidate className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <form onSubmit={record.submit} inert={record.frozen} noValidate className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           <h1 className="text-4xl">{saved ? 'Edit proyek' : 'Proyek baru'}</h1>
           <Field label="Nama proyek" errors={details.title}>{(props) => <input {...props} {...text('title')} maxLength={120} className="field text-xl font-bold" />}</Field>

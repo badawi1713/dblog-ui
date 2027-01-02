@@ -88,7 +88,7 @@ export function EntryEditor({ entry, categories, books: initialBooks, courses: i
   const cover = usePicture('Gambar cover', (image) => set('cover', image));
   return (
     <>
-      <form onSubmit={record.submit} noValidate className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <form onSubmit={record.submit} inert={record.frozen} noValidate className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           <h1 className="text-4xl">{saved ? (saved.number === null ? 'Edit catatan' : `Edit ${formatNumber(saved.number)}`) : 'Catatan baru'}</h1>
           <Field label="Judul" errors={details.title}>
