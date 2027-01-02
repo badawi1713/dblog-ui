@@ -1,15 +1,16 @@
-import { FireIcon } from '@phosphor-icons/react';
+import { BookOpenIcon, FireIcon } from '@phosphor-icons/react';
 import { Link } from '@tanstack/react-router';
 import { type EntrySummary, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { categoryColor, CategoryIcon, CategoryTile } from './category';
 import { formatMoment, formatNumber, padNumber } from '~/lib/format';
 
-export function EntryMeta({ entry }: { entry: Pick<EntrySummary, 'category' | 'entry_date' | 'entry_time' | 'calories'> }) {
+export function EntryMeta({ entry }: { entry: Pick<EntrySummary, 'category' | 'entry_date' | 'entry_time' | 'calories' | 'pages_read'> }) {
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
       <span className="flex items-center gap-2"><CategoryTile category={entry.category} className="size-7 rounded-control" size={16} />{entry.category.name}</span>
       <time dateTime={entry.entry_time ? `${entry.entry_date}T${entry.entry_time}` : entry.entry_date}>{formatMoment(entry.entry_date, entry.entry_time)}</time>
       {entry.calories && <span className="flex items-center gap-1.5"><FireIcon aria-hidden size={20} weight="fill" className="shrink-0 text-flame" />sekitar {entry.calories.toLocaleString('id-ID')} kkal</span>}
+      {entry.pages_read && <span className="flex items-center gap-1.5"><BookOpenIcon aria-hidden size={20} weight="fill" className="shrink-0" />{entry.pages_read.toLocaleString('id-ID')} halaman</span>}
     </p>
   );
 }

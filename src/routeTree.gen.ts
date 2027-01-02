@@ -22,6 +22,7 @@ import { Route as TentangRouteImport } from './routes/tentang'
 import { Route as VersiRouteImport } from './routes/versi'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAktivitasRouteImport } from './routes/admin.aktivitas'
+import { Route as AdminBukuRouteImport } from './routes/admin.buku'
 import { Route as AdminKategoriRouteImport } from './routes/admin.kategori'
 import { Route as AdminPengalamanRouteImport } from './routes/admin.pengalaman'
 import { Route as AdminProfilRouteImport } from './routes/admin.profil'
@@ -31,6 +32,7 @@ import { Route as CatatanSlugRouteImport } from './routes/catatan.$slug'
 import { Route as ProyekIndexRouteImport } from './routes/proyek.index'
 import { Route as ProyekSlugRouteImport } from './routes/proyek.$slug'
 import { Route as RekapTahunRouteImport } from './routes/rekap.$tahun'
+import { Route as AdminBukuIdRouteImport } from './routes/admin.buku.$id'
 import { Route as AdminCatatanIdRouteImport } from './routes/admin.catatan.$id'
 import { Route as AdminKategoriIdRouteImport } from './routes/admin.kategori.$id'
 import { Route as AdminMadingIndexRouteImport } from './routes/admin.mading.index'
@@ -107,6 +109,11 @@ const AdminAktivitasRoute = AdminAktivitasRouteImport.update({
   path: '/aktivitas',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminBukuRoute = AdminBukuRouteImport.update({
+  id: '/buku',
+  path: '/buku',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminKategoriRoute = AdminKategoriRouteImport.update({
   id: '/kategori',
   path: '/kategori',
@@ -151,6 +158,11 @@ const RekapTahunRoute = RekapTahunRouteImport.update({
   id: '/rekap/$tahun',
   path: '/rekap/$tahun',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminBukuIdRoute = AdminBukuIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminBukuRoute,
 } as any)
 const AdminCatatanIdRoute = AdminCatatanIdRouteImport.update({
   id: '/catatan/$id',
@@ -216,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/tentang': typeof TentangRoute
   '/versi': typeof VersiRoute
   '/admin/aktivitas': typeof AdminAktivitasRoute
+  '/admin/buku': typeof AdminBukuRouteWithChildren
   '/admin/kategori': typeof AdminKategoriRouteWithChildren
   '/admin/pengalaman': typeof AdminPengalamanRouteWithChildren
   '/admin/profil': typeof AdminProfilRoute
@@ -226,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/rekap/$tahun': typeof RekapTahunRoute
   '/admin/': typeof AdminIndexRoute
   '/proyek/': typeof ProyekIndexRoute
+  '/admin/buku/$id': typeof AdminBukuIdRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
   '/admin/kategori/$id': typeof AdminKategoriIdRoute
   '/admin/mading/kalender': typeof AdminMadingKalenderRouteWithChildren
@@ -249,6 +263,7 @@ export interface FileRoutesByTo {
   '/tentang': typeof TentangRoute
   '/versi': typeof VersiRoute
   '/admin/aktivitas': typeof AdminAktivitasRoute
+  '/admin/buku': typeof AdminBukuRouteWithChildren
   '/admin/kategori': typeof AdminKategoriRouteWithChildren
   '/admin/pengalaman': typeof AdminPengalamanRouteWithChildren
   '/admin/profil': typeof AdminProfilRoute
@@ -259,6 +274,7 @@ export interface FileRoutesByTo {
   '/rekap/$tahun': typeof RekapTahunRoute
   '/admin': typeof AdminIndexRoute
   '/proyek': typeof ProyekIndexRoute
+  '/admin/buku/$id': typeof AdminBukuIdRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
   '/admin/kategori/$id': typeof AdminKategoriIdRoute
   '/admin/mading/kalender': typeof AdminMadingKalenderRouteWithChildren
@@ -284,6 +300,7 @@ export interface FileRoutesById {
   '/tentang': typeof TentangRoute
   '/versi': typeof VersiRoute
   '/admin/aktivitas': typeof AdminAktivitasRoute
+  '/admin/buku': typeof AdminBukuRouteWithChildren
   '/admin/kategori': typeof AdminKategoriRouteWithChildren
   '/admin/pengalaman': typeof AdminPengalamanRouteWithChildren
   '/admin/profil': typeof AdminProfilRoute
@@ -294,6 +311,7 @@ export interface FileRoutesById {
   '/rekap/$tahun': typeof RekapTahunRoute
   '/admin/': typeof AdminIndexRoute
   '/proyek/': typeof ProyekIndexRoute
+  '/admin/buku/$id': typeof AdminBukuIdRoute
   '/admin/catatan/$id': typeof AdminCatatanIdRoute
   '/admin/kategori/$id': typeof AdminKategoriIdRoute
   '/admin/mading/kalender': typeof AdminMadingKalenderRouteWithChildren
@@ -320,6 +338,7 @@ export interface FileRouteTypes {
     | '/tentang'
     | '/versi'
     | '/admin/aktivitas'
+    | '/admin/buku'
     | '/admin/kategori'
     | '/admin/pengalaman'
     | '/admin/profil'
@@ -330,6 +349,7 @@ export interface FileRouteTypes {
     | '/rekap/$tahun'
     | '/admin/'
     | '/proyek/'
+    | '/admin/buku/$id'
     | '/admin/catatan/$id'
     | '/admin/kategori/$id'
     | '/admin/mading/kalender'
@@ -353,6 +373,7 @@ export interface FileRouteTypes {
     | '/tentang'
     | '/versi'
     | '/admin/aktivitas'
+    | '/admin/buku'
     | '/admin/kategori'
     | '/admin/pengalaman'
     | '/admin/profil'
@@ -363,6 +384,7 @@ export interface FileRouteTypes {
     | '/rekap/$tahun'
     | '/admin'
     | '/proyek'
+    | '/admin/buku/$id'
     | '/admin/catatan/$id'
     | '/admin/kategori/$id'
     | '/admin/mading/kalender'
@@ -387,6 +409,7 @@ export interface FileRouteTypes {
     | '/tentang'
     | '/versi'
     | '/admin/aktivitas'
+    | '/admin/buku'
     | '/admin/kategori'
     | '/admin/pengalaman'
     | '/admin/profil'
@@ -397,6 +420,7 @@ export interface FileRouteTypes {
     | '/rekap/$tahun'
     | '/admin/'
     | '/proyek/'
+    | '/admin/buku/$id'
     | '/admin/catatan/$id'
     | '/admin/kategori/$id'
     | '/admin/mading/kalender'
@@ -521,6 +545,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAktivitasRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/buku': {
+      id: '/admin/buku'
+      path: '/buku'
+      fullPath: '/admin/buku'
+      preLoaderRoute: typeof AdminBukuRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/kategori': {
       id: '/admin/kategori'
       path: '/kategori'
@@ -583,6 +614,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/rekap/$tahun'
       preLoaderRoute: typeof RekapTahunRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/buku/$id': {
+      id: '/admin/buku/$id'
+      path: '/$id'
+      fullPath: '/admin/buku/$id'
+      preLoaderRoute: typeof AdminBukuIdRouteImport
+      parentRoute: typeof AdminBukuRoute
     }
     '/admin/catatan/$id': {
       id: '/admin/catatan/$id'
@@ -657,6 +695,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminBukuRouteChildren {
+  AdminBukuIdRoute: typeof AdminBukuIdRoute
+}
+
+const AdminBukuRouteChildren: AdminBukuRouteChildren = {
+  AdminBukuIdRoute: AdminBukuIdRoute,
+}
+
+const AdminBukuRouteWithChildren = AdminBukuRoute._addFileChildren(
+  AdminBukuRouteChildren,
+)
+
 interface AdminKategoriRouteChildren {
   AdminKategoriIdRoute: typeof AdminKategoriIdRoute
 }
@@ -706,6 +756,7 @@ const AdminMadingKalenderRouteWithChildren =
 
 interface AdminRouteChildren {
   AdminAktivitasRoute: typeof AdminAktivitasRoute
+  AdminBukuRoute: typeof AdminBukuRouteWithChildren
   AdminKategoriRoute: typeof AdminKategoriRouteWithChildren
   AdminPengalamanRoute: typeof AdminPengalamanRouteWithChildren
   AdminProfilRoute: typeof AdminProfilRoute
@@ -721,6 +772,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAktivitasRoute: AdminAktivitasRoute,
+  AdminBukuRoute: AdminBukuRouteWithChildren,
   AdminKategoriRoute: AdminKategoriRouteWithChildren,
   AdminPengalamanRoute: AdminPengalamanRouteWithChildren,
   AdminProfilRoute: AdminProfilRoute,

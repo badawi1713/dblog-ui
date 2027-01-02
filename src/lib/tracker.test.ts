@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Category, EntrySummary } from './api';
-import { categoryTotals, countDays, monthWeeks, noteToOpen } from './tracker';
+import { categoryTotals, countDays, monthWeeks, noteToOpen, splitTiles } from './tracker';
 
 const entry = (entry_date: string, category: string, number = 1) => ({ entry_date, category: { slug: category }, number }) as EntrySummary;
 
@@ -36,4 +36,9 @@ it('membuka catatan dari kategori yang sama dulu, lalu yang terbaru', () => {
   expect(noteToOpen(notes, 'gym')).toBe(notes[1]);
   expect(noteToOpen(notes, 'cafe')).toBe(notes[0]);
   expect(noteToOpen([], 'gym')).toBeUndefined();
+});
+
+it('splitTiles menyisakan ubin terakhir untuk Lainnya hanya kalau kategorinya lebih dari enam', () => {
+  expect(splitTiles([1, 2, 3, 4, 5, 6])).toEqual({ shown: [1, 2, 3, 4, 5, 6], rest: [] });
+  expect(splitTiles([1, 2, 3, 4, 5, 6, 7, 8])).toEqual({ shown: [1, 2, 3, 4, 5], rest: [6, 7, 8] });
 });

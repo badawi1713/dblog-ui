@@ -21,5 +21,9 @@ export const noteToOpen = (entries: EntrySummary[], category: string) => entries
 
 export const countDays = (entries: EntrySummary[]) => new Set(entries.map((entry) => entry.entry_date)).size;
 
+/** Ubin kategori di beranda: paling banyak `slots`. Kalau kategorinya lebih, ubin terakhir menjadi tombol untuk sisanya. */
+export const splitTiles = <T>(all: T[], slots = 6): { shown: T[]; rest: T[] } =>
+  (all.length <= slots ? { shown: all, rest: [] } : { shown: all.slice(0, slots - 1), rest: all.slice(slots - 1) });
+
 export const categoryTotals = (categories: Category[], entries: EntrySummary[]) =>
   categories.map((category) => ({ category, count: entries.filter((entry) => entry.category.slug === category.slug).length }));

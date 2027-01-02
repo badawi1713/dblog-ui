@@ -1,6 +1,7 @@
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { EntryMeta, EntryNumber } from '~/components/entry-list';
+import { BookProgress } from '~/components/book-progress';
 import { NoteMonth } from '~/components/note-month';
 import { HoursChart } from '~/components/hours-chart';
 import { ApiError, apiFetch, type DailyHours, type EntryDetail, type EntrySummary, mediaSrcSet, mediaUrl, type Neighbor, type Neighbors, type Page } from '~/lib/api';
@@ -65,6 +66,7 @@ function Entry() {
         <div className="min-w-0 lg:col-start-2">
           {/* renderMarkdown mematikan HTML mentah, lihat lib/markdown.ts dan tesnya. */}
           {hasHours(hours) && <section aria-label="Jam per jam" className="panel mb-10 p-5 sm:p-8"><HoursChart day={hours} /></section>}
+          {entry.book && <section aria-label="Buku yang dibaca" className="panel mb-10 p-5 sm:p-6"><BookProgress book={entry.book} /></section>}
           <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(entry.body_md) }} />
           {entry.body_md.includes('/api/v1/pokedex/') && <PokemonCredit className="mt-10" />}
           {entry.tags.length > 0 && (

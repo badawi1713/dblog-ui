@@ -1,0 +1,90 @@
+import { PlusIcon } from '@phosphor-icons/react';
+import { type FormEvent, useState } from 'react';
+import { type AdminBook, type ApiError, apiFetch, type EntryDetail } from '~/lib/api';
+import { readElsewhere } from '~/lib/book';
+import { ReadingBar } from './book-progress';
+import { Dialog, Field } from './form';
+
+const MAX_PAGES = 10_000;
+
+/** Buku yang dibaca dan jumlah halamannya hari itu. Progresnya dihitung dari semua catatan buku yang sama. */
+export function BookFields({ books, bookId, pagesRead, saved, errors, onPick, onPages, onAdd }: {
+  books: AdminBook[]; bookId: string; pagesRead: string; saved: EntryDetail | null; errors: Record<string, string[]>;
+  onPick: (id: string) => void; onPages: (pages: string) => void; onAdd: () => void;
+}) {
+  const book = books.find(({ id }) => id === bookId);
+  const before = book ? readElsewhere(book, saved) : 0;
+  const today = Math.max(0, Math.trunc(Number(pagesRead)) || 0);
+  const left = book ? book.pages - before : 0;
+  // Buku yang selesai tetap bisa dipilih, karena catatan lamanya masih bisa diedit.
+  const reading = books.filter(({ read, pages }) => read < pages);
+  const finished = books.filter(({ read, pages }) => read >= pages);
+  const option = ({ id, title }: AdminBook) => <option key={id} value={id}>{title}</option>;
+  return (
+    <div className="space-y-4 rounded-control border-2 border-line bg-raised p-4">
+      <Field label="Buku" errors={errors.book_id}>
+        {(props) => (
+          <div className="flex gap-2">
+            <select {...props} value={bookId} onChange={(e) => onPick(e.target.value)} className="field text-ellipsis">
+              <option value="">Tanpa buku</option>
+              {reading.map(option)}
+              {finished.length > 0 && <optgroup label="Selesai dibaca">{finished.map(option)}</optgroup>}
+            </select>
+            <button type="button" aria-label="Tambah buku" title="Tambah buku" onClick={onAdd} className="grid size-11 shrink-0 place-items-center rounded-control border-2 border-field hover:bg-moss active:translate-y-px"><PlusIcon aria-hidden size={20} weight="bold" /></button>
+          </div>
+        )}
+      </Field>
+      {book && (
+        <>
+          <Field label="Halaman yang dibaca" hint={left > 0 ? `Jumlah halaman kali ini saja. Sisanya ${left.toLocaleString('id-ID')} halaman.` : 'Buku ini sudah selesai dibaca.'} errors={errors.pages_read}>
+            {(props) => <input {...props} type="number" inputMode="numeric" min={1} max={Math.max(1, left)} value={pagesRead} onChange={(e) => onPages(e.target.value)} className="field" />}
+          </Field>
+          <ReadingBar read={Math.min(book.pages, before + today)} pages={book.pages} />
+        </>
+      )}
+    </div>
+  );
+}
+
+export interface BookForm { title: string; author: string; pages: string }
+/** Isian kosong menjadi null, supaya API menolaknya alih-alih menganggapnya 0. */
+export const bookPayload = ({ pages, ...form }: BookForm) => ({ ...form, pages: pages.trim() ? Number(pages) : null });
+
+export function BookInputs({ form, set, errors }: { form: BookForm; set: (key: keyof BookForm, value: string) => void; errors: Record<string, string[]> }) {
+  return (
+    <>
+      <Field label="Judul buku" errors={errors.title}>{(props) => <input {...props} value={form.title} maxLength={150} onChange={(e) => set('title', e.target.value)} className="field font-bold" />}</Field>
+      <Field label="Penulis" hint="Boleh dikosongkan." errors={errors.author}>{(props) => <input {...props} value={form.author} maxLength={120} onChange={(e) => set('author', e.target.value)} className="field" />}</Field>
+      <Field label="Jumlah halaman" errors={errors.pages}>{(props) => <input {...props} type="number" inputMode="numeric" min={1} max={MAX_PAGES} value={form.pages} onChange={(e) => set('pages', e.target.value)} className="field max-w-40" />}</Field>
+    </>
+  );
+}
+
+/** Dipasang di luar <form> catatan, karena memuat form sendiri. */
+export function BookDialog({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded: (book: AdminBook) => void }) {
+  return <Dialog open={open} onClose={onClose} title="Buku baru"><NewBook onAdded={onAdded} /></Dialog>;
+}
+
+function NewBook({ onAdded }: { onAdded: (book: AdminBook) => void }) {
+  const [form, setForm] = useState<BookForm>({ title: '', author: '', pages: '' });
+  const [error, setError] = useState<ApiError | null>(null);
+  const [pending, setPending] = useState(false);
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    setError(null);
+    try {
+      onAdded((await apiFetch<{ data: AdminBook }>('/admin/books', { method: 'POST', body: JSON.stringify(bookPayload(form)) })).data);
+    } catch (e) {
+      setError(e as ApiError);
+      setPending(false);
+    }
+  }
+  return (
+    <form onSubmit={submit} noValidate className="mt-3 space-y-5">
+      <BookInputs form={form} set={(key, value) => setForm((old) => ({ ...old, [key]: value }))} errors={error?.details ?? {}} />
+      {error && <p role="alert" className="text-danger">{error.message}</p>}
+      <button disabled={pending} className="button button-primary">{pending ? 'Menyimpan…' : 'Simpan buku'}</button>
+    </form>
+  );
+}

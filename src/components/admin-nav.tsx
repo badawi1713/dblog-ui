@@ -1,5 +1,5 @@
 import {
-  BrowserIcon, BriefcaseIcon, CaretLeftIcon, ClockCounterClockwiseIcon, DotsThreeCircleIcon, KanbanIcon, NotebookIcon, PushPinIcon, SignOutIcon, TagIcon, UserIcon,
+  BookOpenIcon, BrowserIcon, BriefcaseIcon, CaretLeftIcon, ClockCounterClockwiseIcon, DotsThreeCircleIcon, KanbanIcon, NotebookIcon, PushPinIcon, SignOutIcon, TagIcon, UserIcon,
 } from '@phosphor-icons/react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -11,6 +11,7 @@ import { PokeballIcon } from './pokeball-icon';
 const menu = [
   { to: '/admin', label: 'Catatan', Icon: NotebookIcon, exact: true, daily: true },
   { to: '/admin/kategori', label: 'Kategori', Icon: TagIcon, exact: false, daily: false },
+  { to: '/admin/buku', label: 'Buku', Icon: BookOpenIcon, exact: false, daily: false },
   { to: '/admin/proyek', label: 'Proyek', Icon: KanbanIcon, exact: false, daily: false },
   { to: '/admin/pengalaman', label: 'Pengalaman', Icon: BriefcaseIcon, exact: false, daily: false },
   { to: '/admin/tim', label: 'Tim', Icon: PokeballIcon, exact: false, daily: false },

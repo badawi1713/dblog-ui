@@ -1,14 +1,19 @@
 import { useRouter } from '@tanstack/react-router';
-import { apiFetch, type Category, type Cover, type EntryDetail, type Status } from '~/lib/api';
+import { useState } from 'react';
+import { type AdminBook, apiFetch, type Category, type Cover, type EntryDetail, type Status } from '~/lib/api';
 import { clock, formatNumber, today } from '~/lib/format';
 import { BodyField } from './body-field';
+import { BookDialog, BookFields } from './book-fields';
 import { Field } from './form';
 import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from './record-form';
 import { StatusField } from './status-field';
 
+/** Slug kategori yang mencatat progres buku. */
+const BOOK = 'buku';
+
 interface Form {
   title: string; excerpt: string; body_md: string; category: string; status: Status;
-  entry_date: string; entry_time: string; calories: string; tags: string; cover: Cover | null;
+  entry_date: string; entry_time: string; calories: string; book_id: string; pages_read: string; tags: string; cover: Cover | null;
 }
 
 const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
@@ -20,6 +25,8 @@ const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
   entry_date: entry?.entry_date ?? today(),
   entry_time: entry ? entry.entry_time ?? '' : clock(),
   calories: entry?.calories?.toString() ?? '',
+  book_id: entry?.book?.id ?? '',
+  pages_read: entry?.pages_read?.toString() ?? '',
   tags: entry?.tags.map((tag) => tag.name).join(', ') ?? '',
   cover: entry?.cover ?? null,
 });
@@ -28,11 +35,14 @@ const toPayload = ({ cover, tags, ...form }: Form) => ({
   ...form,
   entry_time: form.entry_time || null,
   calories: form.calories.trim() ? Number(form.calories) : null,
+  // Pindah ke kategori lain melepas bukunya, karena isiannya tidak terlihat lagi.
+  book_id: (form.category === BOOK && form.book_id) || null,
+  pages_read: form.category === BOOK && form.book_id && form.pages_read.trim() ? Number(form.pages_read) : null,
   tags: splitNames(tags),
   cover_id: cover?.id ?? null,
 });
 
-export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDetail | null; categories: Category[]; justCreated: boolean }) {
+export function EntryEditor({ entry, categories, books: initialBooks, justCreated }: { entry: EntryDetail | null; categories: Category[]; books: AdminBook[]; justCreated: boolean }) {
   const router = useRouter();
   const record = useRecordForm<Form, EntryDetail>({
     initial: toForm(entry, categories),
@@ -49,6 +59,14 @@ export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDe
     },
   });
   const { form, set, saved, details } = record;
+  const [books, setBooks] = useState(initialBooks);
+  const [addingBook, setAddingBook] = useState(false);
+  // Judul otomatis hanya mengisi judul yang kosong atau judul otomatis sebelumnya, tidak pernah tulisan sendiri.
+  function pickBook(id: string, list = books) {
+    const autoTitle = (bookId: string) => { const book = list.find((one) => one.id === bookId); return book ? `Baca ${book.title}` : ''; };
+    if (!form.title.trim() || form.title === autoTitle(form.book_id)) set('title', autoTitle(id));
+    set('book_id', id);
+  }
   const cover = usePicture('Gambar cover', (image) => set('cover', image));
   return (
     <>
@@ -60,21 +78,30 @@ export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDe
           </Field>
           <BodyField label="Isi" value={form.body_md} onChange={(value) => set('body_md', value)} errors={details.body_md} />
         </div>
-        <div className="space-y-6 lg:pt-[60px]">
+        {/* Di tablet isian pendeknya dua kolom, supaya tidak memanjang selebar layar. */}
+        <div className="grid min-w-0 content-start gap-6 sm:max-lg:grid-cols-2 lg:pt-[60px]">
           <StatusField value={form.status} onChange={(status) => set('status', status)} />
-          <Field label="Kategori" hint="Daftarnya bisa diatur di tab Kategori." errors={details.category}>
-            {(props) => (
-              <select {...props} value={form.category} onChange={(e) => set('category', e.target.value)} className="field">
-                {categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}
-              </select>
+          <div className="min-w-0 space-y-6">
+            <Field label="Kategori" hint="Daftarnya bisa diatur di tab Kategori." errors={details.category}>
+              {(props) => (
+                <select {...props} value={form.category} onChange={(e) => set('category', e.target.value)} className="field">
+                  {categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}
+                </select>
+              )}
+            </Field>
+            {form.category === BOOK && (
+              <BookFields books={books} bookId={form.book_id} pagesRead={form.pages_read} saved={saved} errors={details}
+                onPick={pickBook} onPages={(pages) => set('pages_read', pages)} onAdd={() => setAddingBook(true)} />
             )}
-          </Field>
-          <Field label="Tanggal" errors={details.entry_date}>
-            {(props) => <input {...props} type="date" value={form.entry_date} onChange={(e) => set('entry_date', e.target.value)} className="field" />}
-          </Field>
-          <Field label="Jam" hint="Boleh dikosongkan." errors={details.entry_time}>
-            {(props) => <input {...props} type="time" value={form.entry_time} onChange={(e) => set('entry_time', e.target.value)} className="field" />}
-          </Field>
+          </div>
+          <div className="grid grid-cols-2 items-start gap-3">
+            <Field label="Tanggal" errors={details.entry_date}>
+              {(props) => <input {...props} type="date" value={form.entry_date} onChange={(e) => set('entry_date', e.target.value)} className="field" />}
+            </Field>
+            <Field label="Jam" hint="Boleh dikosongkan." errors={details.entry_time}>
+              {(props) => <input {...props} type="time" value={form.entry_time} onChange={(e) => set('entry_time', e.target.value)} className="field" />}
+            </Field>
+          </div>
           {(form.category === 'gym' || form.calories || details.calories) && (
             <Field label="Kalori" hint="Perkiraan dalam kkal. Terisi otomatis dari impor Hevy, boleh diganti atau dikosongkan." errors={details.calories}>
               {(props) => <input {...props} type="number" inputMode="numeric" min={1} max={10_000} value={form.calories} onChange={(e) => set('calories', e.target.value)} className="field" />}
@@ -92,6 +119,12 @@ export function EntryEditor({ entry, categories, justCreated }: { entry: EntryDe
           deleting={{ button: 'Hapus catatan', title: 'Hapus catatan ini?', text: `"${saved?.title}" akan hilang dari website dan dari daftar admin.` }} />
       </form>
       {cover.dialog}
+      <BookDialog open={addingBook} onClose={() => setAddingBook(false)} onAdded={(book) => {
+        const list = [book, ...books];
+        setBooks(list);
+        pickBook(book.id, list);
+        setAddingBook(false);
+      }} />
     </>
   );
 }

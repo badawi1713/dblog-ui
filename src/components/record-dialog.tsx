@@ -5,7 +5,7 @@ import { focusInvalid } from './form';
 import { type RecordForm, SaveBar } from './record-form';
 
 const NOTICE_MS = 4000;
-type List = '/admin/pengalaman' | '/admin/kategori' | '/admin/tim' | '/admin/mading/kalender';
+type List = '/admin/pengalaman' | '/admin/buku' | '/admin/kategori' | '/admin/tim' | '/admin/mading/kalender';
 
 declare module '@tanstack/react-router' {
   interface HistoryState { notice?: string }

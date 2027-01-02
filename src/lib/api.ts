@@ -25,6 +25,8 @@ export interface EntrySummary {
   entry_time: string | null;
   /** Perkiraan kkal yang terbakar. */
   calories: number | null;
+  /** Halaman buku yang dibaca di catatan ini. */
+  pages_read: number | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -33,7 +35,10 @@ export interface EntrySummary {
   tags: Tag[];
   cover: Cover | null;
 }
-export interface EntryDetail extends EntrySummary { body_md: string }
+/** `read` adalah halaman yang sudah dibaca sampai catatan ini. */
+export interface EntryBook { id: string; title: string; author: string; pages: number; read: number }
+export interface AdminBook extends EntryBook { entry_count: number; last_read_on: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+export interface EntryDetail extends EntrySummary { body_md: string; book: EntryBook | null }
 export interface ProfileLink { label: string; url: string }
 export interface Profile {
   name: string; headline: string; intro: string; about_md: string; skills: string[];
@@ -110,7 +115,7 @@ export interface VisitorStats { today: number; total: number; since: string; day
 export interface FeedbackMessage { id: string; body: string; read_at: string | null; created_at: string }
 export interface Activity {
   id: string; action: 'created' | 'updated' | 'deleted' | 'reviewed' | 'login' | 'logout' | 'login_failed' | 'password_changed' | 'password_change_failed';
-  type: 'entry' | 'category' | 'project' | 'experience' | 'profile' | 'media' | 'event' | 'board_note' | 'feedback' | 'user';
+  type: 'entry' | 'category' | 'book' | 'project' | 'experience' | 'profile' | 'media' | 'event' | 'board_note' | 'feedback' | 'user';
   /** Nama datanya sekarang, juga setelah dihapus. */
   subject: string | null; by_admin: boolean; actor: string | null; ip: string | null; created_at: string;
   old_values: Record<string, unknown> | null; new_values: Record<string, unknown> | null;

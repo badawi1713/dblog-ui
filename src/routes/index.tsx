@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { HomeSkeleton } from '~/components/skeletons';
-import { order } from '~/lib/motion';
-import { CategoryTile } from '~/components/category';
+import { CategoryTiles } from '~/components/category-tiles';
 import { Gallery } from '~/components/gallery';
 import { EntryList } from '~/components/entry-list';
 import { MonthTracker } from '~/components/month-tracker';
@@ -71,16 +70,7 @@ function Home() {
           <div className="panel min-w-0 animate-rise-in p-5 sm:p-7">
             {weather && <WeatherStrip weather={weather} />}
             <MonthTracker month={month} home={home} oldest={oldest} entries={tracked} hours={hours} today={now} />
-                <ul aria-label={`Catatan ${formatMonth(month)} per kategori`} className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-2 gap-y-5 border-t-2 border-line pt-5">
-                  {categoryTotals(categories, tracked).map(({ category, count }, i) => (
-                    <li key={category.slug} className="animate-pop-in" style={order(8 + i)}>
-                      <Link to="/arsip" search={{ kategori: category.slug }} className="group/tile flex flex-col items-center gap-1.5 rounded-control text-center active:translate-y-px">
-                        <CategoryTile category={category} className="size-13 rounded-image outline-ink group-hover/tile:outline-2" size={30} />
-                        <span className="text-sm leading-tight font-bold sm:text-base">{category.name}<span className="block font-semibold text-muted">{count}</span></span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+            <CategoryTiles label={`Catatan ${formatMonth(month)} per kategori`} totals={categoryTotals(categories, tracked)} />
           </div>
         </div>
         <Scenery className="h-28 sm:h-[max(11rem,11.5vw)]" />

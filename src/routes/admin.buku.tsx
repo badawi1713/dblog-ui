@@ -1,0 +1,39 @@
+import { createFileRoute, Link, Outlet } from '@tanstack/react-router';
+import { ReadingBar } from '~/components/book-progress';
+import { ListNotice } from '~/components/record-dialog';
+import { AdminSkeleton } from '~/components/skeletons';
+import { Stamps } from '~/components/stamps';
+import { type AdminBook, apiFetch } from '~/lib/api';
+
+export const Route = createFileRoute('/admin/buku')({
+  loader: async () => (await apiFetch<{ data: AdminBook[] }>('/admin/books')).data,
+  pendingComponent: AdminSkeleton,
+  component: function AdminBooks() {
+    const books = Route.useLoaderData();
+    return (
+      <>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-4xl">Buku</h1>
+          <Link to="/admin/buku/$id" params={{ id: 'baru' }} resetScroll={false} className="button button-primary"><span>Tambah<span className="max-sm:sr-only"> buku</span></span></Link>
+        </div>
+        {books.length === 0 && <p className="mt-6 text-lg text-muted">Belum ada buku. Tambah satu, lalu pilih di catatan berkategori Buku.</p>}
+        {books.length > 0 && (
+          <ul className="mt-6 divide-y-2 divide-line border-y-2 border-line">
+            {books.map((book) => (
+              <li key={book.id} className="group relative grid items-center gap-x-8 gap-y-3 py-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
+                <div className="min-w-0">
+                  <Link to="/admin/buku/$id" params={{ id: book.id }} resetScroll={false} className="text-lg font-bold wrap-anywhere after:absolute after:inset-0 group-hover:text-primary group-hover:underline">{book.title}</Link>
+                  <p className="text-muted wrap-anywhere">{book.author && `${book.author}, `}{book.entry_count} catatan</p>
+                  <Stamps record={book} />
+                </div>
+                <ReadingBar read={book.read} pages={book.pages} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <Outlet />
+        <ListNotice />
+      </>
+    );
+  },
+});
