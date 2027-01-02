@@ -20,6 +20,8 @@ test('tim Pokémon tampil di Profil, lengkap dengan statistik dan hak ciptanya',
   await expect(team.getByRole('definition').nth(3)).toHaveText('109');
   // Di paspor cukup sprite-nya. Statistiknya terbuka saat ditekan, dan Escape menutupnya.
   const button = page.getByRole('list', { name: 'Tim Pokémon' }).getByRole('button', { name: 'Oren, lihat statistik' });
+  // Kursor yang diam bisa berada di atas kotak lain setelah halamannya bergeser, lalu kotak itu terbuka dan menutup yang ini.
+  await page.mouse.move(0, 0);
   await button.press('Enter');
   const stats = page.getByRole('group', { name: 'Oren, lihat statistik' });
   await expect(stats).toContainText('Charizard, #0006, Lv. 72');

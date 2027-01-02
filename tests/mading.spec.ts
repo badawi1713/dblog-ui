@@ -595,3 +595,31 @@ test('catatan di papan tersusun rapat dan urutannya tetap dari yang terbaru', as
   // Tiap catatan masuk ke kolom yang paling pendek saat itu, jadi tidak ada yang mulai di atas pendahulunya.
   boxes.slice(1).forEach((box, i) => expect(box.top).toBeGreaterThanOrEqual(boxes[i]!.top - 1));
 });
+
+test('widget Mading mengisi dua kolom tanpa celah, dan di HP tetap satu kolom', async ({ page, isMobile }) => {
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  const boxes = await page.locator('#papan').evaluate((board) => [...board.parentElement!.children].map((item) => {
+    const el = item as HTMLElement;
+    return { left: el.offsetLeft, top: el.offsetTop, bottom: el.offsetTop + el.offsetHeight };
+  }));
+  expect(boxes.length).toBeGreaterThanOrEqual(3);
+  if (isMobile) {
+    for (const [index, box] of boxes.slice(1).entries()) {
+      expect(box.left).toBe(boxes[0]!.left);
+      expect(box.top).toBeGreaterThanOrEqual(boxes[index]!.bottom);
+    }
+    return;
+  }
+  const ends = [boxes[0]!.bottom, boxes[1]!.bottom];
+  expect(boxes[1]!.top).toBe(boxes[0]!.top);
+  for (const box of boxes.slice(2)) {
+    const column = box.left === boxes[0]!.left ? 0 : 1;
+    // Jaraknya dibulatkan ke baris 4px.
+    expect(box.top - ends[column]!).toBeGreaterThanOrEqual(36);
+    expect(box.top - ends[column]!).toBeLessThanOrEqual(48);
+    ends[column] = box.bottom;
+  }
+  // Kolom yang satu tidak pernah lebih panjang dari yang lain melebihi satu widget.
+  const tallest = Math.max(...boxes.map(({ top, bottom }) => bottom - top));
+  expect(Math.abs(ends[0]! - ends[1]!)).toBeLessThanOrEqual(tallest);
+});

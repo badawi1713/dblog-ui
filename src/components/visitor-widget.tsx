@@ -6,10 +6,10 @@ import { formatDay, formatShortDay, formatWeekday } from '~/lib/format';
 export function VisitorWidget({ stats }: { stats: VisitorStats }) {
   const top = Math.max(1, ...stats.days.map(({ count }) => count));
   return (
-    <section aria-labelledby="pengunjung" className="relative mt-10 -rotate-[0.4deg] rounded-md bg-note-lilac px-5 pt-8 pb-5 text-tile-ink [corner-shape:round_round_bevel_round]">
+    <section aria-labelledby="pengunjung" className="@container relative min-w-0 -rotate-[0.4deg] rounded-md bg-note-lilac px-5 pt-8 pb-5 text-tile-ink [corner-shape:round_round_bevel_round]">
       <span aria-hidden className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 -rotate-2 rounded-xs bg-tile-yellow" />
       <h2 id="pengunjung" className="flex items-center gap-2 text-title"><FootprintsIcon aria-hidden size={26} weight="fill" className="shrink-0" />Pengunjung</h2>
-      <div className="grid items-end gap-x-10 gap-y-5 sm:grid-cols-2">
+      <div className="grid items-end gap-x-10 gap-y-5 @lg:grid-cols-2">
         <dl className="mt-2 flex flex-wrap items-end gap-x-8 gap-y-2">
           <div className="flex flex-col-reverse"><dt className="font-bold">hari ini</dt><dd className="font-display text-section leading-none font-bold tabular-nums">{stats.today.toLocaleString('id-ID')}</dd></div>
           <div className="flex flex-col-reverse"><dt>sejak {formatDay(stats.since)}</dt><dd className="font-display text-title leading-tight font-bold tabular-nums">{stats.total.toLocaleString('id-ID')}</dd></div>

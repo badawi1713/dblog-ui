@@ -12,6 +12,7 @@ import { Poof } from '~/components/poof';
 import { MadingSkeleton } from '~/components/skeletons';
 import { ScrollArea } from '~/components/scroll-area';
 import { StickyNote } from '~/components/sticky-note';
+import { MadingGrid } from '~/components/mading-grid';
 import { GoalWidget } from '~/components/goal-widget';
 import { FactsWidget } from '~/components/facts-widget';
 import { VisitorWidget } from '~/components/visitor-widget';
@@ -119,7 +120,7 @@ function Mading() {
       <p className="mt-4 font-display text-title font-bold text-primary italic" lang="en">Share your thoughts!</p>
       <p className="mt-1 max-w-[52ch] text-lead">Lagi capek, kesel, atau punya cerita receh? Tumpahkan aja di sini, dan bisa anonim. Tiap catatan aku baca dulu, jadi papannya tetap nyaman buat semua. 🙌</p>
       <nav aria-label="Bagian Mading" className="-mx-2 mt-5 flex gap-1 lg:hidden"><a href="#papan" className={jump}>Kata Warga</a><a href="#kalender" className={jump}>Kalender</a>{goals.length > 0 && <a href="#target-beli" className={jump}>Target</a>}</nav>
-      <div className="mt-6 grid items-start gap-x-12 gap-y-14 lg:mt-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
+      <MadingGrid>
         <section id="papan" aria-labelledby="judul-papan" className="min-w-0 scroll-mt-4">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
             <h2 id="judul-papan" className="text-section">Kata Warga</h2>
@@ -157,15 +158,15 @@ function Mading() {
               {page < last && <Link to="/mading" hash="papan" search={(old: Search) => ({ ...old, halaman: page + 1 })} className="button button-quiet">Lebih Lama<CaretRightIcon aria-hidden size={18} weight="bold" /></Link>}
             </nav>
           )}
-          {goals.length > 0 && <GoalWidget goals={goals} today={today} />}
-          {visitors && <VisitorWidget stats={visitors} />}
-          <FactsWidget today={today} />
         </section>
         <div className="min-w-0 space-y-6">
           <UpcomingEvents events={upcoming} today={today} />
           <EventCalendar month={month} events={events} today={today} />
         </div>
-      </div>
+        {goals.length > 0 && <GoalWidget goals={goals} today={today} />}
+        {visitors && <VisitorWidget stats={visitors} />}
+        <FactsWidget today={today} />
+      </MadingGrid>
       <MadingGuide open={guide} onClose={() => setGuide(false)} onWrite={() => { setGuide(false); setNotice(''); setEditing('baru'); }} />
       <Dialog open={editing !== null} onClose={() => setEditing(null)} title={note ? 'Edit Catatan' : 'Tempel Catatan'}>
         <NoteForm note={note} hint={note ? 'Kalau isinya berubah, catatannya turun dulu dari papan sampai aku cek lagi.' : HINT} submitLabel={note ? 'Simpan' : 'Kirim'} onSave={save} onCancel={() => setEditing(null)} />

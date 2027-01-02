@@ -16,7 +16,7 @@ const done = { dibagikan: 'Gambarnya sudah jadi.', diunduh: 'Gambarnya sudah jad
 export function GoalWidget({ goals, today }: { goals: Goal[]; today: string }) {
   const [sharing, setSharing] = useState<Goal | null>(null);
   return (
-    <section id="target-beli" aria-labelledby="judul-target" className="relative mt-12 scroll-mt-6 rounded-md bg-note-peach px-5 pt-8 pb-3 text-tile-ink">
+    <section id="target-beli" aria-labelledby="judul-target" className="relative min-w-0 scroll-mt-6 rounded-md bg-note-peach px-5 pt-8 pb-3 text-tile-ink">
       <span aria-hidden className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 -rotate-2 rounded-xs bg-tile-teal" />
       <h2 id="judul-target" className="flex items-center gap-2 text-title"><ShoppingBagIcon aria-hidden size={26} weight="fill" className="shrink-0" />Target Beli</h2>
       <ul className="divide-y divide-tile-ink/20">
