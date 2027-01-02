@@ -5,6 +5,7 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.25.2', date: '2027-01-02', title: 'Preview Target', changes: ['Link target beli yang dibagikan sekarang punya preview berisi progres dan saran nabung.'] },
   { version: '1.25.1', date: '2027-01-02', title: 'Mading Lebih Rapi', changes: ['Widget di Mading mengisi kolom yang masih kosong, jadi kiri dan kanannya lebih seimbang.'] },
   { version: '1.25.0', date: '2027-01-02', title: 'Link Barang', changes: ['Target beli di Mading bisa punya link ke tempat membelinya.'] },
   { version: '1.24.1', date: '2027-01-02', title: 'Simpan Lebih Aman', changes: ['Di admin, ketikan nggak hilang lagi saat catatan atau proyek baru sedang disimpan.'] },

@@ -70,7 +70,7 @@ function ShareGoal({ goal, today }: { goal: Goal; today: string }) {
       <canvas ref={canvas} width={1080} height={1920} role="img" aria-label={`Gambar target ${goal.name}: ${formatRupiah(goal.saved)} dari ${formatRupiah(goal.price)}, ${countdown(goal, today)}`} className="mx-auto aspect-9/16 h-auto max-h-[52dvh] rounded-image border-2 border-line" />
       <div className="mt-5 flex flex-wrap items-start justify-center gap-3">
         <button type="button" disabled={state !== 'siap'} onClick={save} className="button button-primary"><DownloadSimpleIcon aria-hidden size={20} weight="bold" />{state === 'menggambar' ? 'Menggambar…' : 'Simpan Gambar'}</button>
-        <ShareButton title={`Target beli: ${goal.name}`} hash={`#target-${goal.id}`} label="Bagikan Link" />
+        <ShareButton title={`Target beli: ${goal.name}`} query={`?target=${goal.id}`} label="Bagikan Link" />
       </div>
       <p role="status" className="mt-3 text-center text-sm empty:hidden">{status}</p>
       {state === 'gagal' && <p role="alert" className="mt-3 text-center text-danger">Gambarnya belum jadi. Tutup lalu coba lagi, ya.</p>}

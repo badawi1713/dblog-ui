@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.use({ storageState: 'test-results/admin.json' });
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
-test('target beli dibuat di admin, ditabung, lalu tampil dan bisa dibagikan di Mading', async ({ page }, info) => {
+test('target beli dibuat di admin, ditabung, lalu tampil dan bisa dibagikan di Mading', async ({ page, request }, info) => {
   const name = `Kamera ${info.project.name} ${Date.now()}`;
   await page.goto('/admin/mading/target', { waitUntil: 'networkidle' });
   await page.getByRole('link', { name: /^Tambah/ }).click();
@@ -77,4 +77,19 @@ test('target beli dibuat di admin, ditabung, lalu tampil dan bisa dibagikan di M
   const download = page.waitForEvent('download');
   await share.getByRole('button', { name: 'Simpan Gambar' }).click();
   expect((await download).suggestedFilename()).toMatch(/^target-.*\.png$/);
+
+  // Aplikasi chat hanya membaca HTML dari server, jadi yang diperiksa HTML-nya, bukan halaman yang sudah jalan.
+  await page.evaluate(() => { navigator.clipboard.writeText = async (text) => { document.body.dataset.link = text; }; Object.defineProperty(navigator, 'share', { value: async ({ url }: ShareData) => { document.body.dataset.link = url; } }); });
+  await share.getByRole('button', { name: 'Bagikan Link' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-link', /\/mading\?target=[0-9a-f-]{36}$/);
+  const link = (await page.locator('body').getAttribute('data-link'))!;
+  const html = await (await request.get(link)).text();
+  const tag = (property: string) => new RegExp(`property="${property}" content="([^"]*)"`).exec(html)![1]!.replaceAll('&amp;', '&');
+  expect(tag('og:title')).toBe(`Target beli: ${name}`);
+  expect(tag('og:url')).toBe(link);
+  expect(tag('og:description')).toMatch(/^Tertabung Rp4\.500\.000 dari Rp18\.000\.000, 25%\. Nabung Rp[\d.]+ per hari atau Rp[\d.]+ per bulan/);
+  const card = await request.get(tag('og:image'));
+  expect([card.status(), card.headers()['content-type']]).toEqual([200, 'image/jpeg']);
+  await page.goto(link, { waitUntil: 'networkidle' });
+  await expect(item.getByRole('heading', { name })).toBeInViewport();
 });

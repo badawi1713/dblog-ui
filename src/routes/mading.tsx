@@ -1,6 +1,6 @@
 import { CaretLeftIcon, CaretRightIcon, PushPinIcon, QuestionIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EventCalendar, UpcomingEvents } from '~/components/event-calendar';
 import { Feedback } from '~/components/feedback';
 import { Dialog } from '~/components/form';
@@ -22,9 +22,9 @@ import { ApiError, apiFetch, type BoardNote, type CalendarEvent, type Goal, type
 import { todayInJakarta } from '~/lib/format';
 import { arrangeNotes, monthRange, type NoteDraft, noteBody } from '~/lib/mading';
 import { play } from '~/lib/sound';
-import { pageHead, siteUrlOf } from '~/lib/seo';
+import { goalHead, pageHead, siteUrlOf } from '~/lib/seo';
 
-interface Search { bulan?: string | undefined; halaman?: number | undefined }
+interface Search { bulan?: string | undefined; halaman?: number | undefined; target?: string | undefined }
 
 export const Route = createFileRoute('/mading')({
   validateSearch: (raw: Record<string, unknown>): Search => {
@@ -32,9 +32,10 @@ export const Route = createFileRoute('/mading')({
     const search: Search = {};
     if (typeof raw.bulan === 'string' && /^20\d{2}-(0[1-9]|1[0-2])$/.test(raw.bulan)) search.bulan = raw.bulan;
     if (Number.isInteger(page) && page > 1 && page <= 10_000) search.halaman = page;
+    if (typeof raw.target === 'string' && /^[0-9a-f-]{36}$/.test(raw.target)) search.target = raw.target;
     return search;
   },
-  loaderDeps: ({ search }) => search,
+  loaderDeps: ({ search: { bulan, halaman } }) => ({ bulan, halaman }),
   loader: async ({ deps }) => {
     const today = todayInJakarta();
     const month = deps.bulan ?? today.slice(0, 7);
@@ -49,8 +50,10 @@ export const Route = createFileRoute('/mading')({
     ]);
     return { today, month, notes, own: own.data, events: events.data, upcoming: upcoming.data, visitors: visitors.data, goals: goals.data };
   },
-  head: ({ matches, match }) => {
-    const head = pageHead(siteUrlOf(matches), { title: 'Mading', description: 'Papan catatan dari pengunjung, plus kalender libur nasional Indonesia dan acara terdekat.', path: '/mading' });
+  head: ({ matches, match, loaderData }) => {
+    const goal = loaderData?.goals.find(({ id }) => id === match.search.target);
+    const head = goal ? goalHead(siteUrlOf(matches), goal, loaderData!.today)
+      : pageHead(siteUrlOf(matches), { title: 'Mading', description: 'Papan catatan dari pengunjung, plus kalender libur nasional Indonesia dan acara terdekat.', path: '/mading', image: '/mading.jpg', card: true });
     return Object.keys(match.search).length ? { ...head, meta: [...head.meta, { name: 'robots', content: 'noindex, follow' }] } : head;
   },
   pendingComponent: MadingSkeleton,
@@ -66,13 +69,16 @@ const POOF_MS = 460;
 function Mading() {
   const { today, month, notes, own, events, upcoming, visitors, goals } = Route.useLoaderData();
   const router = useRouter();
+  const { target } = Route.useSearch();
+  // Link yang dibagikan langsung membuka targetnya.
+  useEffect(() => { if (target) document.getElementById(`target-${target}`)?.scrollIntoView({ block: 'center' }); }, [target]);
   const [editing, setEditing] = useState<BoardNote | 'baru' | null>(null);
   const [removing, setRemoving] = useState<BoardNote | null>(null);
   // Catatan yang baru ditempel atau sedang dicabut, supaya hanya itu yang bergerak.
   const [moving, setMoving] = useState<{ id: string; motion: 'tempel' | 'cabut' } | null>(null);
   const [guide, setGuide] = useState(false);
   // Yang sudah pernah menempel tidak perlu diajari lagi.
-  useFirstVisit(own.length > 0, () => setGuide(true));
+  useFirstVisit(own.length > 0 || target !== undefined, () => setGuide(true));
   const board = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const [notice, setNotice] = useState('');

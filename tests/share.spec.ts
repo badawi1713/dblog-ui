@@ -38,3 +38,11 @@ test('link catatan punya gambar pratinjau', async ({ page, request }) => {
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toBe('image/jpeg');
 });
+
+test('Mading punya gambar pratinjau, dan target yang tidak ada tetap membuka Mading', async ({ request }) => {
+  const html = await (await request.get('/mading?target=0190c3e2-7b1a-7c4e-9a51-3f2d8e6b1a00')).text();
+  expect(html).toContain('property="og:title" content="Mading"');
+  const image = /property="og:image" content="([^"]*)"/.exec(html)![1]!;
+  const res = await request.get(image);
+  expect([res.status(), res.headers()['content-type']]).toEqual([200, 'image/jpeg']);
+});

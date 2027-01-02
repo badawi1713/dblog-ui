@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 const SHOWN_MS = 3000;
 
 /** Di layar sentuh membuka menu berbagi bawaan HP. Di laptop menu itu jarang memuat aplikasi chat, jadi link-nya langsung disalin. */
-export function ShareButton({ title, hash = '', label = 'Bagikan' }: { title: string; /** Bagian halaman yang dituju, misalnya "#target-1". */ hash?: string; label?: string }) {
+export function ShareButton({ title, query = '', label = 'Bagikan' }: { title: string; /** Pembeda pratinjaunya, misalnya "?target=1". Bukan "#", karena bagian itu tidak pernah sampai ke server. */ query?: string; label?: string }) {
   const [result, setResult] = useState<'copied' | 'failed' | null>(null);
   useEffect(() => {
     if (result !== 'copied') return;
@@ -13,8 +13,8 @@ export function ShareButton({ title, hash = '', label = 'Bagikan' }: { title: st
   }, [result]);
 
   async function share() {
-    // Tanpa ?query, supaya yang dibagikan selalu alamat bersihnya.
-    const url = location.origin + location.pathname + hash;
+    // Tanpa ?query yang sedang terbuka, supaya yang dibagikan selalu alamat bersihnya.
+    const url = location.origin + location.pathname + query;
     if (matchMedia('(pointer: coarse)').matches && 'share' in navigator) {
       try {
         await navigator.share({ title, url });

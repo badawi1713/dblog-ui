@@ -1,4 +1,5 @@
-import type { EntryDetail, Profile } from './api';
+import type { EntryDetail, Goal, Profile } from './api';
+import { formatRupiah, goalPercent, savingTip } from './goal';
 import { mediaUrl } from './api';
 import { plainText } from './markdown';
 import { site } from './site';
@@ -29,6 +30,21 @@ export function pageHead(siteUrl: string, { title, description, path, image, car
     ],
     links: [{ rel: 'canonical', href: url }],
   };
+}
+
+/** Hitungan pendek dari isi kartunya. Alamatnya jadi berubah saat isinya berubah, supaya aplikasi chat mengambil gambar baru. */
+const versionOf = (value: unknown) => [...JSON.stringify(value)].reduce((sum, letter) => (Math.imul(sum, 31) + letter.charCodeAt(0)) >>> 0, 7).toString(36);
+
+export function goalHead(siteUrl: string, goal: Goal, today: string) {
+  const { id, name, price, saved, target_at, bought, cover } = goal;
+  const tip = savingTip(goal, today)?.amounts.filter(({ unit }) => unit !== 'minggu').map(({ unit, amount }) => `${formatRupiah(amount)} per ${unit}`).join(' atau ');
+  return pageHead(siteUrl, {
+    title: `Target beli: ${name}`,
+    description: bought ? `Sudah terbeli, harganya ${formatRupiah(price)}.` : `Tertabung ${formatRupiah(saved)} dari ${formatRupiah(price)}, ${goalPercent(goal)}%.${tip ? ` Nabung ${tip} biar sampai tepat waktu.` : ''}`,
+    path: `/mading?target=${id}`,
+    image: `/api/v1/goals/${id}/card?v=${versionOf([name, price, saved, target_at, bought, cover?.id, today])}`,
+    card: true,
+  });
 }
 
 /** "<" diganti supaya isi yang memuat </script> tidak bisa menutup blok ini. */
