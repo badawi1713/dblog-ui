@@ -12,6 +12,9 @@ import { pageHead, personJsonLd, siteUrlOf } from '~/lib/seo';
 import { site } from '~/lib/site';
 import { categoryTotals } from '~/lib/tracker';
 
+/** Galeri hanya memuat gambar sebaru ini. Kalau tidak ada, yang tampil gambar terbaru dari kapan pun. */
+const GALLERY_DAYS = 30;
+
 export const Route = createFileRoute('/')({
   validateSearch: (raw: Record<string, unknown>): { bulan?: string | undefined } =>
     (typeof raw.bulan === 'string' && /^20\d{2}-(0[1-9]|1[0-2])$/.test(raw.bulan) ? { bulan: raw.bulan } : {}),
@@ -21,13 +24,15 @@ export const Route = createFileRoute('/')({
     const [profile, categories, gallery, recent, months, weather, past] = await Promise.all([
       apiFetch<{ data: Profile | null }>('/profile'),
       apiFetch<{ data: Category[] }>('/categories'),
-      apiFetch<Page<EntrySummary>>('/entries?gallery=true&per_page=12'),
+      apiFetch<Page<EntrySummary>>('/entries?gallery=true&per_page=24'),
       apiFetch<Page<EntrySummary>>('/entries?per_page=6'),
       apiFetch<{ data: { month: string }[] }>('/archive-months'),
       // Dua ini pelengkap saja. Kalau gagal, beranda tetap tampil tanpa bagian ini.
       apiFetch<{ data: Weather | null }>('/weather').catch(() => ({ data: null })),
       apiFetch<{ data: EntrySummary[] }>(`/on-this-day?date=${now}`).catch(() => ({ data: [] })),
     ]);
+    const since = new Date(Date.parse(now) - GALLERY_DAYS * 86_400_000).toISOString().slice(0, 10);
+    const fresh = gallery.data.filter(({ entry_date }) => entry_date >= since);
     // Kalender mengikuti bulan catatan terbaru, supaya tidak kosong di awal bulan.
     const home = (recent.data[0]?.entry_date ?? now).slice(0, 7);
     const oldest = months.data.at(-1)?.month ?? home;
@@ -37,7 +42,7 @@ export const Route = createFileRoute('/')({
       recent.data.length > 0 ? apiFetch<Page<EntrySummary>>(`/entries?per_page=100&month=${month}`).then(({ data }) => data) : [],
       apiFetch<{ data: DailyHours[] }>(`/daily-hours?month=${month}`).then(({ data }) => data, () => []),
     ]);
-    return { profile: profile.data, categories: categories.data, gallery: gallery.data, recent, home, oldest, month, tracked, weather: weather.data, hours, now, past: past.data, recapYear: months.data.some((own) => own.month.startsWith(month.slice(0, 4))) ? month.slice(0, 4) : null };
+    return { profile: profile.data, categories: categories.data, gallery: fresh.length > 0 ? fresh : gallery.data.slice(0, 12), galleryFresh: fresh.length > 0, recent, home, oldest, month, tracked, weather: weather.data, hours, now, past: past.data, recapYear: months.data.some((own) => own.month.startsWith(month.slice(0, 4))) ? month.slice(0, 4) : null };
   },
   head: ({ matches, match, loaderData }) => {
     const profile = loaderData?.profile;
@@ -57,7 +62,7 @@ export const Route = createFileRoute('/')({
 });
 
 function Home() {
-  const { profile, categories, gallery, recent, home, oldest, month, tracked, weather, hours, now, past, recapYear } = Route.useLoaderData();
+  const { profile, categories, gallery, galleryFresh, recent, home, oldest, month, tracked, weather, hours, now, past, recapYear } = Route.useLoaderData();
   const galleries = categories.filter((category) => category.show_in_gallery);
   const allEntries = recent.meta.total > recent.data.length && <Link to="/arsip" className="button button-quiet">Buka semua {recent.meta.total} catatan</Link>;
   return (
@@ -103,7 +108,7 @@ function Home() {
       {gallery.length > 0 && (
         <section aria-labelledby="judul-galeri" className="shell mt-(--section-gap)">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-            <h2 id="judul-galeri" className="text-section">Galeri gambar</h2>
+            <div><h2 id="judul-galeri" className="text-section">Galeri gambar</h2>{galleryFresh && <p className="mt-3 text-lead text-muted">Dari {GALLERY_DAYS} hari terakhir.</p>}</div>
             {galleries.length === 1 && <Link to="/arsip" search={{ kategori: galleries[0]!.slug }} className="button button-quiet">Lihat semua gambar</Link>}
           </div>
           <Gallery entries={gallery} />

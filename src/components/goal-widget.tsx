@@ -1,12 +1,13 @@
 import { DownloadSimpleIcon, ShareNetworkIcon, ShoppingBagIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { type Goal, mediaSrcSet, mediaUrl } from '~/lib/api';
-import { countdown, formatRupiah, formatTarget, goalPercent } from '~/lib/goal';
+import { countdown, formatRupiah, formatTarget, depositText, goalPercent } from '~/lib/goal';
 import { drawGoal, type GoalColor, goalColors } from '~/lib/goal-image';
 import { fileNameOf } from '~/lib/passport-card';
 import { saveImage } from '~/lib/save-image';
 import { play } from '~/lib/sound';
 import { Dialog } from './form';
+import { SavingTip } from './saving-tip';
 import { ShareButton } from './share-button';
 
 const done = { dibagikan: 'Gambarnya sudah jadi.', diunduh: 'Gambarnya sudah jadi. Cek folder unduhanmu, ya.', batal: '' };
@@ -33,6 +34,8 @@ export function GoalWidget({ goals, today }: { goals: Goal[]; today: string }) {
               <div aria-hidden className="mt-3 h-3 overflow-hidden rounded-pill bg-tile-ink/20"><div className="h-full rounded-pill bg-tile-ink" style={{ width: `${goalPercent(goal)}%` }} /></div>
               <p className="mt-1.5 flex flex-wrap justify-between gap-x-4 tabular-nums"><span><b>{formatRupiah(goal.saved)}</b> dari {formatRupiah(goal.price)}</span><b>{goalPercent(goal)}%</b></p>
               <p className="mt-1 flex flex-wrap gap-x-4 text-sm"><b>{countdown(goal, today)}</b><time dateTime={goal.target_at}>{formatTarget(goal)}</time></p>
+              {goal.deposits > 0 && <p className="mt-1 text-sm">{depositText(goal)}</p>}
+              <SavingTip goal={goal} today={today} className="mt-3 rounded-control bg-tile-ink/8 px-3 py-2" />
             </div>
           </li>
         ))}

@@ -16,6 +16,8 @@ export function HoverPopover({ label, trigger, width, tall, className, wrapper =
   const hide = () => panel.current?.hidePopover();
 
   function place(event: ToggleEvent<HTMLDivElement>) {
+    // Klik membukanya lebih dulu dari jeda sorotan mouse. Tanpa ini, panel yang langsung ditutup terbuka lagi sendiri.
+    window.clearTimeout(timer.current);
     if (event.newState !== 'open') return;
     onOpen?.();
     const from = button.current!.getBoundingClientRect();

@@ -15,7 +15,7 @@ test('target beli dibuat di admin, ditabung, lalu tampil dan bisa dibagikan di M
   await form.getByLabel('Nama barang').fill(name);
   await form.getByLabel('Harga (rupiah)').fill('18.000.000');
   await expect(form.getByText('Terbaca Rp18.000.000.')).toBeVisible();
-  await form.getByLabel('Sudah tertabung (rupiah)').fill('4000000');
+  await form.getByLabel('Saldo awal (rupiah)').fill('4000000');
   await form.getByLabel('Target beli').fill('2090-06-01T10:30');
   await form.getByRole('button', { name: 'Pilih gambar' }).click();
   const upload = page.getByRole('dialog', { name: 'Gambar barang' });
@@ -31,11 +31,20 @@ test('target beli dibuat di admin, ditabung, lalu tampil dan bisa dibagikan di M
   await expect(page.getByRole('heading', { name })).toHaveCount(0);
 
   await page.goto('/admin/mading/target', { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: `Tambah tabungan ${name}` }).click();
-  const savings = page.getByRole('dialog', { name: 'Tambah Tabungan' });
+  await page.getByRole('button', { name: `Tabungan ${name}` }).click();
+  const savings = page.getByRole('dialog', { name: 'Tabungan' });
   await savings.getByLabel('Jumlah (rupiah)').fill('500.000');
-  await expect(savings.getByText('Jadi Rp4.500.000 dari Rp18.000.000.')).toBeVisible();
+  await expect(savings.getByText('Totalnya jadi Rp4.500.000.')).toBeVisible();
   await savings.getByRole('button', { name: 'Tambahkan' }).click();
+  await expect(savings.getByRole('heading', { name: '1 kali nabung' })).toBeVisible();
+  // Salah ketik, lalu dihapus lagi dari riwayatnya.
+  await savings.getByLabel('Jumlah (rupiah)').fill('70000');
+  await savings.getByRole('button', { name: 'Tambahkan' }).click();
+  await expect(savings.getByRole('heading', { name: '2 kali nabung' })).toBeVisible();
+  await savings.getByRole('button', { name: /^Hapus tabungan Rp70\.000/ }).click();
+  await savings.getByRole('button', { name: 'Ya, hapus' }).click();
+  await expect(savings.getByRole('heading', { name: '1 kali nabung' })).toBeVisible();
+  await savings.getByRole('button', { name: 'Tutup dialog' }).click();
   await expect(page.getByRole('listitem').filter({ hasText: name })).toContainText('Rp4.500.000 dari Rp18.000.000, 25%');
   await page.getByRole('link', { name, exact: true }).click();
   const edit = page.getByRole('dialog', { name: 'Edit Target' });
@@ -49,7 +58,9 @@ test('target beli dibuat di admin, ditabung, lalu tampil dan bisa dibagikan di M
   await expect(item).toContainText('Rp4.500.000 dari Rp18.000.000');
   await expect(item).toContainText('25%');
   await expect(item).toContainText('hari lagi');
+  await expect(item).toContainText('Sudah 1 kali nabung, terakhir');
   await expect(item).toContainText('1 Jun 2090, 10.30 WIB');
+  await expect(item.getByRole('list', { name: 'Saran menabung' }).getByRole('listitem')).toHaveText([/^Rp[\d.]+ per hari$/, /^Rp[\d.]+ per minggu$/, /^Rp[\d.]+ per bulan$/]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await item.getByRole('button', { name: `Bagikan ${name}` }).click();
   const share = page.getByRole('dialog', { name: 'Bagikan Target' });

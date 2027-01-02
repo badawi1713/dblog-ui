@@ -271,7 +271,8 @@ test('tombol kembali ke atas memindahkan layar dan fokus', async ({ page }) => {
 test('galeri tersusun rapat tanpa gambar yang bertumpuk', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   const boxes = await page.getByRole('region', { name: 'Galeri gambar' }).getByRole('listitem').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON() as DOMRect));
-  expect(boxes.length).toBeGreaterThan(4);
+  // Galeri hanya memuat 30 hari terakhir, jadi jumlahnya bisa sedikit.
+  expect(boxes.length).toBeGreaterThan(2);
   // Seluruh gambar bisa diklik, bukan hanya judulnya.
   const first = page.getByRole('region', { name: 'Galeri gambar' }).getByRole('listitem').first();
   await first.scrollIntoViewIfNeeded();

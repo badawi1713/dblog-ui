@@ -2,8 +2,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Field } from '~/components/form';
 import { MissingRecord, RecordDialog, useBackToList } from '~/components/record-dialog';
 import { PictureField, usePicture, useRecordForm } from '~/components/record-form';
+import { SavingTip } from '~/components/saving-tip';
 import { recordLoader } from '~/lib/admin-record';
 import { type AdminGoal, apiFetch } from '~/lib/api';
+import { todayInJakarta } from '~/lib/format';
 import { formatRupiah, fromWibInput, parseRupiah, toWibInput } from '~/lib/goal';
 
 export const Route = createFileRoute('/admin/mading/target/$id')({
@@ -19,7 +21,7 @@ export const Route = createFileRoute('/admin/mading/target/$id')({
 });
 
 const toForm = (goal: AdminGoal | null) => ({
-  name: goal?.name ?? '', note: goal?.note ?? '', price: goal?.price.toLocaleString('id-ID') ?? '', saved: goal?.saved.toLocaleString('id-ID') ?? '',
+  name: goal?.name ?? '', note: goal?.note ?? '', price: goal?.price.toLocaleString('id-ID') ?? '', opening: goal?.opening.toLocaleString('id-ID') ?? '',
   target: goal ? toWibInput(goal.target_at) : '', cover: goal?.cover ?? null, is_public: goal?.is_public ?? false, bought: goal?.bought ?? false,
 });
 const rupiahHint = (text: string, empty: string) => { const amount = parseRupiah(text); return amount === null ? empty : `Terbaca ${formatRupiah(amount)}.`; };
@@ -29,9 +31,9 @@ function GoalForm({ goal }: { goal: AdminGoal | null }) {
   const record = useRecordForm<ReturnType<typeof toForm>, AdminGoal>({
     initial: toForm(goal),
     record: goal,
-    save: async ({ target, cover, price, saved: amount, ...form }, saved) => (await apiFetch<{ data: AdminGoal }>(saved ? `/admin/goals/${saved.id}` : '/admin/goals', {
+    save: async ({ target, cover, price, opening, ...form }, saved) => (await apiFetch<{ data: AdminGoal }>(saved ? `/admin/goals/${saved.id}` : '/admin/goals', {
       method: saved ? 'PUT' : 'POST',
-      body: JSON.stringify({ ...form, price: parseRupiah(price), saved: parseRupiah(amount) ?? 0, target_at: fromWibInput(target), cover_id: cover?.id ?? null, ...(saved ? { updated_at: saved.updated_at } : {}) }),
+      body: JSON.stringify({ ...form, price: parseRupiah(price), opening: parseRupiah(opening) ?? 0, target_at: fromWibInput(target), cover_id: cover?.id ?? null, ...(saved ? { updated_at: saved.updated_at } : {}) }),
     })).data,
     onSaved: ({ name }) => done(`Tersimpan: ${name}`),
     remove: async ({ id, name }) => {
@@ -40,6 +42,7 @@ function GoalForm({ goal }: { goal: AdminGoal | null }) {
     },
   });
   const { form, set, saved, details } = record;
+  const price = parseRupiah(form.price);
   const cover = usePicture('Gambar barang', (image) => set('cover', image));
   return (
     <>
@@ -47,9 +50,10 @@ function GoalForm({ goal }: { goal: AdminGoal | null }) {
         <Field label="Nama barang" errors={details.name}>{(props) => <input {...props} value={form.name} maxLength={80} onChange={(e) => set('name', e.target.value)} className="field text-xl font-bold" />}</Field>
         <div className="grid items-start gap-x-3 gap-y-6 sm:grid-cols-2">
           <Field label="Harga (rupiah)" hint={rupiahHint(form.price, 'Contoh: 18.000.000')} errors={details.price}>{(props) => <input {...props} inputMode="numeric" autoComplete="off" maxLength={20} value={form.price} onChange={(e) => set('price', e.target.value)} className="field" />}</Field>
-          <Field label="Sudah tertabung (rupiah)" hint={rupiahHint(form.saved, 'Kosong berarti Rp0.')} errors={details.saved}>{(props) => <input {...props} inputMode="numeric" autoComplete="off" maxLength={20} value={form.saved} onChange={(e) => set('saved', e.target.value)} className="field" />}</Field>
+          <Field label="Saldo awal (rupiah)" hint={rupiahHint(form.opening, 'Yang sudah terkumpul sebelum dicatat di sini. Boleh kosong.')} errors={details.opening}>{(props) => <input {...props} inputMode="numeric" autoComplete="off" maxLength={20} value={form.opening} onChange={(e) => set('opening', e.target.value)} className="field" />}</Field>
         </div>
         <Field label="Target beli" hint="Tanggal dan jam, dalam WIB." errors={details.target_at}>{(props) => <input {...props} type="datetime-local" value={form.target} onChange={(e) => set('target', e.target.value)} className="field" />}</Field>
+        {form.target && price && <SavingTip goal={{ price, saved: (parseRupiah(form.opening) ?? 0) + (saved ? saved.saved - saved.opening : 0), target_at: fromWibInput(form.target), bought: form.bought }} today={todayInJakarta()} />}
         <Field label="Keterangan" hint="Boleh dikosongkan. Misalnya alasan kamu ingin beli." errors={details.note}>{(props) => <textarea {...props} rows={2} maxLength={200} value={form.note} onChange={(e) => set('note', e.target.value)} className="field" />}</Field>
         <PictureField label="Gambar" noun="gambar" small value={form.cover} errors={details.cover_id} onOpen={cover.open} onClear={() => set('cover', null)} />
         <div>
