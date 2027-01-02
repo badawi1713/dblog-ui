@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { HomeSkeleton } from '~/components/skeletons';
 import { CategoryTiles } from '~/components/category-tiles';
-import { Gallery } from '~/components/gallery';
+import { GalleryStrip } from '~/components/gallery';
 import { EntryList } from '~/components/entry-list';
 import { MonthTracker } from '~/components/month-tracker';
 import { Clouds, Scenery, Stars } from '~/components/scenery';
@@ -14,6 +14,8 @@ import { categoryTotals } from '~/lib/tracker';
 
 /** Galeri hanya memuat gambar sebaru ini. Kalau tidak ada, yang tampil gambar terbaru dari kapan pun. */
 const GALLERY_DAYS = 30;
+/** Beranda hanya cuplikan. Sisanya ada di /galeri. */
+const GALLERY_SHOWN = 6;
 
 export const Route = createFileRoute('/')({
   validateSearch: (raw: Record<string, unknown>): { bulan?: string | undefined } =>
@@ -24,7 +26,7 @@ export const Route = createFileRoute('/')({
     const [profile, categories, gallery, recent, months, weather, past] = await Promise.all([
       apiFetch<{ data: Profile | null }>('/profile'),
       apiFetch<{ data: Category[] }>('/categories'),
-      apiFetch<Page<EntrySummary>>('/entries?gallery=true&per_page=24'),
+      apiFetch<Page<EntrySummary>>(`/entries?gallery=true&per_page=${GALLERY_SHOWN}`),
       apiFetch<Page<EntrySummary>>('/entries?per_page=6'),
       apiFetch<{ data: { month: string }[] }>('/archive-months'),
       // Dua ini pelengkap saja. Kalau gagal, beranda tetap tampil tanpa bagian ini.
@@ -42,7 +44,7 @@ export const Route = createFileRoute('/')({
       recent.data.length > 0 ? apiFetch<Page<EntrySummary>>(`/entries?per_page=100&month=${month}`).then(({ data }) => data) : [],
       apiFetch<{ data: DailyHours[] }>(`/daily-hours?month=${month}`).then(({ data }) => data, () => []),
     ]);
-    return { profile: profile.data, categories: categories.data, gallery: fresh.length > 0 ? fresh : gallery.data.slice(0, 12), galleryFresh: fresh.length > 0, recent, home, oldest, month, tracked, weather: weather.data, hours, now, past: past.data, recapYear: months.data.some((own) => own.month.startsWith(month.slice(0, 4))) ? month.slice(0, 4) : null };
+    return { profile: profile.data, categories: categories.data, gallery: fresh.length > 0 ? fresh : gallery.data, galleryFresh: fresh.length > 0, recent, home, oldest, month, tracked, weather: weather.data, hours, now, past: past.data, recapYear: months.data.some((own) => own.month.startsWith(month.slice(0, 4))) ? month.slice(0, 4) : null };
   },
   head: ({ matches, match, loaderData }) => {
     const profile = loaderData?.profile;
@@ -106,11 +108,11 @@ function Home() {
 
       {gallery.length > 0 && (
         <section aria-labelledby="judul-galeri" className="shell mt-(--section-gap)">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-            <div><h2 id="judul-galeri" className="text-section">Galeri gambar</h2>{galleryFresh && <p className="mt-3 text-lead text-muted">Dari {GALLERY_DAYS} hari terakhir.</p>}</div>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+            <div><h2 id="judul-galeri" className="text-section">Galeri gambar</h2>{galleryFresh && <p className="mt-1 text-muted">Dari {GALLERY_DAYS} hari terakhir.</p>}</div>
             <Link to="/galeri" className="button button-quiet">Lihat semua gambar</Link>
           </div>
-          <Gallery entries={gallery} />
+          <GalleryStrip entries={gallery} />
         </section>
       )}
 
@@ -130,6 +132,7 @@ function Greeting({ profile, recapYear }: { profile: Profile | null; recapYear: 
         <p className="mt-7 flex flex-wrap gap-2.5">
           <Link to="/arsip" className="button button-primary px-4">Baca Log</Link>
           {recapYear && <Link to="/rekap/$tahun" params={{ tahun: recapYear }} className="button bg-sign px-4 text-tile-ink hover:brightness-95">Wrapped {recapYear}</Link>}
+          <Link to="/rak" className="button button-quiet px-4">Rak Buku</Link>
           <Link to="/profil" className="button button-quiet px-4">Proyek dan Pengalaman</Link>
         </p>
       </div>

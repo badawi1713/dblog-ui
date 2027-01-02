@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { BriefcaseIcon, type Icon, IdentificationCardIcon, LeafIcon, StarIcon } from '@phosphor-icons/react';
+import { BriefcaseIcon, type Icon, IdentificationCardIcon, LeafIcon, LinkedinLogoIcon, StarIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ProfileSkeleton } from '~/components/skeletons';
 import { ZodiacIcon, zodiacs } from '~/components/zodiac-icon';
@@ -42,6 +42,7 @@ export const Route = createFileRoute('/profil')({
 function About() {
   const { today, profile, projects, experiences, entryCount, team } = Route.useLoaderData();
   const story = profile?.about_md || profile?.intro;
+  const linkedIn = profile?.links.find(({ url }) => /^https?:\/\/([\w-]+\.)?linkedin\.com\//i.test(url));
   return (
     <>
       <section aria-labelledby="judul-profil" className="relative overflow-hidden bg-sky">
@@ -88,13 +89,11 @@ function About() {
 
       {team.length > 0 && <PokemonTeam team={team} />}
 
-      {profile && profile.links.length > 0 && (
+      {linkedIn && (
         <section aria-labelledby="judul-kontak" className="shell mt-(--section-gap)">
-          <div className="panel flex flex-wrap items-center justify-between gap-8 p-8 sm:p-12">
-            <h2 id="judul-kontak" className="text-section">Hubungi {profile.name.split(' ')[0]}</h2>
-            <ul className="flex flex-wrap gap-3">
-              {profile.links.map((link) => <li key={link.url}><a href={link.url} rel="me noopener" className="button button-primary h-13">{link.label}</a></li>)}
-            </ul>
+          <div className="panel flex flex-wrap items-center justify-between gap-x-8 gap-y-6 p-8 sm:p-12">
+            <h2 id="judul-kontak" className="text-section">Hubungi aku lewat LinkedIn</h2>
+            <a href={linkedIn.url} rel="me noopener" className="button button-primary h-13"><LinkedinLogoIcon aria-hidden size={22} weight="fill" />Buka LinkedIn</a>
           </div>
         </section>
       )}

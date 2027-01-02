@@ -28,3 +28,18 @@ export function Gallery({ entries, heading: Heading = 'h3' }: { entries: Pick<En
     </div>
   );
 }
+
+/** Cuplikan untuk beranda: foto persegi berukuran sama, sebaris di laptop dan dua baris di HP. */
+export function GalleryStrip({ entries }: { entries: Pick<EntrySummary, 'id' | 'slug' | 'title' | 'cover'>[] }) {
+  return (
+    <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-5 lg:grid-cols-6">
+      {entries.map((entry) => entry.cover && (
+        <li key={entry.id} className="group relative min-w-0">
+          <img src={mediaUrl(entry.cover.id)} srcSet={mediaSrcSet(entry.cover)} sizes="(min-width: 64rem) 200px, 33vw" alt={entry.cover.alt} width={entry.cover.width} height={entry.cover.height} loading="lazy" style={{ viewTransitionName: `foto-${entry.id}`, viewTransitionClass: 'foto' }}
+            className="aspect-square w-full rounded-image border-2 border-line object-cover group-hover:border-primary" />
+          <h3 className="mt-2 text-sm sm:text-base"><Link to="/catatan/$slug" params={{ slug: entry.slug }} className="after:absolute after:inset-0 group-hover:underline"><span className="line-clamp-1 wrap-anywhere">{entry.title}</span></Link></h3>
+        </li>
+      ))}
+    </ul>
+  );
+}

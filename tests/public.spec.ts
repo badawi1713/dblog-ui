@@ -269,12 +269,11 @@ test('tombol kembali ke atas memindahkan layar dan fokus', async ({ page }) => {
 });
 
 test('galeri tersusun rapat tanpa gambar yang bertumpuk', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
-  const boxes = await page.getByRole('region', { name: 'Galeri gambar' }).getByRole('listitem').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON() as DOMRect));
-  // Galeri hanya memuat 30 hari terakhir, jadi jumlahnya bisa sedikit.
+  await page.goto('/galeri', { waitUntil: 'networkidle' });
+  const boxes = await page.getByRole('region', { name: 'Gambar' }).getByRole('listitem').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON() as DOMRect));
   expect(boxes.length).toBeGreaterThan(2);
   // Seluruh gambar bisa diklik, bukan hanya judulnya.
-  const first = page.getByRole('region', { name: 'Galeri gambar' }).getByRole('listitem').first();
+  const first = page.getByRole('region', { name: 'Gambar' }).getByRole('listitem').first();
   await first.scrollIntoViewIfNeeded();
   expect(await first.evaluate((item) => { const { left, top, width } = item.getBoundingClientRect(); return Boolean(document.elementFromPoint(left + width / 2, top + 30)?.closest('a')); })).toBe(true);
   const columns = new Map<number, DOMRect[]>();
@@ -287,6 +286,23 @@ test('galeri tersusun rapat tanpa gambar yang bertumpuk', async ({ page }) => {
       expect(gap).toBeLessThanOrEqual(32);
     });
   }
+});
+
+test('beranda menampilkan cuplikan galeri yang ringkas dan pintu ke rak buku', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const gallery = page.getByRole('region', { name: 'Galeri gambar' });
+  const items = gallery.getByRole('listitem');
+  const phone = page.viewportSize()!.width < 1024;
+  const boxes = await items.evaluateAll((all) => all.map((item) => item.getBoundingClientRect().toJSON() as DOMRect));
+  expect(boxes.length).toBeGreaterThan(0);
+  expect(boxes.length).toBeLessThanOrEqual(6);
+  expect(new Set(boxes.map(({ top }) => Math.round(top))).size).toBeLessThanOrEqual(phone ? 2 : 1);
+  expect((await gallery.boundingBox())!.height).toBeLessThan(phone ? 560 : 420);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('link', { name: 'Rak Buku' }).click();
+  await expect(page).toHaveURL('/rak');
+  await page.getByRole('link', { name: 'Kembali' }).click();
+  await expect(page).toHaveURL('/');
 });
 
 test('bukit tidak menutupi isi di layar yang sangat lebar', async ({ page }) => {
@@ -361,6 +377,14 @@ test('footer memuat tautan dari profil dan RSS di setiap halaman', async ({ page
     await expect(page.getByRole('contentinfo')).toContainText(/© 20\d{2} db-log/);
     await expect(list.getByRole('link', { name: 'RSS' })).toHaveAttribute('href', '/rss.xml');
   }
+});
+
+test('kontak di Profil hanya lewat LinkedIn', async ({ page, request }) => {
+  const { data } = await (await request.get('/api/v1/profile')).json() as { data: { links: { url: string }[] } };
+  await page.goto('/profil');
+  const contact = page.getByRole('region', { name: 'Hubungi aku lewat LinkedIn' });
+  await expect(contact.getByRole('link')).toHaveCount(1);
+  await expect(contact.getByRole('link', { name: 'Buka LinkedIn' })).toHaveAttribute('href', data.links.find(({ url }) => url.includes('linkedin.com'))!.url);
 });
 
 test('tanggal dengan banyak catatan menampilkan daftarnya', async ({ page, isMobile }) => {

@@ -1,7 +1,7 @@
-import { GenderFemaleIcon, GenderMaleIcon, GenderNeuterIcon } from '@phosphor-icons/react';
+import { GenderFemaleIcon, GenderMaleIcon, GenderNeuterIcon, SparkleIcon } from '@phosphor-icons/react';
 import type { TeamMember } from '~/lib/api';
 import { HoverPopover } from './hover-popover';
-import { dexNumber, genderNames, type PokemonGender, type PokemonType, pokemonTypes, statNames, teamWeakness, TOP_STAT } from '~/lib/pokemon';
+import { dexNumber, genderNames, type PokemonGender, type PokemonType, pokemonTypes, SHINY, statNames, teamWeakness, TOP_STAT } from '~/lib/pokemon';
 
 const listing = new Intl.ListFormat('id', { type: 'conjunction' });
 
@@ -24,7 +24,17 @@ export function Gender({ value }: { value: PokemonGender | null }) {
   return <span title={genderNames[value]} className={`inline-flex shrink-0 ${genderColors[value]}`}><Icon aria-hidden size={20} weight="bold" /><span className="sr-only">{genderNames[value]}</span></span>;
 }
 
-const about = ({ nickname, name, dex, level }: TeamMember) => [nickname && name, dexNumber(dex), level && `Lv. ${level}`].filter(Boolean).join(', ');
+/** Nama tanpa kata "Shiny", karena sudah ada ikonnya. */
+const plainName = (name: string) => name.replace(/^Shiny /, '');
+const Name = ({ member }: { member: TeamMember }) => (
+  <>
+    <span className="min-w-0">{member.nickname || plainName(member.name)}</span>
+    {member.number > SHINY && <span title="Shiny" className="inline-flex shrink-0 text-flame"><SparkleIcon aria-hidden size={20} weight="fill" /><span className="sr-only">Shiny</span></span>}
+    <Gender value={member.gender} />
+  </>
+);
+
+const about = ({ nickname, name, dex, level }: TeamMember) => [nickname && plainName(name), dexNumber(dex), level && `Lv. ${level}`].filter(Boolean).join(', ');
 
 const Stats = ({ stats }: { stats: readonly number[] }) => (
   <dl className="space-y-1.5 tabular-nums">
@@ -37,14 +47,14 @@ const Stats = ({ stats }: { stats: readonly number[] }) => (
   </dl>
 );
 
-/** Sprite tim di paspor. Statistiknya muncul saat disorot atau ditekan. */
+/** Sprite tim di paspor. Stats-nya muncul saat disorot atau ditekan. */
 export const PassportTeam = ({ team }: { team: TeamMember[] }) => (
   <ul aria-label="Tim Pokémon" className="grid grid-cols-6 px-2 pb-3 max-[359px]:grid-cols-3">
     {team.map((member) => (
       <li key={member.id} className="min-w-0">
-        <HoverPopover label={`${member.nickname || member.name}, lihat statistik`} width={300} tall={300} className="grid h-16 w-full place-items-center rounded-control hover:bg-moss" trigger={/* Pinggir sprite-nya kosong, jadi boleh sedikit melewati kotaknya supaya tidak terlalu kecil. */ <Sprite pokemon={member} className="-m-3 size-15 max-w-none sm:size-19" />}>
+        <HoverPopover label={`${member.nickname || member.name}, lihat stats`} width={300} tall={300} className="grid h-16 w-full place-items-center rounded-control hover:bg-moss" trigger={/* Pinggir sprite-nya kosong, jadi boleh sedikit melewati kotaknya supaya tidak terlalu kecil. */ <Sprite pokemon={member} className="-m-3 size-15 max-w-none sm:size-19" />}>
           <div className="px-2 pb-1">
-            <p className="flex items-center gap-1.5 font-display text-lg leading-tight font-bold wrap-anywhere">{member.nickname || member.name}<Gender value={member.gender} /></p>
+            <p className="flex items-center gap-1.5 font-display text-lg leading-tight font-bold wrap-anywhere"><Name member={member} /></p>
             <p className="mb-2 text-sm text-muted">{about(member)}</p>
             <TypeTags types={member.types} />
             <div className="mt-3 text-sm"><Stats stats={member.stats} /></div>
@@ -73,7 +83,7 @@ export function PokemonTeam({ team }: { team: TeamMember[] }) {
             <div className="grid grid-cols-[auto_minmax(0,1fr)]">
               <span className={`grid w-32 place-items-center ${pokemonTypes[member.types[0]!].color}`}><Sprite pokemon={member} className="size-28" /></span>
               <div className="min-w-0 px-5 py-4">
-                <h3 className="flex items-center gap-2 text-title wrap-anywhere">{member.nickname || member.name}<Gender value={member.gender} /></h3>
+                <h3 className="flex items-center gap-2 text-title wrap-anywhere"><Name member={member} /></h3>
                 <p className="mb-2.5 text-muted">{about(member)}</p>
                 <TypeTags types={member.types} />
               </div>
@@ -81,7 +91,7 @@ export function PokemonTeam({ team }: { team: TeamMember[] }) {
             <div className="border-t-2 border-line px-5 pt-3 pb-2">
               {member.reason && <p className="text-lg wrap-anywhere">{member.reason}</p>}
               <details>
-                <summary className="link w-fit py-2.5">Lihat statistik</summary>
+                <summary className="link w-fit py-2.5">Lihat Stats</summary>
                 <div className="mb-3"><Stats stats={member.stats} /></div>
               </details>
             </div>

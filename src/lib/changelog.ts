@@ -5,6 +5,7 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.27.1', date: '2027-01-02', title: 'Beranda Lebih Ringkas', changes: ['Galeri di beranda sekarang cukup sebaris, sisanya ada di halaman Galeri.', 'Rak Buku bisa dibuka langsung dari beranda.', 'Pokémon shiny di timku sekarang ditandai ikon.', 'Kontak di halaman Profil sekarang cukup lewat LinkedIn.'] },
   { version: '1.27.0', date: '2027-01-02', title: 'Rak Buku', changes: ['Buku yang aku baca sekarang berdiri di rak, lengkap dengan halaman dan jam bacanya.', 'Rak tiap tahun bisa disimpan jadi gambar atau dibagikan link-nya.'] },
   { version: '1.26.0', date: '2027-01-02', title: 'Halaman Galeri', changes: ['Semua gambar dari Log sekarang punya halaman sendiri, dan bisa disaring per kategori.'] },
   { version: '1.25.2', date: '2027-01-02', title: 'Preview Target', changes: ['Link target beli yang dibagikan sekarang punya preview berisi progres dan saran nabung.'] },
