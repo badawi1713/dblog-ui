@@ -29,6 +29,9 @@ export interface EntrySummary {
   pages_read: number | null;
   /** Lama membaca di catatan ini, dalam menit. */
   minutes_read: number | null;
+  /** Pertemuan yang lulus dan lama belajar di catatan ini. */
+  lessons_passed: number | null;
+  minutes_studied: number | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -40,7 +43,10 @@ export interface EntrySummary {
 /** `read` dan `minutes` adalah halaman dan lama membaca sampai catatan ini. */
 export interface EntryBook { id: string; title: string; author: string; pages: number; year: number | null; synopsis: string; cover: Cover | null; read: number; minutes: number }
 export interface AdminBook extends EntryBook { entry_count: number; last_read_on: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
-export interface EntryDetail extends EntrySummary { body_md: string; book: EntryBook | null }
+/** `passed` dan `minutes` adalah pertemuan yang lulus dan lama belajar sampai catatan ini. */
+export interface EntryCourse { id: string; name: string; lessons: number | null; passed: number; minutes: number }
+export interface AdminCourse extends EntryCourse { entry_count: number; last_studied_on: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+export interface EntryDetail extends EntrySummary { body_md: string; book: EntryBook | null; course: EntryCourse | null }
 export interface ProfileLink { label: string; url: string }
 export interface Profile {
   name: string; headline: string; intro: string; about_md: string; skills: string[];
@@ -117,7 +123,7 @@ export interface VisitorStats { today: number; total: number; since: string; day
 export interface FeedbackMessage { id: string; body: string; read_at: string | null; created_at: string }
 export interface Activity {
   id: string; action: 'created' | 'updated' | 'deleted' | 'reviewed' | 'login' | 'logout' | 'login_failed' | 'password_changed' | 'password_change_failed';
-  type: 'entry' | 'category' | 'book' | 'project' | 'experience' | 'profile' | 'media' | 'event' | 'board_note' | 'feedback' | 'user';
+  type: 'entry' | 'category' | 'book' | 'course' | 'project' | 'experience' | 'profile' | 'media' | 'event' | 'board_note' | 'feedback' | 'user';
   /** Nama datanya sekarang, juga setelah dihapus. */
   subject: string | null; by_admin: boolean; actor: string | null; ip: string | null; created_at: string;
   old_values: Record<string, unknown> | null; new_values: Record<string, unknown> | null;

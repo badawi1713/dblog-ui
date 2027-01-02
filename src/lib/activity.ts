@@ -1,12 +1,12 @@
 import type { Activity } from './api';
 
 export const activityTypes = {
-  entry: 'Catatan', category: 'Kategori', book: 'Buku', project: 'Proyek', experience: 'Pengalaman', profile: 'Profil', media: 'Gambar', event: 'Kalender', board_note: 'Papan', feedback: 'Saran', pokemon: 'Pokémon', user: 'Login',
+  entry: 'Catatan', category: 'Kategori', book: 'Buku', course: 'Mata kuliah', project: 'Proyek', experience: 'Pengalaman', profile: 'Profil', media: 'Gambar', event: 'Kalender', board_note: 'Papan', feedback: 'Saran', pokemon: 'Pokémon', user: 'Login',
 } as const;
 export type ActivityType = keyof typeof activityTypes;
 
 const nouns: Record<ActivityType, string> = {
-  entry: 'catatan', category: 'kategori', book: 'buku', project: 'proyek', experience: 'pengalaman', profile: 'Profil', media: 'gambar', event: 'acara', board_note: 'catatan papan', feedback: 'kritik dan saran', pokemon: 'Pokémon', user: 'akun',
+  entry: 'catatan', category: 'kategori', book: 'buku', course: 'mata kuliah', project: 'proyek', experience: 'pengalaman', profile: 'Profil', media: 'gambar', event: 'acara', board_note: 'catatan papan', feedback: 'kritik dan saran', pokemon: 'Pokémon', user: 'akun',
 };
 const verbs: Record<Activity['action'], string> = {
   created: 'Menambah', updated: 'Mengubah', deleted: 'Menghapus', reviewed: 'Mereview', login: 'Login ke admin', logout: 'Keluar dari admin', login_failed: 'Gagal login ke admin',
@@ -22,6 +22,7 @@ const fields: Record<string, string> = {
   name: 'Nama', icon: 'Ikon', color: 'Warna', position: 'Urutan', show_in_gallery: 'Tampil di galeri',
   summary: 'Ringkasan', role: 'Peran', year: 'Tahun', stack: 'Teknologi', url: 'Alamat website', repo_url: 'Alamat kode',
   author: 'Penulis', synopsis: 'Sinopsis', pages: 'Jumlah halaman', book: 'Buku', pages_read: 'Halaman dibaca', minutes_read: 'Lama membaca (menit)',
+  course: 'Mata kuliah', lessons: 'Jumlah pertemuan', lessons_passed: 'Pertemuan lulus', minutes_studied: 'Lama belajar (menit)',
   company: 'Tempat', started: 'Mulai', ended: 'Selesai',
   headline: 'Pekerjaan', greeting: 'Sapaan', favorite: 'Favorit', intro: 'Perkenalan', about_md: 'Tentang', skills: 'Keahlian', links: 'Link', photo_id: 'Foto', birth_date: 'Tanggal lahir', passport_badge: 'Label foto paspor', passport_shows: 'Yang tampil di paspor',
   nickname: 'Julukan', level: 'Level', reason: 'Alasan',

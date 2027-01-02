@@ -1,17 +1,20 @@
 import { useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
-import { type AdminBook, apiFetch, type Category, type Cover, type EntryDetail, type Status } from '~/lib/api';
+import { type AdminBook, type AdminCourse, apiFetch, type Category, type Cover, type EntryDetail, type Status } from '~/lib/api';
 import { BOOK_CATEGORY } from '~/lib/book';
+import { COURSE_CATEGORY } from '~/lib/course';
 import { clock, formatNumber, today } from '~/lib/format';
 import { BodyField } from './body-field';
 import { BookDialog, BookFields } from './book-fields';
+import { CourseDialog, CourseFields } from './course-fields';
 import { Field } from './form';
 import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from './record-form';
 import { StatusField } from './status-field';
 
 interface Form {
   title: string; excerpt: string; body_md: string; category: string; status: Status;
-  entry_date: string; entry_time: string; calories: string; book_id: string; pages_read: string; minutes_read: string; tags: string; cover: Cover | null;
+  entry_date: string; entry_time: string; calories: string; book_id: string; pages_read: string; minutes_read: string;
+  course_id: string; lessons_passed: string; minutes_studied: string; tags: string; cover: Cover | null;
 }
 
 const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
@@ -26,9 +29,19 @@ const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
   book_id: entry?.book?.id ?? '',
   pages_read: entry?.pages_read?.toString() ?? '',
   minutes_read: entry?.minutes_read?.toString() ?? '',
+  course_id: entry?.course?.id ?? '',
+  lessons_passed: entry?.lessons_passed?.toString() ?? '',
+  minutes_studied: entry?.minutes_studied?.toString() ?? '',
   tags: entry?.tags.map((tag) => tag.name).join(', ') ?? '',
   cover: entry?.cover ?? null,
 });
+
+/** Sama seperti buku: pindah kategori atau memilih tanpa mata kuliah melepas semua isiannya. */
+function studyOf({ category, course_id, lessons_passed, minutes_studied }: Omit<Form, 'cover' | 'tags'>) {
+  const on = category === COURSE_CATEGORY && course_id !== '';
+  const number = (value: string) => (on && value.trim() ? Number(value) : null);
+  return { course_id: on ? course_id : null, lessons_passed: number(lessons_passed), minutes_studied: number(minutes_studied) };
+}
 
 const toPayload = ({ cover, tags, ...form }: Form) => ({
   ...form,
@@ -38,11 +51,12 @@ const toPayload = ({ cover, tags, ...form }: Form) => ({
   book_id: (form.category === BOOK_CATEGORY && form.book_id) || null,
   pages_read: form.category === BOOK_CATEGORY && form.book_id && form.pages_read.trim() ? Number(form.pages_read) : null,
   minutes_read: form.category === BOOK_CATEGORY && form.book_id && form.minutes_read.trim() ? Number(form.minutes_read) : null,
+  ...studyOf(form),
   tags: splitNames(tags),
   cover_id: cover?.id ?? null,
 });
 
-export function EntryEditor({ entry, categories, books: initialBooks, justCreated }: { entry: EntryDetail | null; categories: Category[]; books: AdminBook[]; justCreated: boolean }) {
+export function EntryEditor({ entry, categories, books: initialBooks, courses: initialCourses, justCreated }: { entry: EntryDetail | null; categories: Category[]; books: AdminBook[]; courses: AdminCourse[]; justCreated: boolean }) {
   const router = useRouter();
   const record = useRecordForm<Form, EntryDetail>({
     initial: toForm(entry, categories),
@@ -61,6 +75,8 @@ export function EntryEditor({ entry, categories, books: initialBooks, justCreate
   const { form, set, saved, details } = record;
   const [books, setBooks] = useState(initialBooks);
   const [addingBook, setAddingBook] = useState(false);
+  const [courses, setCourses] = useState(initialCourses);
+  const [addingCourse, setAddingCourse] = useState(false);
   // Judul otomatis hanya mengisi judul yang kosong atau judul otomatis sebelumnya, tidak pernah tulisan sendiri.
   function pickBook(id: string, list = books) {
     const autoTitle = (bookId: string) => { const book = list.find((one) => one.id === bookId); return book ? `Baca ${book.title}` : ''; };
@@ -93,6 +109,10 @@ export function EntryEditor({ entry, categories, books: initialBooks, justCreate
               <BookFields books={books} bookId={form.book_id} pagesRead={form.pages_read} minutesRead={form.minutes_read} saved={saved} errors={details}
                 onPick={pickBook} onPages={(pages) => set('pages_read', pages)} onMinutes={(minutes) => set('minutes_read', minutes)} onAdd={() => setAddingBook(true)} />
             )}
+            {form.category === COURSE_CATEGORY && (
+              <CourseFields courses={courses} courseId={form.course_id} lessonsPassed={form.lessons_passed} minutesStudied={form.minutes_studied} saved={saved} errors={details}
+                onPick={(id) => set('course_id', id)} onLessons={(lessons) => set('lessons_passed', lessons)} onMinutes={(minutes) => set('minutes_studied', minutes)} onAdd={() => setAddingCourse(true)} />
+            )}
           </div>
           <div className="grid grid-cols-2 items-start gap-3">
             <Field label="Tanggal" errors={details.entry_date}>
@@ -124,6 +144,11 @@ export function EntryEditor({ entry, categories, books: initialBooks, justCreate
         setBooks(list);
         pickBook(book.id, list);
         setAddingBook(false);
+      }} />
+      <CourseDialog open={addingCourse} onClose={() => setAddingCourse(false)} onAdded={(course) => {
+        setCourses([course, ...courses]);
+        set('course_id', course.id);
+        setAddingCourse(false);
       }} />
     </>
   );

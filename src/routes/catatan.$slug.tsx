@@ -2,6 +2,7 @@ import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { EntryMeta, EntryNumber } from '~/components/entry-list';
 import { BookProgress } from '~/components/book-progress';
+import { StudyBar } from '~/components/course-progress';
 import { NoteMonth } from '~/components/note-month';
 import { HoursChart } from '~/components/hours-chart';
 import { ApiError, apiFetch, type DailyHours, type EntryDetail, type EntrySummary, mediaSrcSet, mediaUrl, type Neighbor, type Neighbors, type Page } from '~/lib/api';
@@ -67,6 +68,12 @@ function Entry() {
           {/* renderMarkdown mematikan HTML mentah, lihat lib/markdown.ts dan tesnya. */}
           {hasHours(hours) && <section aria-label="Jam per jam" className="panel mb-10 p-5 sm:p-8"><HoursChart day={hours} /></section>}
           {entry.book && <section aria-label="Buku yang dibaca" className="panel mb-10 p-5 sm:p-6"><BookProgress book={entry.book} /></section>}
+          {entry.course && (
+            <section aria-label="Mata kuliah" className="panel mb-10 p-5 sm:p-6">
+              <p className="mb-4 font-display text-title leading-tight font-bold wrap-anywhere">{entry.course.name}</p>
+              <StudyBar passed={entry.course.passed} lessons={entry.course.lessons} minutes={entry.course.minutes} />
+            </section>
+          )}
           <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(entry.body_md) }} />
           {entry.body_md.includes('/api/v1/pokedex/') && <PokemonCredit className="mt-10" />}
           {entry.tags.length > 0 && (

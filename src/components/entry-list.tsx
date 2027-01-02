@@ -1,11 +1,11 @@
-import { BookOpenIcon, ClockIcon, FireIcon } from '@phosphor-icons/react';
+import { BookOpenIcon, ClockIcon, FireIcon, GraduationCapIcon } from '@phosphor-icons/react';
 import { Link } from '@tanstack/react-router';
 import { type EntrySummary, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { categoryColor, CategoryIcon, CategoryTile } from './category';
 import { formatDuration } from '~/lib/book';
 import { formatMoment, formatNumber, padNumber } from '~/lib/format';
 
-export function EntryMeta({ entry }: { entry: Pick<EntrySummary, 'category' | 'entry_date' | 'entry_time' | 'calories' | 'pages_read' | 'minutes_read'> }) {
+export function EntryMeta({ entry }: { entry: Pick<EntrySummary, 'category' | 'entry_date' | 'entry_time' | 'calories' | 'pages_read' | 'minutes_read' | 'minutes_studied'> }) {
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
       <span className="flex items-center gap-2"><CategoryTile category={entry.category} className="size-7 rounded-control" size={16} />{entry.category.name}</span>
@@ -13,6 +13,7 @@ export function EntryMeta({ entry }: { entry: Pick<EntrySummary, 'category' | 'e
       {entry.calories && <span className="flex items-center gap-1.5"><FireIcon aria-hidden size={20} weight="fill" className="shrink-0 text-flame" />sekitar {entry.calories.toLocaleString('id-ID')} kkal</span>}
       {entry.pages_read && <span className="flex items-center gap-1.5"><BookOpenIcon aria-hidden size={20} weight="fill" className="shrink-0" />{entry.pages_read.toLocaleString('id-ID')} halaman</span>}
       {entry.minutes_read && <span className="flex items-center gap-1.5"><ClockIcon aria-hidden size={20} weight="fill" className="shrink-0" /><span className="sr-only">Lama membaca </span>{formatDuration(entry.minutes_read)}</span>}
+      {entry.minutes_studied && <span className="flex items-center gap-1.5"><GraduationCapIcon aria-hidden size={20} weight="fill" className="shrink-0" /><span className="sr-only">Lama belajar </span>{formatDuration(entry.minutes_studied)}</span>}
     </p>
   );
 }

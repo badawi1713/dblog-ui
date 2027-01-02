@@ -122,19 +122,19 @@ test('menu admin tetap satu baris di laptop kecil', async ({ page, isMobile }) =
   }
 });
 
-test('Kategori dan Buku ada di menu Master', async ({ page, isMobile }) => {
+test('Kategori, Buku, dan Mata kuliah ada di menu Master', async ({ page, isMobile }) => {
   await page.goto('/admin', { waitUntil: 'networkidle' });
   if (isMobile) {
     await page.getByRole('button', { name: 'Lainnya' }).click();
     const list = page.getByRole('dialog', { name: 'Menu Lainnya' }).getByRole('list', { name: 'Master' });
-    await expect(list.getByRole('link')).toHaveText(['Kategori', 'Buku']);
+    await expect(list.getByRole('link')).toHaveText(['Kategori', 'Buku', 'Mata kuliah']);
     await list.getByRole('link', { name: 'Buku' }).click();
   } else {
     const button = page.getByRole('navigation', { name: 'Admin' }).getByRole('button', { name: 'Master' });
     await button.focus();
     await page.keyboard.press('Enter');
     const panel = page.getByRole('group', { name: 'Master' });
-    await expect(panel.getByRole('link')).toHaveText(['Kategori', 'Buku']);
+    await expect(panel.getByRole('link')).toHaveText(['Kategori', 'Buku', 'Mata kuliah']);
     await panel.getByRole('link', { name: 'Buku' }).click();
     // Panelnya tertutup walau menunya tetap ada di halaman berikutnya.
     await page.mouse.move(600, 700);

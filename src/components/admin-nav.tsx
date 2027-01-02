@@ -1,5 +1,5 @@
 import {
-  BookOpenIcon, BrowserIcon, BriefcaseIcon, CaretDownIcon, CaretLeftIcon, ClockCounterClockwiseIcon, DotsThreeCircleIcon, KanbanIcon, NotebookIcon, PushPinIcon, SignOutIcon, TagIcon, UserIcon,
+  BookOpenIcon, BrowserIcon, BriefcaseIcon, CaretDownIcon, CaretLeftIcon, ClockCounterClockwiseIcon, DotsThreeCircleIcon, GraduationCapIcon, KanbanIcon, NotebookIcon, PushPinIcon, SignOutIcon, TagIcon, UserIcon,
 } from '@phosphor-icons/react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { Fragment, useState } from 'react';
@@ -22,6 +22,7 @@ const menu = [
 const master = [
   { to: '/admin/kategori', label: 'Kategori', Icon: TagIcon },
   { to: '/admin/buku', label: 'Buku', Icon: BookOpenIcon },
+  { to: '/admin/kuliah', label: 'Mata kuliah', Icon: GraduationCapIcon },
 ] as const;
 const inMaster = (pathname: string) => master.some(({ to }) => pathname.startsWith(to));
 const more = menu.filter(({ daily }) => !daily);
