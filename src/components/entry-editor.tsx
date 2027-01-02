@@ -73,6 +73,8 @@ export function EntryEditor({ entry, categories, books: initialBooks, courses: i
     },
   });
   const { form, set, saved, details } = record;
+  // Dimuat bersama daftar buku dan mata kuliah. Total di daftar itu berisi isian catatan ini saat dimuat, bukan yang baru disimpan.
+  const [loaded] = useState(entry);
   const [books, setBooks] = useState(initialBooks);
   const [addingBook, setAddingBook] = useState(false);
   const [courses, setCourses] = useState(initialCourses);
@@ -106,11 +108,11 @@ export function EntryEditor({ entry, categories, books: initialBooks, courses: i
               )}
             </Field>
             {form.category === BOOK_CATEGORY && (
-              <BookFields books={books} bookId={form.book_id} pagesRead={form.pages_read} minutesRead={form.minutes_read} saved={saved} errors={details}
+              <BookFields books={books} bookId={form.book_id} pagesRead={form.pages_read} minutesRead={form.minutes_read} loaded={loaded} errors={details}
                 onPick={pickBook} onPages={(pages) => set('pages_read', pages)} onMinutes={(minutes) => set('minutes_read', minutes)} onAdd={() => setAddingBook(true)} />
             )}
             {form.category === COURSE_CATEGORY && (
-              <CourseFields courses={courses} courseId={form.course_id} lessonsPassed={form.lessons_passed} minutesStudied={form.minutes_studied} saved={saved} errors={details}
+              <CourseFields courses={courses} courseId={form.course_id} lessonsPassed={form.lessons_passed} minutesStudied={form.minutes_studied} loaded={loaded} errors={details}
                 onPick={(id) => set('course_id', id)} onLessons={(lessons) => set('lessons_passed', lessons)} onMinutes={(minutes) => set('minutes_studied', minutes)} onAdd={() => setAddingCourse(true)} />
             )}
           </div>

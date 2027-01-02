@@ -28,6 +28,13 @@ test('mata kuliah dibuat sekali, lalu pertemuan dan waktunya dijumlah dari tiap 
   await expect(page).toHaveURL(/\/admin\/catatan\/[0-9a-f-]{36}/);
   await expect(page.getByLabel('Lama belajar (menit)')).toHaveValue('39');
   await expect(page.getByText('1 dari 16 pertemuan, 6%')).toBeVisible();
+  // Menyimpan ulang tanpa memuat halaman tidak boleh menggeser progresnya.
+  for (const [lessons, shown] of [['2', '2 dari 16 pertemuan, 12%'], ['1', '1 dari 16 pertemuan, 6%']] as const) {
+    await page.getByLabel('Pertemuan yang lulus').fill(lessons);
+    await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+    await expect(page.locator('.save-bar').getByRole('status')).toHaveText('Tersimpan.');
+    await expect(page.getByText(shown)).toBeVisible();
+  }
 
   await page.goto('/admin/catatan/baru', { waitUntil: 'networkidle' });
   await page.getByRole('textbox', { name: 'Judul' }).fill(`${course} dua`);

@@ -26,12 +26,12 @@ export function ReadingInputs({ left, pagesRead, minutesRead, errors, onPages, o
 }
 
 /** Buku yang dibaca dan jumlah halamannya hari itu. Progresnya dihitung dari semua catatan buku yang sama. */
-export function BookFields({ books, bookId, pagesRead, minutesRead, saved, errors, onPick, onPages, onMinutes, onAdd }: {
-  books: AdminBook[]; bookId: string; pagesRead: string; minutesRead: string; saved: EntryDetail | null; errors: Record<string, string[]>;
+export function BookFields({ books, bookId, pagesRead, minutesRead, loaded, errors, onPick, onPages, onMinutes, onAdd }: {
+  books: AdminBook[]; bookId: string; pagesRead: string; minutesRead: string; loaded: EntryDetail | null; errors: Record<string, string[]>;
   onPick: (id: string) => void; onPages: (pages: string) => void; onMinutes: (minutes: string) => void; onAdd: () => void;
 }) {
   const book = books.find(({ id }) => id === bookId);
-  const before = book ? readElsewhere(book, saved) : 0;
+  const before = book ? readElsewhere(book, loaded) : 0;
   const today = Math.max(0, Math.trunc(Number(pagesRead)) || 0);
   const left = book ? book.pages - before : 0;
   // Buku yang selesai tetap bisa dipilih, karena catatan lamanya masih bisa diedit.

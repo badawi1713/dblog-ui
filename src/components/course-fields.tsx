@@ -7,12 +7,12 @@ import { StudyBar } from './course-progress';
 import { Dialog, Field } from './form';
 
 /** Mata kuliah, lama belajar, dan pertemuan yang lulus hari itu. Progresnya dihitung dari semua catatan mata kuliah yang sama. */
-export function CourseFields({ courses, courseId, lessonsPassed, minutesStudied, saved, errors, onPick, onLessons, onMinutes, onAdd }: {
-  courses: AdminCourse[]; courseId: string; lessonsPassed: string; minutesStudied: string; saved: EntryDetail | null; errors: Record<string, string[]>;
+export function CourseFields({ courses, courseId, lessonsPassed, minutesStudied, loaded, errors, onPick, onLessons, onMinutes, onAdd }: {
+  courses: AdminCourse[]; courseId: string; lessonsPassed: string; minutesStudied: string; loaded: EntryDetail | null; errors: Record<string, string[]>;
   onPick: (id: string) => void; onLessons: (lessons: string) => void; onMinutes: (minutes: string) => void; onAdd: () => void;
 }) {
   const course = courses.find(({ id }) => id === courseId);
-  const before = course ? passedElsewhere(course, saved) : 0;
+  const before = course ? passedElsewhere(course, loaded) : 0;
   const today = Math.max(0, Math.trunc(Number(lessonsPassed)) || 0);
   const left = course?.lessons ? course.lessons - before : null;
   const minutes = Number(minutesStudied);

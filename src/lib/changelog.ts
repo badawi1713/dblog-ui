@@ -5,6 +5,7 @@ export interface Release { version: string; date: string; title: string; changes
  * Isinya ikut terkirim ke browser, jadi jangan menulis celah keamanan, perubahan login dan akun admin, nama klien, atau data pribadi di sini.
  */
 export const releases: [Release, ...Release[]] = [
+  { version: '1.22.1', date: '2027-01-02', title: 'Progres yang Pas', changes: ['Di admin, batang progres buku dan mata kuliah tetap benar setelah catatan disimpan.'] },
   { version: '1.22.0', date: '2027-01-02', title: 'Progres Belajar', changes: ['Log belajar sekarang menampilkan mata kuliah, lama belajar, dan pertemuan yang lulus.'] },
   { version: '1.21.0', date: '2027-01-02', title: 'Lama Membaca', changes: ['Log buku sekarang mencatat berapa lama membacanya, dan totalnya per buku.'] },
   { version: '1.20.0', date: '2027-01-02', title: 'Sampul dan Sinopsis', changes: ['Buku di Log sekarang bisa punya sampul, tahun rilis, dan sinopsis.', 'Ada enam warna pastel baru buat kategori.'] },
