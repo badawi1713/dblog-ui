@@ -42,6 +42,9 @@ export interface EntrySummary {
 }
 /** `read` dan `minutes` adalah halaman dan lama membaca sampai catatan ini. */
 export interface EntryBook { id: string; title: string; author: string; pages: number; year: number | null; synopsis: string; cover: Cover | null; read: number; minutes: number }
+/** Satu buku di rak satu tahun. `read` adalah total sampai akhir tahun itu. */
+export interface ShelfBook { id: string; title: string; author: string; pages: number; cover: Cover | null; read_in_year: number; read: number; minutes: number; finished: boolean; slug: string }
+export interface ShelfYear { year: number; pages: number; minutes: number; finished: number; books: ShelfBook[] }
 export interface AdminBook extends EntryBook { entry_count: number; last_read_on: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 /** `passed` dan `minutes` adalah pertemuan yang lulus dan lama belajar sampai catatan ini. */
 /** Barang yang ingin dibeli. Harga dan tabungannya rupiah bulat. `saved` sudah termasuk saldo awal dan semua tabungan, `deposits` adalah berapa kali menabung. */

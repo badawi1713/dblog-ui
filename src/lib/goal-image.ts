@@ -1,11 +1,8 @@
 import { type Goal, mediaUrl } from './api';
 import { countdown, formatRupiah, formatTarget, goalPercent } from './goal';
+import { canvasKit, DISPLAY, HEIGHT, loadFonts, WIDTH } from './canvas-kit';
 import { loadImage } from './save-image';
 
-const WIDTH = 1080;
-const HEIGHT = 1920;
-const SANS = "'Nunito Variable', ui-rounded, system-ui, sans-serif";
-const DISPLAY = "'Baloo 2 Variable', ui-rounded, system-ui, sans-serif";
 const EDGE = 130;
 const INNER = WIDTH - EDGE * 2;
 
@@ -15,10 +12,9 @@ export type GoalColor = keyof typeof goalColors;
 
 /** Menggambar satu target sebagai kartu 9:16. Tulisannya digambar sebagai teks, tidak pernah dibaca sebagai HTML. */
 export async function drawGoal(canvas: HTMLCanvasElement, goal: Goal, today: string, color: (name: GoalColor) => string): Promise<void> {
-  // Huruf webfont baru diunduh saat dipakai, dan canvas tidak menunggunya.
   const [picture] = await Promise.all([
     goal.cover ? loadImage(mediaUrl(goal.cover.id)).catch(() => null) : null,
-    document.fonts.load(`700 40px ${SANS}`), document.fonts.load(`700 40px ${DISPLAY}`),
+    loadFonts(),
   ]);
   const ink = color('ink');
   canvas.width = WIDTH;
@@ -26,34 +22,7 @@ export async function drawGoal(canvas: HTMLCanvasElement, goal: Goal, today: str
   const c = canvas.getContext('2d')!;
   c.imageSmoothingQuality = 'high';
   c.textBaseline = 'alphabetic';
-  const box = (x: number, y: number, w: number, h: number, r: number, fill: string) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
-  const font = (size: number, family: string) => { c.font = `700 ${size}px ${family}`; };
-  /** Dikecilkan sampai muat sebaris. */
-  const text = (value: string, x: number, y: number, max: number, size: number, family = SANS, align: CanvasTextAlign = 'left') => {
-    font(size, family);
-    font(Math.min(size, (size * max) / c.measureText(value).width), family);
-    c.textAlign = align;
-    c.fillStyle = ink;
-    c.fillText(value, x, y);
-  };
-  /** Nama dipotong per kata, paling banyak dua baris. Kata yang lebih lebar dari kartu dipotong per huruf. */
-  const wrap = (value: string, max: number) => {
-    const fits = (line: string) => c.measureText(line).width <= max;
-    const lines = [''];
-    for (const word of value.split(/\s+/)) {
-      const joined = lines.at(-1) ? `${lines.at(-1)} ${word}` : word;
-      if (fits(joined)) { lines[lines.length - 1] = joined; continue; }
-      if (lines.at(-1)) lines.push('');
-      for (const letter of word) {
-        if (!fits(lines.at(-1)! + letter)) lines.push('');
-        lines[lines.length - 1] += letter;
-      }
-    }
-    if (lines.length <= 2) return lines;
-    let last = lines[1]!;
-    while (last && !fits(`${last}…`)) last = [...last].slice(0, -1).join('');
-    return [lines[0]!, `${last.trimEnd()}…`];
-  };
+  const { box, font, text, wrap } = canvasKit(c, ink);
 
   font(84, DISPLAY);
   const name = wrap(goal.name, INNER);

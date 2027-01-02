@@ -33,7 +33,7 @@ export function pageHead(siteUrl: string, { title, description, path, image, car
 }
 
 /** Hitungan pendek dari isi kartunya. Alamatnya jadi berubah saat isinya berubah, supaya aplikasi chat mengambil gambar baru. */
-const versionOf = (value: unknown) => [...JSON.stringify(value)].reduce((sum, letter) => (Math.imul(sum, 31) + letter.charCodeAt(0)) >>> 0, 7).toString(36);
+export const versionOf = (value: unknown) => [...JSON.stringify(value)].reduce((sum, letter) => (Math.imul(sum, 31) + letter.charCodeAt(0)) >>> 0, 7).toString(36);
 
 export function goalHead(siteUrl: string, goal: Goal, today: string) {
   const { id, name, price, saved, target_at, bought, cover } = goal;

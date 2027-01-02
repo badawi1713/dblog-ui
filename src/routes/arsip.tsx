@@ -6,6 +6,7 @@ import { EntryList } from '~/components/entry-list';
 import { Pages } from '~/components/pages';
 import { ScrollArea } from '~/components/scroll-area';
 import { apiFetch, type Category, type EntrySummary, type Page, query, type Tag } from '~/lib/api';
+import { BOOK_CATEGORY } from '~/lib/book';
 import { formatMonth } from '~/lib/format';
 import { pageHead, siteUrlOf } from '~/lib/seo';
 
@@ -106,6 +107,7 @@ function Archive() {
           <p role="status" className="text-lg">{total} catatan{search.cari ? ` untuk "${search.cari}"` : ''}</p>
           {filtered && <Link to="/arsip" className="link flex min-h-11 items-center">Hapus filter</Link>}
           {search.kategori === 'gym' && total > 0 && <Link to="/gym" className="link flex min-h-11 items-center">Lihat progres gym</Link>}
+          {search.kategori === BOOK_CATEGORY && total > 0 && <Link to="/rak" className="link flex min-h-11 items-center">Lihat rak buku</Link>}
           {last > 1 && <Pages to="/arsip" label="Halaman, atas" search={search} page={page} last={last} className="max-sm:-mx-2 sm:ml-auto" />}
         </div>
         {entries.data.length === 0 && <p className="mt-6 border-y-2 border-line py-16 text-lead text-muted">{search.cari ? 'Nggak ketemu. Coba kata lain, atau hapus filternya.' : filtered ? 'Belum ada catatan di sini.' : 'Belum ada catatan. Nanti mampir lagi, ya.'}</p>}

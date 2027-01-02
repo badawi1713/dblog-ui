@@ -26,7 +26,8 @@ test('saringan dan halaman galeri hanya menawarkan kategori yang masuk galeri', 
   await page.route('**/api/v1/categories', (route) => route.fulfill({ json: { data: all } }));
   await page.route('**/api/v1/entries?*', (route) => {
     const url = new URL(route.request().url());
-    asked.push(url.search);
+    // Kalender di halaman lain juga meminta catatan, jadi hanya permintaan galeri yang dicatat.
+    if (url.searchParams.has('gallery')) asked.push(url.search);
     const now = Number(url.searchParams.get('page') ?? 1);
     return route.fulfill({ json: { data: [1, 2, 3].map((n) => ({ id: `${now}-${n}`, slug: `g-${now}-${n}`, title: `Gambar ${now}.${n}`, cover: { id: '0190c3e2-7b1a-7c4e-9a51-3f2d8e6b1a00', alt: `Foto ${n}`, width: 400, height: 300 } })), meta: { current_page: now, per_page: 24, total: 30, last_page: 2 } } });
   });
@@ -42,6 +43,6 @@ test('saringan dan halaman galeri hanya menawarkan kategori yang masuk galeri', 
   await expect(page.getByRole('heading', { name: 'Gambar 2.1' })).toBeVisible();
   await expect(filter.locator('[aria-current=page]')).toHaveText(['Cafe']);
   expect(asked.at(-1)).toContain('category=cafe');
-  expect(asked.at(-1)).toContain('gallery=true');
+  expect(asked.at(-1)).toContain('page=2');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

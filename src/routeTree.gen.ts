@@ -16,6 +16,7 @@ import { Route as GaleriRouteImport } from './routes/galeri'
 import { Route as GymRouteImport } from './routes/gym'
 import { Route as MadingRouteImport } from './routes/mading'
 import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as RakRouteImport } from './routes/rak'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -83,6 +84,11 @@ const MadingRoute = MadingRouteImport.update({
 const ProfilRoute = ProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RakRoute = RakRouteImport.update({
+  id: '/rak',
+  path: '/rak',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -259,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/gym': typeof GymRoute
   '/mading': typeof MadingRoute
   '/profil': typeof ProfilRoute
+  '/rak': typeof RakRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -300,6 +307,7 @@ export interface FileRoutesByTo {
   '/gym': typeof GymRoute
   '/mading': typeof MadingRoute
   '/profil': typeof ProfilRoute
+  '/rak': typeof RakRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -343,6 +351,7 @@ export interface FileRoutesById {
   '/gym': typeof GymRoute
   '/mading': typeof MadingRoute
   '/profil': typeof ProfilRoute
+  '/rak': typeof RakRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -387,6 +396,7 @@ export interface FileRouteTypes {
     | '/gym'
     | '/mading'
     | '/profil'
+    | '/rak'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -428,6 +438,7 @@ export interface FileRouteTypes {
     | '/gym'
     | '/mading'
     | '/profil'
+    | '/rak'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -470,6 +481,7 @@ export interface FileRouteTypes {
     | '/gym'
     | '/mading'
     | '/profil'
+    | '/rak'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -513,6 +525,7 @@ export interface RootRouteChildren {
   GymRoute: typeof GymRoute
   MadingRoute: typeof MadingRoute
   ProfilRoute: typeof ProfilRoute
+  RakRoute: typeof RakRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -574,6 +587,13 @@ declare module '@tanstack/react-router' {
       path: '/profil'
       fullPath: '/profil'
       preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rak': {
+      id: '/rak'
+      path: '/rak'
+      fullPath: '/rak'
+      preLoaderRoute: typeof RakRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -940,6 +960,7 @@ const rootRouteChildren: RootRouteChildren = {
   GymRoute: GymRoute,
   MadingRoute: MadingRoute,
   ProfilRoute: ProfilRoute,
+  RakRoute: RakRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

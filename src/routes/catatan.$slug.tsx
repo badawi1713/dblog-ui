@@ -69,7 +69,7 @@ function Entry() {
         <div className="min-w-0 lg:col-start-2">
           {/* renderMarkdown mematikan HTML mentah, lihat lib/markdown.ts dan tesnya. */}
           {hasHours(hours) && <section aria-label="Jam per jam" className="panel mb-10 p-5 sm:p-8"><HoursChart day={hours} /></section>}
-          {entry.book && <section aria-label="Buku yang dibaca" className="panel mb-10 p-5 sm:p-6"><BookProgress book={entry.book} /></section>}
+          {entry.book && <section aria-label="Buku yang dibaca" className="panel mb-10 p-5 sm:p-6"><BookProgress book={entry.book} />{entry.status === 'publik' && <Link to="/rak" search={{ tahun: Number(entry.entry_date.slice(0, 4)) }} className="link mt-4 flex min-h-11 w-fit items-center">Lihat rak buku</Link>}</section>}
           {entry.course && (
             <section aria-label="Mata kuliah" className="panel mb-10 p-5 sm:p-6">
               <p className="mb-4 font-display text-title leading-tight font-bold wrap-anywhere">{entry.course.name}</p>

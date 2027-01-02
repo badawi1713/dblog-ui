@@ -1,16 +1,12 @@
-import { ArrowSquareOutIcon, DownloadSimpleIcon, ShareNetworkIcon, ShoppingBagIcon } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowSquareOutIcon, ShareNetworkIcon, ShoppingBagIcon } from '@phosphor-icons/react';
+import { useState } from 'react';
 import { type Goal, mediaSrcSet, mediaUrl } from '~/lib/api';
 import { countdown, formatRupiah, formatTarget, depositText, goalPercent, shopOf } from '~/lib/goal';
-import { drawGoal, type GoalColor, goalColors } from '~/lib/goal-image';
+import { drawGoal, goalColors } from '~/lib/goal-image';
 import { fileNameOf } from '~/lib/passport-card';
-import { saveImage } from '~/lib/save-image';
-import { play } from '~/lib/sound';
 import { Dialog } from './form';
 import { SavingTip } from './saving-tip';
-import { ShareButton } from './share-button';
-
-const done = { dibagikan: 'Gambarnya sudah jadi.', diunduh: 'Gambarnya sudah jadi. Cek folder unduhanmu, ya.', batal: '' };
+import { ShareImage } from './share-image';
 
 /** Kertas pastel yang ditempel selotip, sama seperti widget pengunjung. Tulisannya selalu tinta gelap di kedua tema. */
 export function GoalWidget({ goals, today }: { goals: Goal[]; today: string }) {
@@ -46,34 +42,8 @@ export function GoalWidget({ goals, today }: { goals: Goal[]; today: string }) {
   );
 }
 
-function ShareGoal({ goal, today }: { goal: Goal; today: string }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const swatches = useRef<HTMLSpanElement>(null);
-  const [state, setState] = useState<'menggambar' | 'siap' | 'gagal'>('menggambar');
-  const [status, setStatus] = useState('');
-  useEffect(() => {
-    const color = (name: GoalColor) => getComputedStyle(swatches.current!.querySelector(`[data-color=${name}]`)!).backgroundColor;
-    drawGoal(canvas.current!, goal, today, color).then(() => setState('siap'), () => setState('gagal'));
-  }, [goal, today]);
-
-  async function save() {
-    setStatus('');
-    const image = await new Promise<Blob | null>((ready) => { canvas.current!.toBlob(ready, 'image/png'); });
-    if (!image) return setState('gagal');
-    void play('jepret');
-    setStatus(done[await saveImage(image, fileNameOf(goal.name, 'target'))]);
-  }
-
-  return (
-    <div className="mt-3">
-      <span ref={swatches} hidden>{Object.entries(goalColors).map(([name, className]) => <span key={name} data-color={name} className={className} />)}</span>
-      <canvas ref={canvas} width={1080} height={1920} role="img" aria-label={`Gambar target ${goal.name}: ${formatRupiah(goal.saved)} dari ${formatRupiah(goal.price)}, ${countdown(goal, today)}`} className="mx-auto aspect-9/16 h-auto max-h-[52dvh] rounded-image border-2 border-line" />
-      <div className="mt-5 flex flex-wrap items-start justify-center gap-3">
-        <button type="button" disabled={state !== 'siap'} onClick={save} className="button button-primary"><DownloadSimpleIcon aria-hidden size={20} weight="bold" />{state === 'menggambar' ? 'Menggambar…' : 'Simpan Gambar'}</button>
-        <ShareButton title={`Target beli: ${goal.name}`} query={`?target=${goal.id}`} label="Bagikan Link" />
-      </div>
-      <p role="status" className="mt-3 text-center text-sm empty:hidden">{status}</p>
-      {state === 'gagal' && <p role="alert" className="mt-3 text-center text-danger">Gambarnya belum jadi. Tutup lalu coba lagi, ya.</p>}
-    </div>
-  );
-}
+const ShareGoal = ({ goal, today }: { goal: Goal; today: string }) => (
+  <ShareImage colors={goalColors} draw={(canvas, color) => drawGoal(canvas, goal, today, color)} drawKey={JSON.stringify([goal, today])}
+    label={`Gambar target ${goal.name}: ${formatRupiah(goal.saved)} dari ${formatRupiah(goal.price)}, ${countdown(goal, today)}`}
+    fileName={fileNameOf(goal.name, 'target')} title={`Target beli: ${goal.name}`} query={`?target=${goal.id}`} />
+);
