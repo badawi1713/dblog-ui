@@ -27,6 +27,8 @@ export interface EntrySummary {
   calories: number | null;
   /** Halaman buku yang dibaca di catatan ini. */
   pages_read: number | null;
+  /** Lama membaca di catatan ini, dalam menit. */
+  minutes_read: number | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -35,8 +37,8 @@ export interface EntrySummary {
   tags: Tag[];
   cover: Cover | null;
 }
-/** `read` adalah halaman yang sudah dibaca sampai catatan ini. */
-export interface EntryBook { id: string; title: string; author: string; pages: number; year: number | null; synopsis: string; cover: Cover | null; read: number }
+/** `read` dan `minutes` adalah halaman dan lama membaca sampai catatan ini. */
+export interface EntryBook { id: string; title: string; author: string; pages: number; year: number | null; synopsis: string; cover: Cover | null; read: number; minutes: number }
 export interface AdminBook extends EntryBook { entry_count: number; last_read_on: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 export interface EntryDetail extends EntrySummary { body_md: string; book: EntryBook | null }
 export interface ProfileLink { label: string; url: string }

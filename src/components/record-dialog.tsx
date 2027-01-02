@@ -58,7 +58,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
 /** Form pendek di atas daftarnya. Alamatnya tetap sendiri, jadi tombol Kembali di HP menutup dialognya. */
 export function RecordDialog({ title, list, record, publicUrl, deleting, children }: {
   title: string; list: List; record: RecordForm & { submit: (event: FormEvent) => Promise<void> };
-  publicUrl?: string | undefined; deleting: { button: string; title: string; text: string }; children: ReactNode;
+  publicUrl?: string | undefined; deleting?: { button: string; title: string; text: string }; children: ReactNode;
 }) {
   const form = useRef<HTMLFormElement>(null);
   const { close } = useBackToList(list);
@@ -68,7 +68,7 @@ export function RecordDialog({ title, list, record, publicUrl, deleting, childre
     <Sheet title={title} onClose={close}>
       <form ref={form} onSubmit={record.submit} noValidate className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">{children}</div>
-        <SaveBar record={record} publicUrl={publicUrl} deleting={deleting} inDialog />
+        <SaveBar record={record} publicUrl={publicUrl} {...(deleting ? { deleting } : {})} inDialog />
       </form>
     </Sheet>
   );

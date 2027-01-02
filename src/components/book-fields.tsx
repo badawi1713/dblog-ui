@@ -1,17 +1,34 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { type FormEvent, useState } from 'react';
 import { type AdminBook, type ApiError, apiFetch, type Cover, type EntryDetail } from '~/lib/api';
-import { readElsewhere } from '~/lib/book';
+import { formatDuration, readElsewhere } from '~/lib/book';
 import { ReadingBar } from './book-progress';
 import { Dialog, Field } from './form';
 import { PictureField, usePicture } from './record-form';
 
 const MAX_PAGES = 10_000;
 
+/** Halaman dan lama membaca untuk satu catatan. `left` adalah sisa halaman bukunya. */
+export function ReadingInputs({ left, pagesRead, minutesRead, errors, onPages, onMinutes }: {
+  left: number; pagesRead: string; minutesRead: string; errors: Record<string, string[]>; onPages: (pages: string) => void; onMinutes: (minutes: string) => void;
+}) {
+  const minutes = Number(minutesRead);
+  return (
+    <>
+      <Field label="Halaman yang dibaca" hint={left > 0 ? `Jumlah halaman kali ini saja. Sisanya ${left.toLocaleString('id-ID')} halaman.` : 'Buku ini sudah selesai dibaca.'} errors={errors.pages_read}>
+        {(props) => <input {...props} type="number" inputMode="numeric" min={1} max={Math.max(1, left)} value={pagesRead} onChange={(e) => onPages(e.target.value)} className="field" />}
+      </Field>
+      <Field label="Lama membaca (menit)" hint={Number.isInteger(minutes) && minutes >= 60 ? `Sama dengan ${formatDuration(minutes)}.` : 'Kali ini saja. Boleh dikosongkan.'} errors={errors.minutes_read}>
+        {(props) => <input {...props} type="number" inputMode="numeric" min={1} max={1440} value={minutesRead} onChange={(e) => onMinutes(e.target.value)} className="field" />}
+      </Field>
+    </>
+  );
+}
+
 /** Buku yang dibaca dan jumlah halamannya hari itu. Progresnya dihitung dari semua catatan buku yang sama. */
-export function BookFields({ books, bookId, pagesRead, saved, errors, onPick, onPages, onAdd }: {
-  books: AdminBook[]; bookId: string; pagesRead: string; saved: EntryDetail | null; errors: Record<string, string[]>;
-  onPick: (id: string) => void; onPages: (pages: string) => void; onAdd: () => void;
+export function BookFields({ books, bookId, pagesRead, minutesRead, saved, errors, onPick, onPages, onMinutes, onAdd }: {
+  books: AdminBook[]; bookId: string; pagesRead: string; minutesRead: string; saved: EntryDetail | null; errors: Record<string, string[]>;
+  onPick: (id: string) => void; onPages: (pages: string) => void; onMinutes: (minutes: string) => void; onAdd: () => void;
 }) {
   const book = books.find(({ id }) => id === bookId);
   const before = book ? readElsewhere(book, saved) : 0;
@@ -37,9 +54,7 @@ export function BookFields({ books, bookId, pagesRead, saved, errors, onPick, on
       </Field>
       {book && (
         <>
-          <Field label="Halaman yang dibaca" hint={left > 0 ? `Jumlah halaman kali ini saja. Sisanya ${left.toLocaleString('id-ID')} halaman.` : 'Buku ini sudah selesai dibaca.'} errors={errors.pages_read}>
-            {(props) => <input {...props} type="number" inputMode="numeric" min={1} max={Math.max(1, left)} value={pagesRead} onChange={(e) => onPages(e.target.value)} className="field" />}
-          </Field>
+          <ReadingInputs left={left} pagesRead={pagesRead} minutesRead={minutesRead} errors={errors} onPages={onPages} onMinutes={onMinutes} />
           <ReadingBar read={Math.min(book.pages, before + today)} pages={book.pages} />
         </>
       )}

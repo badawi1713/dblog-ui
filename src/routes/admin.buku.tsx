@@ -29,7 +29,10 @@ export const Route = createFileRoute('/admin/buku')({
                   <Stamps record={book} />
                   </div>
                 </div>
-                <ReadingBar read={book.read} pages={book.pages} />
+                <div>
+                  <ReadingBar read={book.read} pages={book.pages} minutes={book.minutes} />
+                  {book.read < book.pages && <Link to="/admin/buku/catat/$id" params={{ id: book.id }} resetScroll={false} aria-label={`Catat bacaan ${book.title}`} className="button button-quiet relative z-1 mt-3 px-4">Catat bacaan</Link>}
+                </div>
               </li>
             ))}
           </ul>

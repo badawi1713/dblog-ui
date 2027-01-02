@@ -39,7 +39,7 @@ function BookEditor({ book }: { book: AdminBook | null }) {
     <>
       <RecordDialog title={saved ? 'Edit buku' : 'Buku baru'} list="/admin/buku" record={record} deleting={{ button: 'Hapus buku', title: 'Hapus buku ini?', text: `"${saved?.title}" akan hilang dari daftar. Buku yang masih dipakai catatan nggak bisa dihapus.` }}>
         <BookInputs form={form} set={set} errors={details} onPickCover={cover.open} />
-        {saved && <ReadingBar read={saved.read} pages={saved.pages} />}
+        {saved && <ReadingBar read={saved.read} pages={saved.pages} minutes={saved.minutes} />}
       </RecordDialog>
       {cover.dialog}
     </>

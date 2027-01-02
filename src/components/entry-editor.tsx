@@ -1,6 +1,7 @@
 import { useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { type AdminBook, apiFetch, type Category, type Cover, type EntryDetail, type Status } from '~/lib/api';
+import { BOOK_CATEGORY } from '~/lib/book';
 import { clock, formatNumber, today } from '~/lib/format';
 import { BodyField } from './body-field';
 import { BookDialog, BookFields } from './book-fields';
@@ -8,12 +9,9 @@ import { Field } from './form';
 import { errorsOf, PictureField, SaveBar, splitNames, usePicture, useRecordForm } from './record-form';
 import { StatusField } from './status-field';
 
-/** Slug kategori yang mencatat progres buku. */
-const BOOK = 'buku';
-
 interface Form {
   title: string; excerpt: string; body_md: string; category: string; status: Status;
-  entry_date: string; entry_time: string; calories: string; book_id: string; pages_read: string; tags: string; cover: Cover | null;
+  entry_date: string; entry_time: string; calories: string; book_id: string; pages_read: string; minutes_read: string; tags: string; cover: Cover | null;
 }
 
 const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
@@ -27,6 +25,7 @@ const toForm = (entry: EntryDetail | null, categories: Category[]): Form => ({
   calories: entry?.calories?.toString() ?? '',
   book_id: entry?.book?.id ?? '',
   pages_read: entry?.pages_read?.toString() ?? '',
+  minutes_read: entry?.minutes_read?.toString() ?? '',
   tags: entry?.tags.map((tag) => tag.name).join(', ') ?? '',
   cover: entry?.cover ?? null,
 });
@@ -36,8 +35,9 @@ const toPayload = ({ cover, tags, ...form }: Form) => ({
   entry_time: form.entry_time || null,
   calories: form.calories.trim() ? Number(form.calories) : null,
   // Pindah ke kategori lain melepas bukunya, karena isiannya tidak terlihat lagi.
-  book_id: (form.category === BOOK && form.book_id) || null,
-  pages_read: form.category === BOOK && form.book_id && form.pages_read.trim() ? Number(form.pages_read) : null,
+  book_id: (form.category === BOOK_CATEGORY && form.book_id) || null,
+  pages_read: form.category === BOOK_CATEGORY && form.book_id && form.pages_read.trim() ? Number(form.pages_read) : null,
+  minutes_read: form.category === BOOK_CATEGORY && form.book_id && form.minutes_read.trim() ? Number(form.minutes_read) : null,
   tags: splitNames(tags),
   cover_id: cover?.id ?? null,
 });
@@ -89,9 +89,9 @@ export function EntryEditor({ entry, categories, books: initialBooks, justCreate
                 </select>
               )}
             </Field>
-            {form.category === BOOK && (
-              <BookFields books={books} bookId={form.book_id} pagesRead={form.pages_read} saved={saved} errors={details}
-                onPick={pickBook} onPages={(pages) => set('pages_read', pages)} onAdd={() => setAddingBook(true)} />
+            {form.category === BOOK_CATEGORY && (
+              <BookFields books={books} bookId={form.book_id} pagesRead={form.pages_read} minutesRead={form.minutes_read} saved={saved} errors={details}
+                onPick={pickBook} onPages={(pages) => set('pages_read', pages)} onMinutes={(minutes) => set('minutes_read', minutes)} onAdd={() => setAddingBook(true)} />
             )}
           </div>
           <div className="grid grid-cols-2 items-start gap-3">

@@ -42,6 +42,7 @@ import { Route as AdminPengalamanIdRouteImport } from './routes/admin.pengalaman
 import { Route as AdminProyekIndexRouteImport } from './routes/admin.proyek.index'
 import { Route as AdminProyekIdRouteImport } from './routes/admin.proyek.$id'
 import { Route as AdminTimIdRouteImport } from './routes/admin.tim.$id'
+import { Route as AdminBukuCatatIdRouteImport } from './routes/admin.buku.catat.$id'
 import { Route as AdminMadingKalenderIdRouteImport } from './routes/admin.mading.kalender.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -209,6 +210,11 @@ const AdminTimIdRoute = AdminTimIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AdminTimRoute,
 } as any)
+const AdminBukuCatatIdRoute = AdminBukuCatatIdRouteImport.update({
+  id: '/catat/$id',
+  path: '/catat/$id',
+  getParentRoute: () => AdminBukuRoute,
+} as any)
 const AdminMadingKalenderIdRoute = AdminMadingKalenderIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -249,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/admin/tim/$id': typeof AdminTimIdRoute
   '/admin/mading/': typeof AdminMadingIndexRoute
   '/admin/proyek/': typeof AdminProyekIndexRoute
+  '/admin/buku/catat/$id': typeof AdminBukuCatatIdRoute
   '/admin/mading/kalender/$id': typeof AdminMadingKalenderIdRoute
 }
 export interface FileRoutesByTo {
@@ -284,6 +291,7 @@ export interface FileRoutesByTo {
   '/admin/tim/$id': typeof AdminTimIdRoute
   '/admin/mading': typeof AdminMadingIndexRoute
   '/admin/proyek': typeof AdminProyekIndexRoute
+  '/admin/buku/catat/$id': typeof AdminBukuCatatIdRoute
   '/admin/mading/kalender/$id': typeof AdminMadingKalenderIdRoute
 }
 export interface FileRoutesById {
@@ -321,6 +329,7 @@ export interface FileRoutesById {
   '/admin/tim/$id': typeof AdminTimIdRoute
   '/admin/mading/': typeof AdminMadingIndexRoute
   '/admin/proyek/': typeof AdminProyekIndexRoute
+  '/admin/buku/catat/$id': typeof AdminBukuCatatIdRoute
   '/admin/mading/kalender/$id': typeof AdminMadingKalenderIdRoute
 }
 export interface FileRouteTypes {
@@ -359,6 +368,7 @@ export interface FileRouteTypes {
     | '/admin/tim/$id'
     | '/admin/mading/'
     | '/admin/proyek/'
+    | '/admin/buku/catat/$id'
     | '/admin/mading/kalender/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -394,6 +404,7 @@ export interface FileRouteTypes {
     | '/admin/tim/$id'
     | '/admin/mading'
     | '/admin/proyek'
+    | '/admin/buku/catat/$id'
     | '/admin/mading/kalender/$id'
   id:
     | '__root__'
@@ -430,6 +441,7 @@ export interface FileRouteTypes {
     | '/admin/tim/$id'
     | '/admin/mading/'
     | '/admin/proyek/'
+    | '/admin/buku/catat/$id'
     | '/admin/mading/kalender/$id'
   fileRoutesById: FileRoutesById
 }
@@ -685,6 +697,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminTimIdRouteImport
       parentRoute: typeof AdminTimRoute
     }
+    '/admin/buku/catat/$id': {
+      id: '/admin/buku/catat/$id'
+      path: '/catat/$id'
+      fullPath: '/admin/buku/catat/$id'
+      preLoaderRoute: typeof AdminBukuCatatIdRouteImport
+      parentRoute: typeof AdminBukuRoute
+    }
     '/admin/mading/kalender/$id': {
       id: '/admin/mading/kalender/$id'
       path: '/$id'
@@ -697,10 +716,12 @@ declare module '@tanstack/react-router' {
 
 interface AdminBukuRouteChildren {
   AdminBukuIdRoute: typeof AdminBukuIdRoute
+  AdminBukuCatatIdRoute: typeof AdminBukuCatatIdRoute
 }
 
 const AdminBukuRouteChildren: AdminBukuRouteChildren = {
   AdminBukuIdRoute: AdminBukuIdRoute,
+  AdminBukuCatatIdRoute: AdminBukuCatatIdRoute,
 }
 
 const AdminBukuRouteWithChildren = AdminBukuRoute._addFileChildren(

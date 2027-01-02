@@ -34,6 +34,8 @@ test('buku dibuat sekali, lalu halamannya dijumlah dari tiap catatan', async ({ 
   await expect(page.getByText('Isi dulu berapa halaman yang dibaca.')).toBeVisible();
   await page.getByLabel('Halaman yang dibaca').fill('50');
   await expect(page.getByText('50 dari 200 halaman, 25%')).toBeVisible();
+  await page.getByLabel('Lama membaca (menit)').fill('75');
+  await expect(page.getByText('Sama dengan 1 jam 15 menit.')).toBeVisible();
   await page.getByRole('radio', { name: /Publik/ }).check();
   await page.getByRole('button', { name: 'Simpan', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/catatan\/[0-9a-f-]{36}/);
@@ -49,6 +51,7 @@ test('buku dibuat sekali, lalu halamannya dijumlah dari tiap catatan', async ({ 
   await page.getByRole('button', { name: 'Simpan', exact: true }).click();
   await expect(page.getByText('Sisanya tinggal 150 halaman.')).toBeVisible();
   await page.getByLabel('Halaman yang dibaca').fill('30');
+  await page.getByLabel('Lama membaca (menit)').fill('45');
   await page.getByRole('radio', { name: /Publik/ }).check();
   await page.getByRole('button', { name: 'Simpan', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Buka di Website' })).toBeVisible();
@@ -56,13 +59,15 @@ test('buku dibuat sekali, lalu halamannya dijumlah dari tiap catatan', async ({ 
   const section = page.getByRole('region', { name: 'Buku yang dibaca' });
   await expect(section).toContainText(book);
   await expect(section).toContainText('80 dari 200 halaman, 40%');
+  await expect(section).toContainText('Total membaca 2 jam');
+  await expect(page.locator('article header')).toContainText('45 menit');
   await expect(section).toContainText('2005');
   await expect(section).toContainText('Sepuluh anak di Belitung.');
   await expect(section.getByAltText('Sampul uji')).toHaveJSProperty('naturalWidth', 1);
 
   await page.goto('/admin/buku', { waitUntil: 'networkidle' });
   await expect(page.getByRole('listitem').filter({ hasText: book })).toContainText('2 catatan');
-  await page.getByRole('link', { name: book }).click();
+  await page.getByRole('link', { name: book, exact: true }).click();
   const edit = page.getByRole('dialog', { name: 'Edit buku' });
   await expect(edit.getByLabel('Sinopsis')).toHaveValue('Sepuluh anak di Belitung.');
   await edit.getByLabel('Jumlah halaman').fill('79');
@@ -136,4 +141,30 @@ test('Kategori dan Buku ada di menu Master', async ({ page, isMobile }) => {
     await expect(panel).toBeHidden();
   }
   await expect(page).toHaveURL('/admin/buku');
+});
+
+test('bacaan dicatat lewat form pendek dari daftar buku', async ({ page, request }, info) => {
+  const title = `Buku kilat ${info.project.name} ${Date.now()}`;
+  const book = (await (await request.post('/api/v1/admin/books', { headers: { Origin: new URL(info.project.use.baseURL!).origin }, data: { title, pages: 100 } })).json()).data;
+  await page.goto('/admin/buku', { waitUntil: 'networkidle' });
+  await page.getByRole('link', { name: `Catat bacaan ${title}` }).click();
+  await expect(page).toHaveURL(`/admin/buku/catat/${book.id}`);
+  const form = page.getByRole('dialog', { name: 'Catat bacaan' });
+  await form.getByRole('button', { name: 'Simpan' }).click();
+  await expect(form.getByText('Isi dulu berapa halaman yang dibaca.')).toBeVisible();
+  await expect(form.getByLabel('Halaman yang dibaca')).toBeFocused();
+  await form.getByLabel('Halaman yang dibaca').fill('100');
+  await expect(form.getByText('100 dari 100 halaman, selesai')).toBeVisible();
+  await form.getByLabel('Lama membaca (menit)').fill('90');
+  await form.getByLabel('Kesan').fill('Tamat juga.');
+  await form.getByRole('radio', { name: /Publik/ }).check();
+  await form.getByRole('button', { name: 'Simpan' }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: 'Tercatat: 100 halaman' })).toBeVisible();
+  const row = page.getByRole('listitem').filter({ hasText: title });
+  await expect(row).toContainText('Total membaca 1 jam 30 menit');
+  // Buku yang selesai tidak menawarkan catatan baru.
+  await expect(row.getByRole('link', { name: /Catat bacaan/ })).toHaveCount(0);
+  await page.goto(`/catatan/baca-${title.toLowerCase().replaceAll(' ', '-')}`);
+  await expect(page.locator('article')).toContainText('Tamat juga.');
 });
