@@ -45,7 +45,7 @@ export interface EntryBook { id: string; title: string; author: string; pages: n
 export interface AdminBook extends EntryBook { entry_count: number; last_read_on: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 /** `passed` dan `minutes` adalah pertemuan yang lulus dan lama belajar sampai catatan ini. */
 /** Barang yang ingin dibeli. Harga dan tabungannya rupiah bulat. `saved` sudah termasuk saldo awal dan semua tabungan, `deposits` adalah berapa kali menabung. */
-export interface Goal { id: string; name: string; note: string; price: number; saved: number; deposits: number; last_saved_on: string | null; target_at: string; cover: Cover | null; bought: boolean }
+export interface Goal { id: string; name: string; note: string; url: string; price: number; saved: number; deposits: number; last_saved_on: string | null; target_at: string; cover: Cover | null; bought: boolean }
 export interface AdminGoal extends Goal { opening: number; is_public: boolean; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 export interface GoalDetail extends AdminGoal { savings: { id: string; amount: number; saved_on: string; created_at: string }[] }
 

@@ -21,7 +21,7 @@ export const Route = createFileRoute('/admin/mading/target/$id')({
 });
 
 const toForm = (goal: AdminGoal | null) => ({
-  name: goal?.name ?? '', note: goal?.note ?? '', price: goal?.price.toLocaleString('id-ID') ?? '', opening: goal?.opening.toLocaleString('id-ID') ?? '',
+  name: goal?.name ?? '', note: goal?.note ?? '', url: goal?.url ?? '', price: goal?.price.toLocaleString('id-ID') ?? '', opening: goal?.opening.toLocaleString('id-ID') ?? '',
   target: goal ? toWibInput(goal.target_at) : '', cover: goal?.cover ?? null, is_public: goal?.is_public ?? false, bought: goal?.bought ?? false,
 });
 const rupiahHint = (text: string, empty: string) => { const amount = parseRupiah(text); return amount === null ? empty : `Terbaca ${formatRupiah(amount)}.`; };
@@ -55,6 +55,7 @@ function GoalForm({ goal }: { goal: AdminGoal | null }) {
         <Field label="Target beli" hint="Tanggal dan jam, dalam WIB." errors={details.target_at}>{(props) => <input {...props} type="datetime-local" value={form.target} onChange={(e) => set('target', e.target.value)} className="field" />}</Field>
         {form.target && price && <SavingTip goal={{ price, saved: (parseRupiah(form.opening) ?? 0) + (saved ? saved.saved - saved.opening : 0), target_at: fromWibInput(form.target), bought: form.bought }} today={todayInJakarta()} />}
         <Field label="Keterangan" hint="Boleh dikosongkan. Misalnya alasan kamu ingin beli." errors={details.note}>{(props) => <textarea {...props} rows={2} maxLength={200} value={form.note} onChange={(e) => set('note', e.target.value)} className="field" />}</Field>
+        <Field label="Link pembelian" hint="Boleh dikosongkan. Tampil di Mading bersama targetnya." errors={details.url}>{(props) => <input {...props} type="url" inputMode="url" autoComplete="off" placeholder="https://" maxLength={2000} value={form.url} onChange={(e) => set('url', e.target.value)} className="field" />}</Field>
         <PictureField label="Gambar" noun="gambar" small value={form.cover} errors={details.cover_id} onOpen={cover.open} onClear={() => set('cover', null)} />
         <div>
           <Check label="Tampilkan di Mading" hint="Semua orang bisa lihat harga, tabungan, dan tanggalnya." checked={form.is_public} onChange={(checked) => set('is_public', checked)} />

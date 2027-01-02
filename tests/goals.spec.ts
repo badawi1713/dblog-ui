@@ -17,6 +17,10 @@ test('target beli dibuat di admin, ditabung, lalu tampil dan bisa dibagikan di M
   await expect(form.getByText('Terbaca Rp18.000.000.')).toBeVisible();
   await form.getByLabel('Saldo awal (rupiah)').fill('4000000');
   await form.getByLabel('Target beli').fill('2090-06-01T10:30');
+  await form.getByLabel('Link pembelian').fill('tokopedia.com/kamera');
+  await form.getByRole('button', { name: 'Simpan', exact: true }).click();
+  await expect(form.getByText('Tulis alamat lengkap, misalnya https://contoh.com.')).toBeVisible();
+  await form.getByLabel('Link pembelian').fill('https://www.tokopedia.com/toko/kamera');
   await form.getByRole('button', { name: 'Pilih gambar' }).click();
   const upload = page.getByRole('dialog', { name: 'Gambar barang' });
   await upload.getByLabel('File gambar').setInputFiles({ name: 'kamera.png', mimeType: 'image/png', buffer: png });
@@ -57,6 +61,7 @@ test('target beli dibuat di admin, ditabung, lalu tampil dan bisa dibagikan di M
   const item = page.getByRole('region', { name: 'Target Beli' }).getByRole('listitem').filter({ hasText: name });
   await expect(item).toContainText('Rp4.500.000 dari Rp18.000.000');
   await expect(item).toContainText('25%');
+  await expect(item.getByRole('link', { name: /^Lihat di tokopedia\.com/ })).toHaveAttribute('href', 'https://www.tokopedia.com/toko/kamera');
   await expect(item).toContainText('hari lagi');
   await expect(item).toContainText('Sudah 1 kali nabung, terakhir');
   await expect(item).toContainText('1 Jun 2090, 10.30 WIB');

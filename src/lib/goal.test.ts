@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { countdown, formatRupiah, fromWibInput, goalPercent, parseRupiah, savingTip, toWibInput } from './goal';
+import { countdown, formatRupiah, fromWibInput, goalPercent, parseRupiah, savingTip, shopOf, toWibInput } from './goal';
 
 test('rupiah ditulis dengan titik, dan dibaca dengan atau tanpa titik', () => {
   expect(formatRupiah(18_000_000)).toBe('Rp18.000.000');
@@ -36,4 +36,8 @@ test('saran tabungan cukup untuk mencapai target, dan hanya memakai periode yang
   expect(tip(100, 100, '2027-06-01')).toEqual({ text: 'Uangnya sudah cukup, tinggal beli!', amounts: [] });
   expect(tip(5000, 1000, '2027-01-01')).toEqual({ text: 'Masih kurang Rp4.000.', amounts: [] });
   expect(tip(5000, 1000, '2027-06-01', true)).toBeNull();
+});
+
+test('nama toko diambil dari alamatnya', () => {
+  expect(['https://www.tokopedia.com/toko/kamera?src=a', 'https://shopee.co.id/x'].map(shopOf)).toEqual(['tokopedia.com', 'shopee.co.id']);
 });

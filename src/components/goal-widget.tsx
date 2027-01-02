@@ -1,7 +1,7 @@
-import { DownloadSimpleIcon, ShareNetworkIcon, ShoppingBagIcon } from '@phosphor-icons/react';
+import { ArrowSquareOutIcon, DownloadSimpleIcon, ShareNetworkIcon, ShoppingBagIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { type Goal, mediaSrcSet, mediaUrl } from '~/lib/api';
-import { countdown, formatRupiah, formatTarget, depositText, goalPercent } from '~/lib/goal';
+import { countdown, formatRupiah, formatTarget, depositText, goalPercent, shopOf } from '~/lib/goal';
 import { drawGoal, type GoalColor, goalColors } from '~/lib/goal-image';
 import { fileNameOf } from '~/lib/passport-card';
 import { saveImage } from '~/lib/save-image';
@@ -36,6 +36,7 @@ export function GoalWidget({ goals, today }: { goals: Goal[]; today: string }) {
               <p className="mt-1 flex flex-wrap gap-x-4 text-sm"><b>{countdown(goal, today)}</b><time dateTime={goal.target_at}>{formatTarget(goal)}</time></p>
               {goal.deposits > 0 && <p className="mt-1 text-sm">{depositText(goal)}</p>}
               <SavingTip goal={goal} today={today} className="mt-3 rounded-control bg-tile-ink/8 px-3 py-2" />
+              {goal.url && <a href={goal.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 -mb-2 flex min-h-11 w-fit max-w-full items-center gap-1.5 font-bold underline underline-offset-4 focus-visible:outline-tile-ink"><ArrowSquareOutIcon aria-hidden size={20} weight="bold" className="shrink-0" /><span className="min-w-0 wrap-anywhere">Lihat di {shopOf(goal.url)}<span className="sr-only">: {goal.name}, buka tab baru</span></span></a>}
             </div>
           </li>
         ))}

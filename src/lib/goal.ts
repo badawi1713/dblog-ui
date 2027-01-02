@@ -34,6 +34,9 @@ export function savingTip({ price, saved, target_at, bought }: Pick<Goal, 'price
 
 export const depositText = ({ deposits, last_saved_on }: Pick<Goal, 'deposits' | 'last_saved_on'>) => `Sudah ${deposits.toLocaleString('id-ID')} kali nabung${last_saved_on ? `, terakhir ${formatDay(last_saved_on)}` : ''}`;
 
+/** Nama situsnya saja, supaya pengunjung tahu link-nya menuju ke mana. */
+export const shopOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+
 export const formatTarget = (goal: Pick<Goal, 'target_at'>) => `${formatStamp(goal.target_at)} WIB`;
 
 /** Isian datetime-local tidak menyimpan zona waktu. Di form ini selalu dibaca sebagai WIB, di mana pun perangkatnya. */
