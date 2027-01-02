@@ -1,4 +1,5 @@
 import { FireIcon } from '@phosphor-icons/react';
+import { BackLink } from '~/components/back-link';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { Gallery } from '~/components/gallery';
 import { Clouds, Scenery, Stars } from '~/components/scenery';
@@ -43,7 +44,8 @@ function RecapPage() {
     <>
       <section className="relative overflow-hidden bg-sky">
         <Stars className="inset-x-0 top-0 h-3/5" /><Clouds />
-        <div className="shell relative z-1 pt-8 pb-10 lg:pt-10">
+        <div className="shell relative z-1 pt-4 pb-10">
+          <BackLink to="/" className="mb-4" />
           <h1 className="relative z-10 ml-3 w-fit max-w-[calc(100%-1.5rem)] -rotate-2 animate-sign rounded-panel bg-sign px-6 pt-3 pb-1.5 text-name leading-tight text-tile-ink sm:ml-8 sm:px-8">Wrapped {year}</h1>
           <div className="-mt-5 grid items-center gap-x-16 gap-y-7 rounded-[40px] bg-paper px-7 pt-12 pb-8 sm:px-12 sm:pt-14 sm:pb-10 lg:grid-cols-[minmax(0,1fr)_auto]">
             <p className="font-display text-section leading-tight font-bold text-balance">{days.length} hari tercatat{running && ` sampai ${formatShortDay(today)}`}</p>

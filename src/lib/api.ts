@@ -44,6 +44,10 @@ export interface EntrySummary {
 export interface EntryBook { id: string; title: string; author: string; pages: number; year: number | null; synopsis: string; cover: Cover | null; read: number; minutes: number }
 export interface AdminBook extends EntryBook { entry_count: number; last_read_on: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 /** `passed` dan `minutes` adalah pertemuan yang lulus dan lama belajar sampai catatan ini. */
+/** Barang yang ingin dibeli. Harga dan tabungannya rupiah bulat. */
+export interface Goal { id: string; name: string; note: string; price: number; saved: number; target_at: string; cover: Cover | null; bought: boolean }
+export interface AdminGoal extends Goal { is_public: boolean; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+
 export interface EntryCourse { id: string; name: string; lessons: number | null; passed: number; minutes: number }
 export interface AdminCourse extends EntryCourse { entry_count: number; last_studied_on: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
 export interface EntryDetail extends EntrySummary { body_md: string; book: EntryBook | null; course: EntryCourse | null }
@@ -123,7 +127,7 @@ export interface VisitorStats { today: number; total: number; since: string; day
 export interface FeedbackMessage { id: string; body: string; read_at: string | null; created_at: string }
 export interface Activity {
   id: string; action: 'created' | 'updated' | 'deleted' | 'reviewed' | 'login' | 'logout' | 'login_failed' | 'password_changed' | 'password_change_failed';
-  type: 'entry' | 'category' | 'book' | 'course' | 'project' | 'experience' | 'profile' | 'media' | 'event' | 'board_note' | 'feedback' | 'user';
+  type: 'entry' | 'category' | 'book' | 'course' | 'project' | 'experience' | 'profile' | 'media' | 'event' | 'goal' | 'board_note' | 'feedback' | 'user';
   /** Nama datanya sekarang, juga setelah dihapus. */
   subject: string | null; by_admin: boolean; actor: string | null; ip: string | null; created_at: string;
   old_values: Record<string, unknown> | null; new_values: Record<string, unknown> | null;

@@ -1,3 +1,4 @@
+import { BackLink } from '~/components/back-link';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { TagRow } from '~/components/project-list';
 import { ApiError, apiFetch, mediaSrcSet, mediaUrl, type ProjectDetail } from '~/lib/api';
@@ -28,7 +29,8 @@ function ProjectPage() {
   const project = Route.useLoaderData();
   const facts = [['Tahun', String(project.year)], ['Peran', project.role]].filter(([, value]) => value);
   return (
-    <article className="shell pt-6 sm:pt-12">
+    <article className="shell pt-4 sm:pt-8">
+      <BackLink to="/proyek" className="mb-4 sm:mb-6" />
       <header className="max-w-5xl">
         <h1 className="text-display">{project.title}</h1>
         {project.summary && <p className="mt-6 max-w-[50ch] text-lead text-muted">{project.summary}</p>}

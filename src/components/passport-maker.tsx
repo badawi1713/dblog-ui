@@ -1,7 +1,8 @@
 import { BriefcaseIcon, CakeIcon, CameraIcon, DownloadSimpleIcon, type Icon, IdentificationCardIcon, LeafIcon, PaintBrushIcon, StarIcon } from '@phosphor-icons/react';
 import { type FormEvent, type InputHTMLAttributes, useRef, useState } from 'react';
 import { type Shown, birthInfo, cardColors, fileNameOf, MAX_SKILLS, type PassportCard, parseSkills } from '~/lib/passport-card';
-import { drawPassport, savePassport } from '~/lib/passport-image';
+import { drawPassport } from '~/lib/passport-image';
+import { saveImage } from '~/lib/save-image';
 import { formatStampDate, today } from '~/lib/format';
 import { play } from '~/lib/sound';
 import { usePhoto } from '~/lib/use-photo';
@@ -57,7 +58,7 @@ export function PassportMaker({ className }: { className: string }) {
       };
       const image = await drawPassport(card, preview, look);
       void play('jepret');
-      setStatus(done[await savePassport(image, fileNameOf(card.name))]);
+      setStatus(done[await saveImage(image, fileNameOf(card.name))]);
     } catch {
       setError('Gambarnya belum jadi. Coba lagi, ya.');
     } finally {

@@ -1,4 +1,5 @@
 import { logoOutline } from '~/components/arrival-stamp';
+import { loadImage } from './save-image';
 import { type PassportCard, parseSkills } from './passport-card';
 
 const WIDTH = 1080;
@@ -207,30 +208,4 @@ export async function drawPassport(card: PassportCard, photo: string | null, loo
   c.restore();
 
   return new Promise((done, fail) => { canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('Canvas kosong'))), 'image/png'); });
-}
-
-async function loadImage(url: string) {
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  return image;
-}
-
-/** Di HP dibuka menu Bagikan, supaya bisa langsung masuk galeri atau story. Selain itu diunduh. */
-export async function savePassport(blob: Blob, name: string): Promise<'dibagikan' | 'diunduh' | 'batal'> {
-  const file = new File([blob], name, { type: 'image/png' });
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      return 'dibagikan';
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return 'batal';
-      // Menu Bagikan ditolak browser, jadi gambarnya diunduh saja.
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const link = Object.assign(document.createElement('a'), { href: url, download: name });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  return 'diunduh';
 }

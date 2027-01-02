@@ -12,11 +12,12 @@ import { Poof } from '~/components/poof';
 import { MadingSkeleton } from '~/components/skeletons';
 import { ScrollArea } from '~/components/scroll-area';
 import { StickyNote } from '~/components/sticky-note';
+import { GoalWidget } from '~/components/goal-widget';
 import { FactsWidget } from '~/components/facts-widget';
 import { VisitorWidget } from '~/components/visitor-widget';
 import { WoodBoard } from '~/components/wood-board';
 import { calm } from '~/lib/calm';
-import { ApiError, apiFetch, type BoardNote, type CalendarEvent, type Page, query, type VisitorStats } from '~/lib/api';
+import { ApiError, apiFetch, type BoardNote, type CalendarEvent, type Goal, type Page, query, type VisitorStats } from '~/lib/api';
 import { todayInJakarta } from '~/lib/format';
 import { arrangeNotes, monthRange, type NoteDraft, noteBody } from '~/lib/mading';
 import { play } from '~/lib/sound';
@@ -36,15 +37,16 @@ export const Route = createFileRoute('/mading')({
   loader: async ({ deps }) => {
     const today = todayInJakarta();
     const month = deps.bulan ?? today.slice(0, 7);
-    const [notes, own, events, upcoming, visitors] = await Promise.all([
+    const [notes, own, events, upcoming, visitors, goals] = await Promise.all([
       apiFetch<Page<BoardNote>>(`/board/notes${query({ page: deps.halaman })}`),
       apiFetch<{ data: BoardNote[] }>('/board/notes/mine'),
       apiFetch<{ data: CalendarEvent[] }>(`/events${query(monthRange(month))}`),
       apiFetch<{ data: CalendarEvent[] }>('/events/upcoming'),
       // Pelengkap saja, jadi Mading tetap terbuka walau angkanya tidak bisa diambil.
       apiFetch<{ data: VisitorStats | null }>('/visitors').catch(() => ({ data: null })),
+      apiFetch<{ data: Goal[] }>('/goals').catch(() => ({ data: [] })),
     ]);
-    return { today, month, notes, own: own.data, events: events.data, upcoming: upcoming.data, visitors: visitors.data };
+    return { today, month, notes, own: own.data, events: events.data, upcoming: upcoming.data, visitors: visitors.data, goals: goals.data };
   },
   head: ({ matches, match }) => {
     const head = pageHead(siteUrlOf(matches), { title: 'Mading', description: 'Papan catatan dari pengunjung, plus kalender libur nasional Indonesia dan acara terdekat.', path: '/mading' });
@@ -61,7 +63,7 @@ const HINT = 'Catatanmu aku cek dulu sebelum tampil. Maksimal satu catatan per h
 const POOF_MS = 460;
 
 function Mading() {
-  const { today, month, notes, own, events, upcoming, visitors } = Route.useLoaderData();
+  const { today, month, notes, own, events, upcoming, visitors, goals } = Route.useLoaderData();
   const router = useRouter();
   const [editing, setEditing] = useState<BoardNote | 'baru' | null>(null);
   const [removing, setRemoving] = useState<BoardNote | null>(null);
@@ -116,7 +118,7 @@ function Mading() {
       </div>
       <p className="mt-4 font-display text-title font-bold text-primary italic" lang="en">Share your thoughts!</p>
       <p className="mt-1 max-w-[52ch] text-lead">Lagi capek, kesel, atau punya cerita receh? Tumpahkan aja di sini, dan bisa anonim. Tiap catatan aku baca dulu, jadi papannya tetap nyaman buat semua. 🙌</p>
-      <nav aria-label="Bagian Mading" className="-mx-2 mt-5 flex gap-1 lg:hidden"><a href="#papan" className={jump}>Kata Warga</a><a href="#kalender" className={jump}>Kalender</a></nav>
+      <nav aria-label="Bagian Mading" className="-mx-2 mt-5 flex gap-1 lg:hidden"><a href="#papan" className={jump}>Kata Warga</a><a href="#kalender" className={jump}>Kalender</a>{goals.length > 0 && <a href="#target-beli" className={jump}>Target</a>}</nav>
       <div className="mt-6 grid items-start gap-x-12 gap-y-14 lg:mt-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
         <section id="papan" aria-labelledby="judul-papan" className="min-w-0 scroll-mt-4">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -155,6 +157,7 @@ function Mading() {
               {page < last && <Link to="/mading" hash="papan" search={(old: Search) => ({ ...old, halaman: page + 1 })} className="button button-quiet">Lebih Lama<CaretRightIcon aria-hidden size={18} weight="bold" /></Link>}
             </nav>
           )}
+          {goals.length > 0 && <GoalWidget goals={goals} today={today} />}
           {visitors && <VisitorWidget stats={visitors} />}
           <FactsWidget today={today} />
         </section>

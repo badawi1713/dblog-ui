@@ -1,0 +1,64 @@
+import { expect, test } from '@playwright/test';
+
+test.use({ storageState: 'test-results/admin.json' });
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+test('target beli dibuat di admin, ditabung, lalu tampil dan bisa dibagikan di Mading', async ({ page }, info) => {
+  const name = `Kamera ${info.project.name} ${Date.now()}`;
+  await page.goto('/admin/mading/target', { waitUntil: 'networkidle' });
+  await page.getByRole('link', { name: /^Tambah/ }).click();
+  const form = page.getByRole('dialog', { name: 'Target Baru' });
+  await form.getByRole('button', { name: 'Simpan', exact: true }).click();
+  await expect(form.getByText('Nama barangnya belum diisi.')).toBeVisible();
+  await expect(form.getByText('Harganya belum diisi.')).toBeVisible();
+  await expect(form.getByText('Pilih tanggal dan jam targetnya.')).toBeVisible();
+  await form.getByLabel('Nama barang').fill(name);
+  await form.getByLabel('Harga (rupiah)').fill('18.000.000');
+  await expect(form.getByText('Terbaca Rp18.000.000.')).toBeVisible();
+  await form.getByLabel('Sudah tertabung (rupiah)').fill('4000000');
+  await form.getByLabel('Target beli').fill('2090-06-01T10:30');
+  await form.getByRole('button', { name: 'Pilih gambar' }).click();
+  const upload = page.getByRole('dialog', { name: 'Gambar barang' });
+  await upload.getByLabel('File gambar').setInputFiles({ name: 'kamera.png', mimeType: 'image/png', buffer: png });
+  await upload.getByLabel('Keterangan gambar').fill('Kamera');
+  await upload.getByRole('button', { name: 'Upload gambar' }).click();
+  await expect(form.getByRole('button', { name: 'Ganti gambar' })).toBeVisible();
+  await form.getByRole('button', { name: 'Simpan', exact: true }).click();
+  await expect(form).toBeHidden();
+
+  // Awalnya tertutup, karena isinya data keuangan.
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  await expect(page.getByRole('heading', { name })).toHaveCount(0);
+
+  await page.goto('/admin/mading/target', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: `Tambah tabungan ${name}` }).click();
+  const savings = page.getByRole('dialog', { name: 'Tambah Tabungan' });
+  await savings.getByLabel('Jumlah (rupiah)').fill('500.000');
+  await expect(savings.getByText('Jadi Rp4.500.000 dari Rp18.000.000.')).toBeVisible();
+  await savings.getByRole('button', { name: 'Tambahkan' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: name })).toContainText('Rp4.500.000 dari Rp18.000.000, 25%');
+  await page.getByRole('link', { name, exact: true }).click();
+  const edit = page.getByRole('dialog', { name: 'Edit Target' });
+  await expect(edit.getByLabel('Target beli')).toHaveValue('2090-06-01T10:30');
+  await edit.getByLabel(/Tampilkan di Mading/).check();
+  await edit.getByRole('button', { name: 'Simpan', exact: true }).click();
+  await expect(edit).toBeHidden();
+
+  await page.goto('/mading', { waitUntil: 'networkidle' });
+  const item = page.getByRole('region', { name: 'Target Beli' }).getByRole('listitem').filter({ hasText: name });
+  await expect(item).toContainText('Rp4.500.000 dari Rp18.000.000');
+  await expect(item).toContainText('25%');
+  await expect(item).toContainText('hari lagi');
+  await expect(item).toContainText('1 Jun 2090, 10.30 WIB');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await item.getByRole('button', { name: `Bagikan ${name}` }).click();
+  const share = page.getByRole('dialog', { name: 'Bagikan Target' });
+  await expect(share.getByRole('button', { name: 'Simpan Gambar' })).toBeEnabled();
+  // Menu Bagikan bawaan HP tidak bisa diklik dari tes, jadi dipaksa memakai unduhan.
+  await page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: () => false }); });
+  // Latarnya benar-benar berwarna, bukan hitam karena warnanya gagal dibaca.
+  expect(await share.locator('canvas').evaluate((el: HTMLCanvasElement) => [...el.getContext('2d')!.getImageData(5, 5, 1, 1).data])).toEqual([255, 199, 143, 255]);
+  const download = page.waitForEvent('download');
+  await share.getByRole('button', { name: 'Simpan Gambar' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^target-.*\.png$/);
+});

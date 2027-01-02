@@ -1,3 +1,4 @@
+import { BackLink } from '~/components/back-link';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { GymChart } from '~/components/gym-chart';
 import { ScrollArea } from '~/components/scroll-area';
@@ -25,7 +26,8 @@ function Gym() {
   const chosen = exercises.find(({ name }) => name === gerakan) ?? exercises[0];
   if (!chosen) {
     return (
-      <div className="shell pt-8 pb-24 sm:pt-16">
+      <div className="shell pt-4 pb-24 sm:pt-8">
+        <BackLink to="/arsip" className="mb-4 sm:mb-6" />
         <h1 className="text-display">Progres Gym</h1>
         <p className="panel mt-10 p-8 text-lead">Belum ada catatan gym yang bisa dihitung. <Link to="/arsip" className="link">Baca catatan lainnya</Link>.</p>
       </div>
@@ -36,7 +38,8 @@ function Gym() {
   const often = exercises.filter((exercise) => exercise.sessions.length >= ENOUGH);
   const rare = exercises.filter((exercise) => exercise.sessions.length < ENOUGH);
   return (
-    <div className="shell pt-8 pb-24 sm:pt-16">
+    <div className="shell pt-4 pb-24 sm:pt-8">
+      <BackLink to="/arsip" className="mb-4 sm:mb-6" />
       <h1 className="text-display">Progres Gym</h1>
       <p className="mt-4 max-w-[55ch] text-lead text-muted">Set terberat dari tiap latihan, dibaca dari {new Set(sessions.map(({ slug }) => slug)).size} catatan gym sejak {formatMonth(since)}.</p>
       <div className="mt-12 grid items-start gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

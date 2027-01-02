@@ -1,4 +1,5 @@
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { BackLink } from '~/components/back-link';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { EntryMeta, EntryNumber } from '~/components/entry-list';
 import { BookProgress } from '~/components/book-progress';
@@ -43,7 +44,8 @@ export const Route = createFileRoute('/catatan/$slug')({
 function Entry() {
   const { entry, hours, beside, tracked } = Route.useLoaderData();
   return (
-    <article className="shell pt-6 pb-24 sm:pt-12">
+    <article className="shell pt-4 pb-24 sm:pt-8">
+      <BackLink to="/arsip" className="mb-4 sm:mb-6" />
       <header className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-end">
         <EntryNumber number={entry.number} className="text-8xl sm:text-9xl lg:text-[clamp(9rem,15vw,14rem)]" />
         <div className="min-w-0">

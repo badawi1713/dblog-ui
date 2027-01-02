@@ -29,9 +29,9 @@ export function parseSkills(text: string): string[] {
   return [...seen.values()].slice(0, MAX_SKILLS);
 }
 
-export const fileNameOf = (name: string) => {
+export const fileNameOf = (name: string, kind = 'paspor') => {
   const slug = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return slug ? `paspor-${slug}.png` : 'paspor.png';
+  return slug ? `${kind}-${slug}.png` : `${kind}.png`;
 };
 
 /** Hari terakhir tiap zodiak. Sama dengan `portfolio/zodiac.ts` di backend. */

@@ -40,12 +40,14 @@ import { Route as AdminKuliahIdRouteImport } from './routes/admin.kuliah.$id'
 import { Route as AdminMadingIndexRouteImport } from './routes/admin.mading.index'
 import { Route as AdminMadingKalenderRouteImport } from './routes/admin.mading.kalender'
 import { Route as AdminMadingSaranRouteImport } from './routes/admin.mading.saran'
+import { Route as AdminMadingTargetRouteImport } from './routes/admin.mading.target'
 import { Route as AdminPengalamanIdRouteImport } from './routes/admin.pengalaman.$id'
 import { Route as AdminProyekIndexRouteImport } from './routes/admin.proyek.index'
 import { Route as AdminProyekIdRouteImport } from './routes/admin.proyek.$id'
 import { Route as AdminTimIdRouteImport } from './routes/admin.tim.$id'
 import { Route as AdminBukuCatatIdRouteImport } from './routes/admin.buku.catat.$id'
 import { Route as AdminMadingKalenderIdRouteImport } from './routes/admin.mading.kalender.$id'
+import { Route as AdminMadingTargetIdRouteImport } from './routes/admin.mading.target.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -202,6 +204,11 @@ const AdminMadingSaranRoute = AdminMadingSaranRouteImport.update({
   path: '/mading/saran',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminMadingTargetRoute = AdminMadingTargetRouteImport.update({
+  id: '/mading/target',
+  path: '/mading/target',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPengalamanIdRoute = AdminPengalamanIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -231,6 +238,11 @@ const AdminMadingKalenderIdRoute = AdminMadingKalenderIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => AdminMadingKalenderRoute,
+} as any)
+const AdminMadingTargetIdRoute = AdminMadingTargetIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminMadingTargetRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -264,6 +276,7 @@ export interface FileRoutesByFullPath {
   '/admin/kuliah/$id': typeof AdminKuliahIdRoute
   '/admin/mading/kalender': typeof AdminMadingKalenderRouteWithChildren
   '/admin/mading/saran': typeof AdminMadingSaranRoute
+  '/admin/mading/target': typeof AdminMadingTargetRouteWithChildren
   '/admin/pengalaman/$id': typeof AdminPengalamanIdRoute
   '/admin/proyek/$id': typeof AdminProyekIdRoute
   '/admin/tim/$id': typeof AdminTimIdRoute
@@ -271,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/admin/proyek/': typeof AdminProyekIndexRoute
   '/admin/buku/catat/$id': typeof AdminBukuCatatIdRoute
   '/admin/mading/kalender/$id': typeof AdminMadingKalenderIdRoute
+  '/admin/mading/target/$id': typeof AdminMadingTargetIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -302,6 +316,7 @@ export interface FileRoutesByTo {
   '/admin/kuliah/$id': typeof AdminKuliahIdRoute
   '/admin/mading/kalender': typeof AdminMadingKalenderRouteWithChildren
   '/admin/mading/saran': typeof AdminMadingSaranRoute
+  '/admin/mading/target': typeof AdminMadingTargetRouteWithChildren
   '/admin/pengalaman/$id': typeof AdminPengalamanIdRoute
   '/admin/proyek/$id': typeof AdminProyekIdRoute
   '/admin/tim/$id': typeof AdminTimIdRoute
@@ -309,6 +324,7 @@ export interface FileRoutesByTo {
   '/admin/proyek': typeof AdminProyekIndexRoute
   '/admin/buku/catat/$id': typeof AdminBukuCatatIdRoute
   '/admin/mading/kalender/$id': typeof AdminMadingKalenderIdRoute
+  '/admin/mading/target/$id': typeof AdminMadingTargetIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -342,6 +358,7 @@ export interface FileRoutesById {
   '/admin/kuliah/$id': typeof AdminKuliahIdRoute
   '/admin/mading/kalender': typeof AdminMadingKalenderRouteWithChildren
   '/admin/mading/saran': typeof AdminMadingSaranRoute
+  '/admin/mading/target': typeof AdminMadingTargetRouteWithChildren
   '/admin/pengalaman/$id': typeof AdminPengalamanIdRoute
   '/admin/proyek/$id': typeof AdminProyekIdRoute
   '/admin/tim/$id': typeof AdminTimIdRoute
@@ -349,6 +366,7 @@ export interface FileRoutesById {
   '/admin/proyek/': typeof AdminProyekIndexRoute
   '/admin/buku/catat/$id': typeof AdminBukuCatatIdRoute
   '/admin/mading/kalender/$id': typeof AdminMadingKalenderIdRoute
+  '/admin/mading/target/$id': typeof AdminMadingTargetIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -383,6 +401,7 @@ export interface FileRouteTypes {
     | '/admin/kuliah/$id'
     | '/admin/mading/kalender'
     | '/admin/mading/saran'
+    | '/admin/mading/target'
     | '/admin/pengalaman/$id'
     | '/admin/proyek/$id'
     | '/admin/tim/$id'
@@ -390,6 +409,7 @@ export interface FileRouteTypes {
     | '/admin/proyek/'
     | '/admin/buku/catat/$id'
     | '/admin/mading/kalender/$id'
+    | '/admin/mading/target/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -421,6 +441,7 @@ export interface FileRouteTypes {
     | '/admin/kuliah/$id'
     | '/admin/mading/kalender'
     | '/admin/mading/saran'
+    | '/admin/mading/target'
     | '/admin/pengalaman/$id'
     | '/admin/proyek/$id'
     | '/admin/tim/$id'
@@ -428,6 +449,7 @@ export interface FileRouteTypes {
     | '/admin/proyek'
     | '/admin/buku/catat/$id'
     | '/admin/mading/kalender/$id'
+    | '/admin/mading/target/$id'
   id:
     | '__root__'
     | '/'
@@ -460,6 +482,7 @@ export interface FileRouteTypes {
     | '/admin/kuliah/$id'
     | '/admin/mading/kalender'
     | '/admin/mading/saran'
+    | '/admin/mading/target'
     | '/admin/pengalaman/$id'
     | '/admin/proyek/$id'
     | '/admin/tim/$id'
@@ -467,6 +490,7 @@ export interface FileRouteTypes {
     | '/admin/proyek/'
     | '/admin/buku/catat/$id'
     | '/admin/mading/kalender/$id'
+    | '/admin/mading/target/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -707,6 +731,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMadingSaranRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/mading/target': {
+      id: '/admin/mading/target'
+      path: '/mading/target'
+      fullPath: '/admin/mading/target'
+      preLoaderRoute: typeof AdminMadingTargetRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/pengalaman/$id': {
       id: '/admin/pengalaman/$id'
       path: '/$id'
@@ -748,6 +779,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/mading/kalender/$id'
       preLoaderRoute: typeof AdminMadingKalenderIdRouteImport
       parentRoute: typeof AdminMadingKalenderRoute
+    }
+    '/admin/mading/target/$id': {
+      id: '/admin/mading/target/$id'
+      path: '/$id'
+      fullPath: '/admin/mading/target/$id'
+      preLoaderRoute: typeof AdminMadingTargetIdRouteImport
+      parentRoute: typeof AdminMadingTargetRoute
     }
   }
 }
@@ -825,6 +863,17 @@ const AdminMadingKalenderRouteChildren: AdminMadingKalenderRouteChildren = {
 const AdminMadingKalenderRouteWithChildren =
   AdminMadingKalenderRoute._addFileChildren(AdminMadingKalenderRouteChildren)
 
+interface AdminMadingTargetRouteChildren {
+  AdminMadingTargetIdRoute: typeof AdminMadingTargetIdRoute
+}
+
+const AdminMadingTargetRouteChildren: AdminMadingTargetRouteChildren = {
+  AdminMadingTargetIdRoute: AdminMadingTargetIdRoute,
+}
+
+const AdminMadingTargetRouteWithChildren =
+  AdminMadingTargetRoute._addFileChildren(AdminMadingTargetRouteChildren)
+
 interface AdminRouteChildren {
   AdminAktivitasRoute: typeof AdminAktivitasRoute
   AdminBukuRoute: typeof AdminBukuRouteWithChildren
@@ -837,6 +886,7 @@ interface AdminRouteChildren {
   AdminCatatanIdRoute: typeof AdminCatatanIdRoute
   AdminMadingKalenderRoute: typeof AdminMadingKalenderRouteWithChildren
   AdminMadingSaranRoute: typeof AdminMadingSaranRoute
+  AdminMadingTargetRoute: typeof AdminMadingTargetRouteWithChildren
   AdminProyekIdRoute: typeof AdminProyekIdRoute
   AdminMadingIndexRoute: typeof AdminMadingIndexRoute
   AdminProyekIndexRoute: typeof AdminProyekIndexRoute
@@ -854,6 +904,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCatatanIdRoute: AdminCatatanIdRoute,
   AdminMadingKalenderRoute: AdminMadingKalenderRouteWithChildren,
   AdminMadingSaranRoute: AdminMadingSaranRoute,
+  AdminMadingTargetRoute: AdminMadingTargetRouteWithChildren,
   AdminProyekIdRoute: AdminProyekIdRoute,
   AdminMadingIndexRoute: AdminMadingIndexRoute,
   AdminProyekIndexRoute: AdminProyekIndexRoute,
